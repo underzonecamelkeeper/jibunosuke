@@ -153,6 +153,10 @@
     .submit-report-btn { width:100%; min-height:52px; border-radius:12px; border:none; background:#00f0ff; color:#05131a; font-size:15px; font-weight:900; cursor:pointer; }
     .submit-report-btn:disabled { background:var(--card); color:var(--muted); border:1px solid var(--border); cursor:not-allowed; }
     .report-note { font-size:11px; color:var(--muted); margin:8px 0 0; line-height:1.45; }
+  
+    .grid-22 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .grid-22 .link-btn { min-height:48px; font-size:13px; margin:0; }
+    .grid-22 .link-btn.maker { border-color:#00f0ff; color:#00f0ff; }
   </style>
 </head>
 <body>
@@ -1236,8 +1240,8 @@
         : `<div class="link-btn disabled"><span>📷 ディガー垢 未登録</span><span style="font-size:11px;">準備中</span></div>`;
 
       const officialIgHtml = r.officialIgUrl
-        ? `<a class="link-btn" href="${escapeHtml(r.officialIgUrl)}" target="_blank" rel="noopener noreferrer"><span>📸 公式Instagram</span><span style="font-size:11px;">最新投稿・ストーリーズ ↗</span></a>`
-        : "";
+        ? `<a class="link-btn" href="${escapeHtml(r.officialIgUrl)}" target="_blank" rel="noopener noreferrer"><span>📸 公式Instagram</span><span>↗</span></a>`
+        : `<div class="link-btn disabled"><span>📸 公式IG 未登録</span><span style="font-size:11px;">準備中</span></div>`;
       const imgHtml = r.imageUrl
         ? `<div class="section-label">📸 Xから届いた最新レイアウト・現地写真</div><a href="${r.sourceUrl || r.imageUrl}" target="_blank" rel="noopener noreferrer"><img class="img-preview" src="${r.imageUrl}" alt="layout" /></a>`
         : "";
@@ -1280,17 +1284,17 @@
         </div>
 
         ${igHtml}
-        <div class="grid-2">
-          <a class="link-btn" href="${r.hpUrl}" target="_blank" rel="noopener noreferrer"><span>🏔️ 公式HP</span><span>↗</span></a>
-          <a class="link-btn" href="${r.xUrl}" target="_blank" rel="noopener noreferrer"><span>𝕏 最新検索</span><span>↗</span></a>
+        <div class="grid-22">
+          ${r.hpUrl ? `<a class="link-btn" href="${escapeHtml(r.hpUrl)}" target="_blank" rel="noopener noreferrer"><span>🏔️ 公式HP</span><span>↗</span></a>` : `<div class="link-btn disabled"><span>🏔️ 公式HP 未登録</span></div>`}
+          <a class="link-btn" href="${escapeHtml(r.xUrl)}" target="_blank" rel="noopener noreferrer"><span>𝕏 最新検索</span><span>↗</span></a>
+          ${officialIgHtml}
+          <a class="link-btn maker" href="./layout-maker.html?resort=${encodeURIComponent(r.name)}"><span>📐 レイアウト作成</span><span>→</span></a>
         </div>
 
-        ${officialIgHtml}
         ${imgHtml}
 
         ${reportSectionHtml}
 
-        <a class="maker-link" href="./layout-maker.html?resort=${encodeURIComponent(r.name)}">📐 このゲレンデのレイアウト図を作ってXに投稿する →</a>
       `;
       document.getElementById("sheetOverlay").classList.add("open");
     };
