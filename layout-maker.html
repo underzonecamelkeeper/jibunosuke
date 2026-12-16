@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>じぶのすけ レイアウトメーカー</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0b0c10" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="じぶのすけ" />
+
   <style>
     :root { --bg:#0b0c10; --card:#161820; --border:#2a2e3d; --text:#f3f4f6; --cyan:#00f0ff; --green:#00ff88; --muted:#9ca3af; }
     * { box-sizing: border-box; }
@@ -242,6 +251,13 @@
     };
 
     draw();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0c10"/><stop offset="100%" stop-color="#151926"/>
+    </linearGradient>
+    <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#00f0ff"/><stop offset="100%" stop-color="#00ff88"/>
+    </linearGradient>
+    <linearGradient id="kickerGrad" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00f0ff"/><stop offset="100%" stop-color="#00ff88"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <circle cx="256" cy="256" r="196" fill="none" stroke="url(#ringGrad)" stroke-width="14" opacity="0.95"/>
+  <circle cx="256" cy="256" r="176" fill="none" stroke="#00f0ff" stroke-width="3" opacity="0.35"/>
+  <path d="M98 292 L182 170 L238 238 L302 152 L414 292 Z" fill="#1f2638" opacity="0.95"/>
+  <path d="M182 170 L206 200 L186 206 L172 192 L156 208 Z" fill="#e5e7eb" opacity="0.28"/>
+  <path d="M302 152 L334 192 L310 198 L296 184 L276 202 Z" fill="#e5e7eb" opacity="0.35"/>
+  <path d="M298 186 Q340 132 384 156" fill="none" stroke="#ffcc00" stroke-width="8" stroke-linecap="round" stroke-dasharray="12 14"/>
+  <circle cx="388" cy="158" r="10" fill="#ffcc00"/>
+  <path d="M108 310 L248 310 Q278 310 296 206 L316 206 L316 310 L108 310 Z" fill="url(#kickerGrad)"/>
+  <path d="M126 300 Q242 298 294 214" fill="none" stroke="#0b0c10" stroke-width="6" stroke-linecap="round" opacity="0.45"/>
+  <rect x="132" y="346" width="248" height="20" rx="10" fill="#00ff88"/>
+  <rect x="166" y="366" width="14" height="24" rx="4" fill="#00f0ff"/>
+  <rect x="332" y="366" width="14" height="24" rx="4" fill="#00f0ff"/>
+  <text x="256" y="424" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="34" letter-spacing="6" fill="#f3f4f6">JIB</text>
+</svg>
