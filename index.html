@@ -973,8 +973,19 @@
 
     function parseDateTime(s) {
       if (!s) return null;
-      const d = new Date(s.replace(/-/g, "/"));
+      const num = Number(s);
+      if (!isNaN(num) && num > 20000 && num < 80000) {
+        // スプレッドシートのシリアル値（1899/12/30起点）
+        return new Date(Math.round((num - 25569) * 86400000));
+      }
+      const d = new Date(String(s).replace(/-/g, "/"));
       return isNaN(d.getTime()) ? null : d;
+    }
+    function formatDateTime(s) {
+      const d = parseDateTime(s);
+      if (!d) return s || "";
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
     function parseRows(rows) {
@@ -988,7 +999,7 @@
           id: r[0], area: r[1], name: r[2], keyword: r[3] || r[2],
           hpUrl: r[4] || "", igUrl: r[5] || "", igName: r[6] || "",
           xUrl: r[7] || `https://x.com/search?q=${encodeURIComponent((r[3]||r[2]) + " パーク")}&f=live`,
-          lastReportedAt: r[8] || "", status: dispStatus,
+          lastReportedAt: formatDateTime(r[8] || ""), status: dispStatus,
           todayCount: Number(r[11] || 0),
           isToday: String(r[12]).toUpperCase() === "TRUE",
           isOpen: dispStatus === "OPEN" || dispStatus === "PARTIAL",
