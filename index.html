@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>そこにパークはあるんか？ じぶのすけ（治部少輔）</title>
+  <style>
+    :root {
+      --bg: #0b0c10; --card: #161820; --card-2: #1f222e; --border: #2a2e3d;
+      --text: #f3f4f6; --muted: #9ca3af;
+      --green: #00ff88; --yellow: #ffcc00; --red: #ff3b5c; --cyan: #00f0ff; --gray: #6b7280;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      padding-bottom: 40px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 30; background: rgba(11,12,16,.95);
+      backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+    }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 6px; }
+    .catch { font-size: 10px; color: var(--cyan); font-weight: 700; letter-spacing: .06em; }
+    .title { font-size: 17px; font-weight: 900; }
+    .mode-badge { font-size: 10px; padding: 3px 8px; border-radius: 999px; background: var(--card-2); color: var(--cyan); border: 1px solid var(--border); }
+    .scroll-row { display: flex; gap: 6px; overflow-x: auto; padding: 6px 14px; scrollbar-width: none; }
+    .scroll-row::-webkit-scrollbar { display: none; }
+    .tab {
+      flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .tab.active { background: var(--cyan); color: #05131a; border-color: var(--cyan); }
+    .chip {
+      flex: 0 0 auto; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .chip.active { border-color: var(--green); color: var(--green); background: rgba(0,255,136,.12); }
+    .sub-controls {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 4px 14px 8px; border-top: 1px solid rgba(255,255,255,.04);
+    }
+    .tag-group { display: flex; gap: 5px; overflow-x: auto; }
+    select.sort-select {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 5px 8px; font-size: 11px; font-weight: 700;
+    }
+    main { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; max-width: 640px; margin: 0 auto; }
+    .row-card {
+      display: flex; align-items: center; gap: 10px; min-height: 70px; padding: 10px 12px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      border-left: 4px solid var(--gray); cursor: pointer;
+    }
+    .row-card.OPEN { border-left-color: var(--green); }
+    .row-card.PARTIAL { border-left-color: var(--yellow); }
+    .row-card.CLOSE { border-left-color: var(--red); }
+    .row-card.UNKNOWN { opacity: .72; }
+    .pin-btn { background: none; border: none; font-size: 20px; color: #4b5563; padding: 6px; cursor: pointer; }
+    .pin-btn.pinned { color: var(--yellow); }
+    .row-mid { flex: 1; min-width: 0; }
+    .row-name { font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-meta { font-size: 11px; color: var(--muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .row-right { text-align: right; flex-shrink: 0; }
+    .badge {
+      display: inline-block; padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 800;
+      background: var(--card-2); color: var(--muted);
+    }
+    .badge.OPEN { background: rgba(0,255,136,.15); color: var(--green); }
+    .badge.PARTIAL { background: rgba(255,204,0,.15); color: var(--yellow); }
+    .badge.CLOSE { background: rgba(255,59,92,.15); color: var(--red); }
+    .wx-mini { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .wind-warn { color: var(--yellow); font-weight: 700; }
+    .wind-danger { color: var(--red); font-weight: 800; }
+    /* Bottom Sheet */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.68); z-index: 50;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .overlay.open { display: flex; }
+    .sheet {
+      width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto;
+      background: var(--card); border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0; padding: 14px 16px 24px;
+    }
+    .handle { width: 40px; height: 4px; background: #4b5563; border-radius: 99px; margin: 0 auto 12px; }
+    .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .sheet-area { font-size: 11px; color: var(--cyan); font-weight: 700; }
+    .sheet-title { font-size: 21px; font-weight: 900; margin: 2px 0; }
+    .sheet-fresh { font-size: 12px; color: var(--muted); }
+    .wx-strip {
+      display: flex; justify-content: space-between; gap: 8px; margin: 12px 0;
+      padding: 10px 12px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; font-size: 12px; font-weight: 700;
+    }
+    .link-btn {
+      display: flex; align-items: center; justify-content: space-between; width: 100%;
+      min-height: 52px; padding: 12px 14px; border-radius: 12px; text-decoration: none;
+      font-weight: 800; font-size: 14px; color: var(--text); background: var(--card-2);
+      border: 1px solid var(--border); margin-bottom: 10px;
+    }
+    .link-btn.ig { background: linear-gradient(135deg, rgba(193,53,132,.25), rgba(245,96,64,.25)); border-color: #e1306c; }
+    .link-btn.disabled { opacity: .55; pointer-events: none; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .section-label { font-size: 12px; color: var(--muted); font-weight: 700; margin: 12px 0 8px; }
+    .report-tags { display: flex; gap: 8px; margin-bottom: 10px; }
+    .r-tag {
+      flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--muted); font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .r-tag.on { border-color: var(--cyan); color: var(--cyan); background: rgba(0,240,255,.12); }
+    .report-btn {
+      min-height: 54px; border-radius: 12px; border: none; font-size: 15px; font-weight: 900; cursor: pointer;
+    }
+    .btn-open { background: var(--green); color: #041d11; }
+    .btn-close { background: var(--red); color: #fff; }
+    .btn-partial {
+      width: 100%; min-height: 44px; margin-top: 10px; border-radius: 10px;
+      border: 1px solid var(--yellow); background: rgba(255,204,0,.12); color: var(--yellow);
+      font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .maker-link {
+      display: block; text-align: center; margin-top: 12px; padding: 12px; border-radius: 12px;
+      background: rgba(0,240,255,.1); border: 1px dashed var(--cyan); color: var(--cyan);
+      text-decoration: none; font-weight: 800; font-size: 13px;
+    }
+    .img-preview { width: 100%; border-radius: 12px; border: 1px solid var(--border); margin-top: 6px; max-height: 220px; object-fit: cover; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 80;
+      background: #111827; border: 1px solid var(--green); color: var(--text);
+      padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      display: none; gap: 10px; align-items: center; max-width: 92vw;
+    }
+    .toast.show { display: flex; }
+    .toast a { color: var(--cyan); font-weight: 900; text-decoration: none; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <div>
+        <div class="catch">そこにパークはあるんか？</div>
+        <div class="title">じぶのすけ（治部少輔）</div>
+      </div>
+      <span id="modeBadge" class="mode-badge">DEMO</span>
+    </div>
+    <div id="areaTabs" class="scroll-row"></div>
+    <div id="statusChips" class="scroll-row"></div>
+    <div class="sub-controls">
+      <div id="itemToggles" class="tag-group"></div>
+      <select id="sortSelect" class="sort-select">
+        <option value="default">おすすめ順</option>
+        <option value="kicker">🚀 キッカー優先</option>
+        <option value="snow">❄️ 積雪多い順</option>
+      </select>
+    </div>
+  </header>
+
+  <main id="resortList"></main>
+
+  <div id="sheetOverlay" class="overlay">
+    <div id="sheetBody" class="sheet"></div>
+  </div>
+
+  <div id="toast" class="toast">
+    <span id="toastMsg">報告ありがとう！</span>
+    <a id="toastLink" href="./layout-maker.html">レイアウト図を作る →</a>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 本番接続設定（Muse担当：ここを書き換えるだけでLIVEモードになります）
+    // =========================================================================
+    const SHEET_ID = "1Rk8VFAMRFwgforujxbBYeh4CYswvqFrSa-CTe1R2Cg8";        // 例: "1AbCdEfGhIjKlMnOpQrStUvWxYz..."
+    const SHEET_GID = "0";      // 『ゲレンデ一覧』タブのgid
+    const GAS_WEBAPP_URL = "";  // デプロイしたウェブアプリURL
+
+    const DEMO_ROWS = [
+      [
+            "hakuba47",
+            "白馬・信越",
+            "白馬47",
+            "白馬47",
+            "https://www.hakuba47.co.jp/",
+            "https://www.instagram.com/47parkdiggers/",
+            "47PARKS",
+            "https://x.com/search?q=%E7%99%BD%E9%A6%AC47%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "36.6856",
+            "137.8266",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "goryu",
+            "白馬・信越",
+            "白馬五竜",
+            "白馬五竜",
+            "https://www.hakubagoryu.jp/",
+            "https://www.instagram.com/goryupark/",
+            "GORYU PARK",
+            "https://x.com/search?q=%E7%99%BD%E9%A6%AC%E4%BA%94%E7%AB%9C%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "36.6630",
+            "137.8350",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "iwatake",
+            "白馬・信越",
+            "白馬岩岳",
+            "白馬岩岳",
+            "https://iwatake-mountain-resort.com/winter/dcpark",
+            "https://www.instagram.com/iwatake_snow_park/",
+            "IWATAKE SNOW PARK",
+            "https://x.com/search?q=%E7%99%BD%E9%A6%AC%E5%B2%A9%E5%B2%B3%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "36.7160",
+            "137.8480",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "tsugaike",
+            "白馬・信越",
+            "栂池高原",
+            "栂池",
+            "https://www.tsugaike.gr.jp/snow/gelande/snowpark",
+            "https://www.instagram.com/tsugaikehitparks/",
+            "TG PARKS",
+            "https://x.com/search?q=%E6%A0%82%E6%B1%A0%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "36.7540",
+            "137.8680",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "nozawa",
+            "白馬・信越",
+            "野沢温泉",
+            "野沢温泉",
+            "https://nozawaski.com/winter/course/park/",
+            "https://www.instagram.com/nozawaonsen_snowpark/",
+            "上ノ平スノーパーク",
+            "https://x.com/search?q=%E9%87%8E%E6%B2%A2%E6%B8%A9%E6%B3%89%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "36.9210",
+            "138.4490",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "ryuoo",
+            "白馬・信越",
+            "竜王スキーパーク",
+            "竜王",
+            "https://ryuoo.com/winter/",
+            "",
+            "Wavy Lines・Green Park",
+            "https://x.com/search?q=%E7%AB%9C%E7%8E%8B%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "36.7745",
+            "138.4547",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "xjam",
+            "白馬・信越",
+            "X-JAM高井富士",
+            "高井富士",
+            "https://x-jam.jp/",
+            "https://www.instagram.com/takaifujidiggers/",
+            "ミヤパーク",
+            "https://x.com/search?q=%E9%AB%98%E4%BA%95%E5%AF%8C%E5%A3%AB%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "36.8178",
+            "138.4556",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "ishiuchi",
+            "新潟・湯沢",
+            "石打丸山スキー場",
+            "石打丸山",
+            "https://ishiuchi.or.jp/winter/ski/park/",
+            "https://www.instagram.com/ishiuchi_ssp_/",
+            "SSP（石打丸山スノーパーク）",
+            "https://x.com/search?q=%E7%9F%B3%E6%89%93%E4%B8%B8%E5%B1%B1%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "36.9866",
+            "138.8075",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "kandatsu",
+            "新潟・湯沢",
+            "神立スノーリゾート",
+            "神立",
+            "https://www.kandatsu.com/winter/snowpark/",
+            "",
+            "SCLOVER PARK",
+            "https://x.com/search?q=%E7%A5%9E%E7%AB%8B%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "36.9061",
+            "138.8211",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "kagura",
+            "新潟・湯沢",
+            "かぐらスキー場",
+            "かぐら",
+            "https://www.princehotels.co.jp/ski/kagura/winter/coursemap/",
+            "",
+            "Kagura Park",
+            "https://x.com/search?q=%E3%81%8B%E3%81%90%E3%82%89%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "36.8758",
+            "138.7586",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "maiko",
+            "新潟・湯沢",
+            "舞子スノーリゾート",
+            "舞子",
+            "https://www.maiko-resort.com/winter/gelande.html",
+            "",
+            "MAIKO SNOW PARK GARDEN",
+            "https://x.com/search?q=%E8%88%9E%E5%AD%90%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "37.0014",
+            "138.8428",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "lotte_arai",
+            "新潟・湯沢",
+            "ロッテアライリゾート",
+            "アライ",
+            "https://www.lottehotel.com/arai-resort/ja/snow/ski-course/snowpark",
+            "",
+            "",
+            "https://x.com/search?q=%E3%82%A2%E3%83%A9%E3%82%A4%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "36.9936",
+            "138.1983",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "marunuma",
+            "群馬・関東",
+            "丸沼高原スキー場",
+            "丸沼高原",
+            "https://www.marunuma.jp/winter/snow-park/",
+            "https://www.instagram.com/mt.stone_parks",
+            "MT.STONE PARK",
+            "https://x.com/search?q=%E4%B8%B8%E6%B2%BC%E9%AB%98%E5%8E%9F%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "36.8206",
+            "139.3278",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "kawaba",
+            "群馬・関東",
+            "川場スキー場",
+            "川場",
+            "https://www.kawaba.co.jp/gelande/park/",
+            "",
+            "FLUX PARK",
+            "https://x.com/search?q=%E5%B7%9D%E5%A0%B4%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "36.7689",
+            "139.1047",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "niseko_hirafu",
+            "北海道",
+            "ニセコ東急 グラン・ヒラフ",
+            "グランヒラフ",
+            "https://www.grand-hirafu.jp/snow/maps/",
+            "",
+            "フリーライドパーク",
+            "https://x.com/search?q=%E3%82%B0%E3%83%A9%E3%83%B3%E3%83%92%E3%83%A9%E3%83%95%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "42.8639",
+            "140.7031",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "rusutsu",
+            "北海道",
+            "ルスツリゾート",
+            "ルスツ",
+            "https://rusutsu.com/terrain-parks/freedom-park/",
+            "",
+            "フリーダムパーク",
+            "https://x.com/search?q=%E3%83%AB%E3%82%B9%E3%83%84%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "42.7525",
+            "140.9006",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "sapporo_teine",
+            "北海道",
+            "サッポロテイネ",
+            "テイネ",
+            "https://sapporo-teine.com/snow/park/terrain-park",
+            "",
+            "テレインパーク",
+            "https://x.com/search?q=%E3%83%86%E3%82%A4%E3%83%8D%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "43.0819",
+            "141.1969",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "nekoma",
+            "東北",
+            "星野リゾート ネコマ マウンテン",
+            "ネコマ",
+            "https://en.nekoma.co.jp/snowpark/",
+            "",
+            "ステップアップパークNORTH",
+            "https://x.com/search?q=%E3%83%8D%E3%82%B3%E3%83%9E%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "37.5736",
+            "140.0258",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "appi",
+            "東北",
+            "安比高原スキー場",
+            "安比高原",
+            "https://www.appi.co.jp/snow-mountain-resort/course/snowpark.php",
+            "",
+            "APPI SNOWPARK",
+            "https://x.com/search?q=%E5%AE%89%E6%AF%94%E9%AB%98%E5%8E%9F%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "40.0014",
+            "140.9711",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "zao",
+            "東北",
+            "蔵王温泉スキー場",
+            "蔵王温泉",
+            "https://zaomountainresort.com/ski/",
+            "",
+            "ダイヤモンドウェーブ",
+            "https://x.com/search?q=%E8%94%B5%E7%8E%8B%E6%B8%A9%E6%B3%89%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "38.1678",
+            "140.3986",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "takasu",
+            "岐阜・奥美濃",
+            "高鷲スノーパーク",
+            "高鷲",
+            "https://www.takasu.gr.jp/",
+            "",
+            "TAKASU PARKS",
+            "https://x.com/search?q=%E9%AB%98%E9%B7%B2%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "35.9990",
+            "136.8900",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "washigatake",
+            "岐阜・奥美濃",
+            "鷲ヶ岳スキー場",
+            "鷲ヶ岳",
+            "https://ski.washigatake.jp/",
+            "https://www.instagram.com/the_active_park/",
+            "THE ACTIVE",
+            "https://x.com/search?q=%E9%B7%B2%E3%83%B6%E5%B2%B3%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "35.9890",
+            "136.9060",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "meiho",
+            "岐阜・奥美濃",
+            "めいほうスキー場",
+            "めいほう",
+            "https://www.meihoski.co.jp/gelande/",
+            "",
+            "CHIKEI PARK",
+            "https://x.com/search?q=%E3%82%81%E3%81%84%E3%81%BB%E3%81%86%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "35.8990",
+            "137.0580",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "fukuiizumi",
+            "福井・北陸",
+            "福井和泉スキー場",
+            "福井和泉",
+            "https://fukuiizumi.com/",
+            "",
+            "ドーベルマンパーク",
+            "https://x.com/search?q=%E7%A6%8F%E4%BA%95%E5%92%8C%E6%B3%89%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "35.8756",
+            "136.7745",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "skijam",
+            "福井・北陸",
+            "JAM福井勝山マウンテンリゾート",
+            "スキージャム",
+            "https://jamresort.jp/activity-white/course-guide/",
+            "",
+            "SNOW PARK JAM",
+            "https://x.com/search?q=%E3%82%B9%E3%82%AD%E3%83%BC%E3%82%B8%E3%83%A3%E3%83%A0%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "36.0775",
+            "136.5655",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "rokkosan",
+            "関西・西日本",
+            "六甲山スノーパーク",
+            "六甲山スノーパーク",
+            "https://www.rokkosan.com/ski/",
+            "",
+            "",
+            "https://x.com/search?q=%E5%85%AD%E7%94%B2%E5%B1%B1%E3%82%B9%E3%83%8E%E3%83%BC%E3%83%91%E3%83%BC%E3%82%AF%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "34.7630",
+            "135.2580",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "hachikita",
+            "関西・西日本",
+            "ハチ北高原",
+            "ハチ北",
+            "https://www.hachi-hachikita.co.jp/hachikita/slope.html",
+            "",
+            "ミニスノーパーク",
+            "https://x.com/search?q=%E3%83%8F%E3%83%81%E5%8C%97%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "35.4050",
+            "134.5390",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "hachi",
+            "関西・西日本",
+            "ハチ高原",
+            "ハチ高原",
+            "https://www.hachi-hachikita.co.jp/hachi/park.html",
+            "https://www.instagram.com/the_parks_hachi/",
+            "THE PARKS HACHI",
+            "https://x.com/search?q=%E3%83%8F%E3%83%81%E9%AB%98%E5%8E%9F%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "35.3833",
+            "134.5351",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "biwako",
+            "関西・西日本",
+            "びわ湖バレイ",
+            "びわ湖バレイ",
+            "https://www.biwako-valley.com/snowpark_mogul/",
+            "",
+            "CLOUD-C SNOWPARK",
+            "https://x.com/search?q=%E3%81%B3%E3%82%8F%E6%B9%96%E3%83%90%E3%83%AC%E3%82%A4%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "35.2240",
+            "135.8870",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "daisen",
+            "関西・西日本",
+            "大山マウンテンリゾート",
+            "大山スノーリゾート",
+            "https://daisen-mountain.jp/",
+            "",
+            "",
+            "https://x.com/search?q=%E5%A4%A7%E5%B1%B1%E3%82%B9%E3%83%8E%E3%83%BC%E3%83%AA%E3%82%BE%E3%83%BC%E3%83%88%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "35.3910",
+            "133.5360",
+            "",
+            "",
+            "",
+            ""
+      ],
+      [
+            "mizuho",
+            "関西・西日本",
+            "瑞穂ハイランド",
+            "瑞穂ハイランド",
+            "https://www.mizuhohighland.com/",
+            "",
+            "",
+            "https://x.com/search?q=%E7%91%9E%E7%A9%82%E3%83%8F%E3%82%A4%E3%83%A9%E3%83%B3%E3%83%89%20%E3%83%91%E3%83%BC%E3%82%AF&f=live",
+            "",
+            "",
+            "UNKNOWN",
+            "0",
+            "FALSE",
+            "FALSE",
+            "TRUE",
+            "",
+            "4",
+            "34.8190",
+            "132.5170",
+            "",
+            "",
+            "",
+            ""
+      ]
+];
+
+    const storage = (() => {
+      const mem = {};
+      return {
+        get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return mem[k] ?? d; } },
+        set(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+      };
+    })();
+
+    let resorts = [];
+    let weatherMap = {};
+    let currentArea = storage.get("jibu_area", "すべて");
+    let currentChip = "ALL";
+    let filterKicker = false;
+    let filterJib = false;
+    let filterImg = false;
+    let sortMode = "default";
+    let pinnedIds = new Set(storage.get("jibu_pins", []));
+    let reportTags = new Set();
+
+    function parseDateTime(s) {
+      if (!s) return null;
+      const d = new Date(s.replace(/-/g, "/"));
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function parseRows(rows) {
+      const now = Date.now();
+      return rows.filter(r => r[0] && r[2]).map(r => {
+        const lastDt = parseDateTime(r[8]);
+        let dispStatus = (r[10] || "UNKNOWN").toUpperCase();
+        if (lastDt && (now - lastDt.getTime()) / 3600000 > 72) dispStatus = "UNKNOWN";
+        const tags = (r[22] || "").toLowerCase();
+        return {
+          id: r[0], area: r[1], name: r[2], keyword: r[3] || r[2],
+          hpUrl: r[4] || "", igUrl: r[5] || "", igName: r[6] || "",
+          xUrl: r[7] || `https://x.com/search?q=${encodeURIComponent((r[3]||r[2]) + " パーク")}&f=live`,
+          lastReportedAt: r[8] || "", status: dispStatus,
+          todayCount: Number(r[11] || 0),
+          isToday: String(r[12]).toUpperCase() === "TRUE",
+          isOpen: dispStatus === "OPEN" || dispStatus === "PARTIAL",
+          isUnconfirmed: dispStatus === "UNKNOWN",
+          layoutJson: r[15] || "", sortPriority: Number(r[16] || 4),
+          lat: parseFloat(r[17]), lon: parseFloat(r[18]),
+          snowCm: r[19] !== "" && r[19] != null ? Number(r[19]) : null,
+          imageUrl: r[20] || "", sourceUrl: r[21] || "",
+          hasKicker: tags.includes("kicker"),
+          hasJib: tags.includes("jib")
+        };
+      });
+    }
+
+    async function loadData() {
+      if (SHEET_ID) {
+        try {
+          const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=tsv&gid=${SHEET_GID}`;
+          const res = await fetch(url);
+          const text = await res.text();
+          const lines = text.trim().split(/\r?\n/).slice(1).map(l => l.split("\t"));
+          resorts = parseRows(lines);
+          document.getElementById("modeBadge").textContent = "LIVE";
+        } catch (e) {
+          resorts = parseRows(DEMO_ROWS);
+        }
+      } else {
+        resorts = parseRows(DEMO_ROWS);
+      }
+      renderControls();
+      renderList();
+      fetchWeatherBatch();
+    }
+
+    async function fetchWeatherBatch() {
+      const valid = resorts.filter(r => !isNaN(r.lat) && !isNaN(r.lon));
+      if (!valid.length) return;
+      const lats = valid.map(r => r.lat).join(",");
+      const lons = valid.map(r => r.lon).join(",");
+      const ctrl = new AbortController();
+      setTimeout(() => ctrl.abort(), 7000);
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,weather_code,wind_speed_10m&wind_speed_unit=ms`;
+        const res = await fetch(url, { signal: ctrl.signal });
+        const data = await res.json();
+        const arr = Array.isArray(data) ? data : [data];
+        arr.forEach((d, idx) => {
+          if (valid[idx] && d && d.current) {
+            weatherMap[valid[idx].id] = {
+              temp: Math.round(d.current.temperature_2m),
+              wind: Number(d.current.wind_speed_10m).toFixed(1),
+              icon: wxIcon(d.current.weather_code)
+            };
+          }
+        });
+        renderList();
+      } catch (e) {}
+    }
+
+    function wxIcon(code) {
+      if (code === 0) return "☀️";
+      if (code <= 3) return "⛅";
+      if (code >= 71 && code <= 77) return "❄️";
+      if (code >= 85 && code <= 86) return "🌨️";
+      if (code >= 51 && code <= 67) return "🌧️";
+      return "☁️";
+    }
+
+    function statusLabel(s) {
+      return s === "OPEN" ? "🟢 あり" : s === "PARTIAL" ? "🟡 一部" : s === "CLOSE" ? "🔴 なし" : "❓ 不明";
+    }
+
+    function renderControls() {
+      const areas = ["すべて", ...new Set(resorts.map(r => r.area))];
+      if (!areas.includes(currentArea)) currentArea = "すべて";
+      document.getElementById("areaTabs").innerHTML = areas.map(a =>
+        `<button class="tab ${a === currentArea ? "active" : ""}" onclick="setArea('${a}')">${a}</button>`
+      ).join("");
+
+      const chips = [
+        ["ALL", "すべて"], ["OPEN", "🟢 パークあり"], ["TODAY", "🕒 今日目撃あり"], ["UNKNOWN", "❓ 未確認"]
+      ];
+      document.getElementById("statusChips").innerHTML = chips.map(([k, lbl]) =>
+        `<button class="chip ${k === currentChip ? "active" : ""}" onclick="setChip('${k}')">${lbl}</button>`
+      ).join("");
+
+      document.getElementById("itemToggles").innerHTML = `
+        <button class="chip ${filterKicker ? "active" : ""}" onclick="toggleFilter('kicker')">🚀 キッカー</button>
+        <button class="chip ${filterJib ? "active" : ""}" onclick="toggleFilter('jib')">🛹 ジブ</button>
+        <button class="chip ${filterImg ? "active" : ""}" onclick="toggleFilter('img')">📷 画像</button>
+      `;
+    }
+
+    window.setArea = (a) => { currentArea = a; storage.set("jibu_area", a); renderControls(); renderList(); };
+    window.setChip = (c) => { currentChip = c; renderControls(); renderList(); };
+    window.toggleFilter = (t) => {
+      if (t === "kicker") filterKicker = !filterKicker;
+      if (t === "jib") filterJib = !filterJib;
+      if (t === "img") filterImg = !filterImg;
+      renderControls(); renderList();
+    };
+    document.getElementById("sortSelect").addEventListener("change", (e) => { sortMode = e.target.value; renderList(); });
+
+    window.togglePin = (e, id) => {
+      e.stopPropagation();
+      if (pinnedIds.has(id)) pinnedIds.delete(id); else pinnedIds.add(id);
+      storage.set("jibu_pins", [...pinnedIds]);
+      renderList();
+    };
+
+    function renderList() {
+      let list = resorts.filter(r => {
+        if (currentArea !== "すべて" && r.area !== currentArea) return false;
+        if (currentChip === "OPEN" && !r.isOpen) return false;
+        if (currentChip === "TODAY" && !r.isToday) return false;
+        if (currentChip === "UNKNOWN" && !r.isUnconfirmed) return false;
+        if (filterKicker && !r.hasKicker) return false;
+        if (filterJib && !r.hasJib) return false;
+        if (filterImg && !r.imageUrl) return false;
+        return true;
+      });
+
+      list.sort((a, b) => {
+        const pa = pinnedIds.has(a.id) ? 0 : 1, pb = pinnedIds.has(b.id) ? 0 : 1;
+        if (pa !== pb) return pa - pb;
+        if (sortMode === "kicker") {
+          if (a.hasKicker !== b.hasKicker) return a.hasKicker ? -1 : 1;
+        } else if (sortMode === "snow") {
+          return (b.snowCm ?? -1) - (a.snowCm ?? -1);
+        }
+        return a.sortPriority - b.sortPriority;
+      });
+
+      const el = document.getElementById("resortList");
+      if (!list.length) {
+        el.innerHTML = `<div style="text-align:center;color:var(--muted);padding:40px 10px;">該当するゲレンデがありません</div>`;
+        return;
+      }
+
+      el.innerHTML = list.map(r => {
+        const wx = weatherMap[r.id];
+        const snowTxt = r.snowCm !== null ? `${r.snowCm}cm` : "-";
+        const wxTxt = wx ? `${wx.icon} ${wx.temp}℃ / ${snowTxt}` : `積雪 ${snowTxt}`;
+        const tags = [r.hasKicker ? "🚀" : "", r.hasJib ? "🛹" : "", r.igUrl ? "📷IG" : ""].filter(Boolean).join(" ");
+        return `
+          <div class="row-card ${r.status}" onclick="openSheet('${r.id}')">
+            <button class="pin-btn ${pinnedIds.has(r.id) ? "pinned" : ""}" onclick="togglePin(event,'${r.id}')">★</button>
+            <div class="row-mid">
+              <div class="row-name">${r.name}</div>
+              <div class="row-meta">
+                <span>${r.area}</span>
+                <span>${r.lastReportedAt ? "🕒 " + r.lastReportedAt : "報告なし"}</span>
+                <span>${tags}</span>
+              </div>
+            </div>
+            <div class="row-right">
+              <span class="badge ${r.status}">${statusLabel(r.status)}</span>
+              <div class="wx-mini">${wxTxt}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.openSheet = (id) => {
+      const r = resorts.find(x => x.id === id);
+      if (!r) return;
+      reportTags = new Set();
+      const wx = weatherMap[r.id];
+      const windVal = wx ? Number(wx.wind) : 0;
+      const windCls = windVal >= 10 ? "wind-danger" : windVal >= 7 ? "wind-warn" : "";
+      const snowDisp = r.snowCm !== null ? `公式 ${r.snowCm}cm` : "公式 - (HP確認)";
+
+      const igHtml = r.igUrl
+        ? `<a class="link-btn ig" href="${r.igUrl}" target="_blank" rel="noopener"><span>📷 ディガーInstagram (${r.igName || "公式"})</span><span style="font-size:11px;">ストーリーズ確認 →</span></a>`
+        : `<div class="link-btn disabled"><span>📷 ディガー垢 未登録</span><span style="font-size:11px;">準備中</span></div>`;
+
+      const imgHtml = r.imageUrl
+        ? `<div class="section-label">📸 Xから届いた最新レイアウト・現地写真</div><a href="${r.sourceUrl || r.imageUrl}" target="_blank" rel="noopener"><img class="img-preview" src="${r.imageUrl}" alt="layout" /></a>`
+        : "";
+
+      document.getElementById("sheetBody").innerHTML = `
+        <div class="handle" onclick="closeSheet()"></div>
+        <div class="sheet-head">
+          <div>
+            <div class="sheet-area">${r.area}</div>
+            <div class="sheet-title">${r.name}</div>
+            <div class="sheet-fresh">${r.lastReportedAt ? `🕒 最終目撃: ${r.lastReportedAt}（今日 ${r.todayCount}件）` : "❓ 72時間以内の目撃報告なし"}</div>
+          </div>
+          <span class="badge ${r.status}" style="font-size:13px;padding:6px 10px;">${statusLabel(r.status)}</span>
+        </div>
+
+        <div class="wx-strip">
+          <span>${wx ? `${wx.icon} ${wx.temp}℃` : "☁️ 取得中"}</span>
+          <span>❄️ ${snowDisp}</span>
+          <span class="${windCls}">💨 ${wx ? wx.wind + "m/s" : "-"}</span>
+        </div>
+
+        ${igHtml}
+        <div class="grid-2">
+          <a class="link-btn" href="${r.hpUrl}" target="_blank" rel="noopener"><span>🏔️ 公式HP</span><span>↗</span></a>
+          <a class="link-btn" href="${r.xUrl}" target="_blank" rel="noopener"><span>𝕏 最新検索</span><span>↗</span></a>
+        </div>
+
+        ${imgHtml}
+
+        <div class="section-label">現地にいる？ 1タップで生存報告（任意でアイテム選択）</div>
+        <div class="report-tags">
+          <button id="rtKicker" class="r-tag" onclick="toggleReportTag('kicker')">🚀 キッカーあり</button>
+          <button id="rtJib" class="r-tag" onclick="toggleReportTag('jib')">🛹 ジブあり</button>
+        </div>
+        <div class="grid-2">
+          <button class="report-btn btn-open" onclick="sendReport('${r.id}','OPEN')">🟢 パークあった</button>
+          <button class="report-btn btn-close" onclick="sendReport('${r.id}','CLOSE')">🔴 なかった</button>
+        </div>
+        <button class="btn-partial" onclick="sendReport('${r.id}','PARTIAL')">🟡 一部のみ・メンテ中</button>
+
+        <a class="maker-link" href="./layout-maker.html?resort=${encodeURIComponent(r.name)}">📐 このゲレンデのレイアウト図を作ってXに投稿する →</a>
+      `;
+      document.getElementById("sheetOverlay").classList.add("open");
+    };
+
+    window.closeSheet = () => document.getElementById("sheetOverlay").classList.remove("open");
+    document.getElementById("sheetOverlay").addEventListener("click", (e) => {
+      if (e.target.id === "sheetOverlay") closeSheet();
+    });
+
+    window.toggleReportTag = (t) => {
+      if (reportTags.has(t)) reportTags.delete(t); else reportTags.add(t);
+      document.getElementById("rtKicker").classList.toggle("on", reportTags.has("kicker"));
+      document.getElementById("rtJib").classList.toggle("on", reportTags.has("jib"));
+    };
+
+    window.sendReport = async (id, status) => {
+      const r = resorts.find(x => x.id === id);
+      if (!r) return;
+      const tags = [...reportTags];
+      r.status = status;
+      r.isOpen = status === "OPEN" || status === "PARTIAL";
+      r.isUnconfirmed = false;
+      r.isToday = true;
+      r.todayCount += 1;
+      r.lastReportedAt = "たった今";
+      if (tags.includes("kicker")) r.hasKicker = true;
+      if (tags.includes("jib")) r.hasJib = true;
+      closeSheet();
+      renderList();
+
+      if (GAS_WEBAPP_URL) {
+        try {
+          await fetch(GAS_WEBAPP_URL, {
+            method: "POST", mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ resort_id: id, status, item_tags: tags.join(",") })
+          });
+        } catch (e) {}
+      }
+
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = `${r.name} を報告しました！`;
+      document.getElementById("toastLink").href = `./layout-maker.html?resort=${encodeURIComponent(r.name)}`;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 5000);
+    };
+
+    loadData();
+  </script>
+</body>
+</html>

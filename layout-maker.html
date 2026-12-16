@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>じぶのすけ レイアウトメーカー</title>
+  <style>
+    :root { --bg:#0b0c10; --card:#161820; --border:#2a2e3d; --text:#f3f4f6; --cyan:#00f0ff; --green:#00ff88; --muted:#9ca3af; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif; padding-bottom:32px; }
+    header { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:var(--card); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:20; }
+    .back { color:var(--cyan); text-decoration:none; font-weight:800; font-size:13px; }
+    .linked-badge { font-size:10px; background:rgba(0,255,136,.15); color:var(--green); padding:3px 8px; border-radius:99px; display:none; font-weight:800; }
+    .wrap { max-width:540px; margin:0 auto; padding:12px; display:flex; flex-direction:column; gap:10px; }
+    .row { display:flex; gap:8px; }
+    select, input { width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:14px; font-weight:700; }
+    .palette { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+    .p-btn { padding:9px 6px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:11px; font-weight:800; cursor:pointer; }
+    canvas { width:100%; aspect-ratio:4/5; background:#0f172a; border-radius:14px; border:1px solid var(--border); touch-action:none; display:block; }
+    .actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .btn { padding:13px; border-radius:12px; border:none; font-weight:900; font-size:14px; cursor:pointer; }
+    .btn-save { background:var(--green); color:#041d11; }
+    .btn-x { background:#000; color:#fff; border:1px solid #374151; }
+    .btn-sub { background:var(--card); color:var(--muted); border:1px solid var(--border); padding:9px; border-radius:10px; font-weight:800; font-size:12px; cursor:pointer; }
+    .modal { position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; }
+    .modal.open { display:flex; }
+    .modal-box { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; max-width:420px; width:100%; text-align:center; }
+    .modal-box img { width:100%; border-radius:10px; margin:10px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="back" href="./index.html">← じぶのすけへ戻る</a>
+    <span id="linkedBadge" class="linked-badge">🔗 本体から連携済</span>
+  </header>
+
+  <div class="wrap">
+    <div class="row">
+      <select id="presetSelect">
+        <option value="">ゲレンデを選択（31箇所）</option>
+        <option value="白馬47">白馬47（白馬・信越）</option>
+        <option value="白馬五竜">白馬五竜（白馬・信越）</option>
+        <option value="白馬岩岳">白馬岩岳（白馬・信越）</option>
+        <option value="栂池高原">栂池高原（白馬・信越）</option>
+        <option value="野沢温泉">野沢温泉（白馬・信越）</option>
+        <option value="竜王スキーパーク">竜王スキーパーク（白馬・信越）</option>
+        <option value="X-JAM高井富士">X-JAM高井富士（白馬・信越）</option>
+        <option value="石打丸山スキー場">石打丸山スキー場（新潟・湯沢）</option>
+        <option value="神立スノーリゾート">神立スノーリゾート（新潟・湯沢）</option>
+        <option value="かぐらスキー場">かぐらスキー場（新潟・湯沢）</option>
+        <option value="舞子スノーリゾート">舞子スノーリゾート（新潟・湯沢）</option>
+        <option value="ロッテアライリゾート">ロッテアライリゾート（新潟・湯沢）</option>
+        <option value="丸沼高原スキー場">丸沼高原スキー場（群馬・関東）</option>
+        <option value="川場スキー場">川場スキー場（群馬・関東）</option>
+        <option value="ニセコ東急 グラン・ヒラフ">ニセコ東急 グラン・ヒラフ（北海道）</option>
+        <option value="ルスツリゾート">ルスツリゾート（北海道）</option>
+        <option value="サッポロテイネ">サッポロテイネ（北海道）</option>
+        <option value="星野リゾート ネコマ マウンテン">星野リゾート ネコマ マウンテン（東北）</option>
+        <option value="安比高原スキー場">安比高原スキー場（東北）</option>
+        <option value="蔵王温泉スキー場">蔵王温泉スキー場（東北）</option>
+        <option value="高鷲スノーパーク">高鷲スノーパーク（岐阜・奥美濃）</option>
+        <option value="鷲ヶ岳スキー場">鷲ヶ岳スキー場（岐阜・奥美濃）</option>
+        <option value="めいほうスキー場">めいほうスキー場（岐阜・奥美濃）</option>
+        <option value="福井和泉スキー場">福井和泉スキー場（福井・北陸）</option>
+        <option value="JAM福井勝山マウンテンリゾート">JAM福井勝山マウンテンリゾート（福井・北陸）</option>
+        <option value="六甲山スノーパーク">六甲山スノーパーク（関西・西日本）</option>
+        <option value="ハチ北高原">ハチ北高原（関西・西日本）</option>
+        <option value="ハチ高原">ハチ高原（関西・西日本）</option>
+        <option value="びわ湖バレイ">びわ湖バレイ（関西・西日本）</option>
+        <option value="大山マウンテンリゾート">大山マウンテンリゾート（関西・西日本）</option>
+        <option value="瑞穂ハイランド">瑞穂ハイランド（関西・西日本）</option>
+      </select>
+    </div>
+    <div class="row">
+      <input id="resortInput" type="text" placeholder="ゲレンデ名（自由入力可）" value="白馬47" />
+      <input id="memoInput" type="text" placeholder="ひとこと（例: 8m良好）" />
+    </div>
+
+    <div class="palette" id="palette"></div>
+    <div class="row">
+      <button class="btn-sub" style="flex:1" onclick="undoItem()">↩ 1つ戻す</button>
+      <button class="btn-sub" style="flex:1" onclick="clearItems()">🗑️ 全消去</button>
+    </div>
+
+    <canvas id="board" width="1080" height="1350"></canvas>
+
+    <div class="actions">
+      <button class="btn btn-save" onclick="exportPng()">📥 PNG保存・確認</button>
+      <button class="btn btn-x" onclick="shareToX()">𝕏 #じぶのすけ で投稿</button>
+    </div>
+  </div>
+
+  <div id="previewModal" class="modal" onclick="if(event.target.id==='previewModal')this.classList.remove('open')">
+    <div class="modal-box">
+      <div style="font-weight:800;font-size:13px;color:var(--cyan);">スマホは画像を長押しして保存できます</div>
+      <img id="previewImg" alt="park layout" />
+      <button class="btn btn-x" style="width:100%" onclick="shareToX()">𝕏 この内容で投稿画面を開く</button>
+    </div>
+  </div>
+
+  <script>
+    const ITEM_DEFS = [
+      { type:"kicker", label:"🚀 キッカー", color:"#00ff88", cat:"kicker" },
+      { type:"bigkicker", label:"🔥 10m+キッカー", color:"#ff3b5c", cat:"kicker" },
+      { type:"widebox", label:"🛹 ワイドBOX", color:"#00f0ff", cat:"jib" },
+      { type:"narrowbox", label:"📏 ナローBOX", color:"#38bdf8", cat:"jib" },
+      { type:"rail", label:"⚡ レール", color:"#ffcc00", cat:"jib" },
+      { type:"tube", label:"🛢️ 塩ビチューブ", color:"#fb923c", cat:"jib" },
+      { type:"wave", label:"🌊 ウェーブ", color:"#a78bfa", cat:"other" },
+      { type:"wall", label:"🧱 ウォール", color:"#f472b6", cat:"other" },
+      { type:"closed", label:"⚠️ クローズ", color:"#ef4444", cat:"other" }
+    ];
+
+    const canvas = document.getElementById("board");
+    const ctx = canvas.getContext("2d");
+    const presetSelect = document.getElementById("presetSelect");
+    const resortInput = document.getElementById("resortInput");
+    const memoInput = document.getElementById("memoInput");
+    let items = [];
+    let dragIdx = -1;
+
+    // URL parameter (?resort=...)
+    const params = new URLSearchParams(location.search);
+    const paramResort = params.get("resort");
+    if (paramResort) {
+      resortInput.value = paramResort;
+      presetSelect.value = paramResort;
+      document.getElementById("linkedBadge").style.display = "inline-block";
+    }
+
+    presetSelect.addEventListener("change", () => {
+      if (presetSelect.value) { resortInput.value = presetSelect.value; draw(); }
+    });
+    resortInput.addEventListener("input", draw);
+    memoInput.addEventListener("input", draw);
+
+    document.getElementById("palette").innerHTML = ITEM_DEFS.map((d, i) =>
+      `<button class="p-btn" onclick="addItem(${i})">${d.label}</button>`
+    ).join("");
+
+    window.addItem = (i) => {
+      const d = ITEM_DEFS[i];
+      items.push({ ...d, x: 540 + (Math.random()*160-80), y: 420 + (items.length * 85) % 620 });
+      draw();
+    };
+    window.undoItem = () => { items.pop(); draw(); };
+    window.clearItems = () => { items = []; draw(); };
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const pt = e.touches ? e.touches[0] : e;
+      return {
+        x: (pt.clientX - rect.left) * (canvas.width / rect.width),
+        y: (pt.clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+    canvas.addEventListener("pointerdown", (e) => {
+      const p = getPos(e);
+      for (let i = items.length - 1; i >= 0; i--) {
+        if (Math.hypot(items[i].x - p.x, items[i].y - p.y) < 95) { dragIdx = i; break; }
+      }
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (dragIdx < 0) return;
+      const p = getPos(e);
+      items[dragIdx].x = Math.max(110, Math.min(970, p.x));
+      items[dragIdx].y = Math.max(250, Math.min(1140, p.y));
+      draw();
+    });
+    window.addEventListener("pointerup", () => { dragIdx = -1; });
+
+    function draw() {
+      ctx.fillStyle = "#0b1120";
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      // Slope grid lines
+      ctx.strokeStyle = "rgba(255,255,255,0.06)";
+      ctx.lineWidth = 2;
+      for (let y = 260; y <= 1160; y += 100) {
+        ctx.beginPath(); ctx.moveTo(60, y); ctx.lineTo(1020, y); ctx.stroke();
+      }
+
+      // Header
+      const kCnt = items.filter(i => i.cat === "kicker").length;
+      const jCnt = items.filter(i => i.cat === "jib").length;
+      const today = new Date().toLocaleDateString("ja-JP");
+      ctx.fillStyle = "#00f0ff";
+      ctx.font = "bold 30px sans-serif";
+      ctx.fillText(`PARK LAYOUT  |  ${today}`, 60, 88);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 56px sans-serif";
+      ctx.fillText(resortInput.value || "ゲレンデ名", 60, 160);
+      ctx.fillStyle = "#00ff88";
+      ctx.font = "bold 30px sans-serif";
+      ctx.fillText(`🚀 KICKER x${kCnt}   🛹 JIB x${jCnt}`, 60, 218);
+
+      // Items
+      items.forEach(it => {
+        ctx.fillStyle = "rgba(22,24,32,0.92)";
+        ctx.strokeStyle = it.color;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.roundRect(it.x - 135, it.y - 42, 270, 84, 18);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 32px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(it.label, it.x, it.y + 12);
+        ctx.textAlign = "left";
+      });
+
+      // Footer
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.font = "bold 30px sans-serif";
+      ctx.fillText(memoInput.value ? `💬 ${memoInput.value}` : "START ↑  /  GOAL ↓", 60, 1235);
+      ctx.fillStyle = "#9ca3af";
+      ctx.font = "bold 26px sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("そこにパークはあるんか？ じぶのすけ（治部少輔）", 1020, 1295);
+      ctx.textAlign = "left";
+    }
+
+    window.exportPng = () => {
+      draw();
+      const url = canvas.toDataURL("image/png");
+      document.getElementById("previewImg").src = url;
+      document.getElementById("previewModal").classList.add("open");
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `jibunosuke_${resortInput.value || "park"}.png`;
+      a.click();
+    };
+
+    window.shareToX = () => {
+      const name = (resortInput.value || "ゲレンデ").replace(/\s+/g, "");
+      const kCnt = items.filter(i => i.cat === "kicker").length;
+      const jCnt = items.filter(i => i.cat === "jib").length;
+      const memo = memoInput.value ? `\n${memoInput.value}` : "";
+      const text = `本日のパークレイアウト！\nキッカーx${kCnt} / ジブx${jCnt}${memo}\n#じぶのすけ #${name} #スノボ`;
+      window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank");
+    };
+
+    draw();
+  </script>
+</body>
+</html>
