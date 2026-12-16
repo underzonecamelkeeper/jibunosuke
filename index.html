@@ -1054,7 +1054,8 @@
         return {
           id: r[0], area: r[1], name: r[2], keyword: r[3] || r[2],
           hpUrl: safeUrl(r[4]), igUrl: safeUrl(r[5]), igName: r[6] || "",
-          xUrl: safeUrl(r[7]) || `https://x.com/search?q=${encodeURIComponent((r[3]||r[2]) + " パーク")}&f=live`,
+          officialXUrl: safeUrl(r[7]),
+          xFallbackUrl: `https://x.com/search?q=${encodeURIComponent((r[3] || r[2]) + " -filter:retweets lang:ja")}&f=live`,
           lastReportedAt: formatDateTime(r[8] || ""), status: dispStatus,
           todayCount: Number(r[11] || 0),
           isToday: String(r[12]).toUpperCase() === "TRUE",
@@ -1286,7 +1287,7 @@
         ${igHtml}
         <div class="grid-22">
           ${r.hpUrl ? `<a class="link-btn" href="${escapeHtml(r.hpUrl)}" target="_blank" rel="noopener noreferrer"><span>🏔️ 公式HP</span><span>↗</span></a>` : `<div class="link-btn disabled"><span>🏔️ 公式HP 未登録</span></div>`}
-          <a class="link-btn" href="${escapeHtml(r.xUrl)}" target="_blank" rel="noopener noreferrer"><span>𝕏 最新検索</span><span>↗</span></a>
+          ${r.officialXUrl ? `<a class="link-btn" href="${escapeHtml(r.officialXUrl)}" target="_blank" rel="noopener noreferrer"><span>𝕏 公式X</span><span>↗</span></a>` : `<a class="link-btn" href="${escapeHtml(r.xFallbackUrl)}" target="_blank" rel="noopener noreferrer"><span>𝕏 最新検索</span><span>↗</span></a>`}
           ${officialIgHtml}
           <a class="link-btn maker" href="./layout-maker.html?resort=${encodeURIComponent(r.name)}"><span>📐 レイアウト作成</span><span>→</span></a>
         </div>
