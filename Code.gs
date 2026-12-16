@@ -242,59 +242,113 @@ ${tweetText}
 // ============================================================================
 // ③ 毎朝の公式積雪（cm）自動取得（GEMINI_API_KEY設定後にトリガー有効化）
 // ============================================================================
+// ③ 毎朝の公式積雪（cm）自動取得（Phase 4-1：58ゲレンデ対応・2分割バッチ v1.3）
+// ============================================================================
+const SNOW_SLEEP_MS = 4500;
+const SNOW_MAX_RUNTIME_MS = 280000;
+function updateOfficialSnowTest3() { runOfficialSnowRange(0, 3, 'TEST3'); }
+function updateOfficialSnowPart1() {
+  const total = getMasterRowCount(); if (total <= 0) return;
+  runOfficialSnowRange(0, Math.ceil(total / 2), 'PART1');
+}
+function updateOfficialSnowPart2() {
+  const total = getMasterRowCount(); if (total <= 0) return;
+  runOfficialSnowRange(Math.ceil(total / 2), total, 'PART2');
+}
 function updateOfficialSnowAll() {
+  console.log('58ゲレンデ対応のため Part1/Part2 分割実行を推奨。Part1を実行します。');
+  updateOfficialSnowPart1();
+}
+function setupSnowTriggers() {
+  const targets = new Set(['updateOfficialSnowPart1', 'updateOfficialSnowPart2', 'updateOfficialSnowAll']);
+  ScriptApp.getProjectTriggers().forEach(t => {
+    if (targets.has(t.getHandlerFunction())) ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('updateOfficialSnowPart1').timeBased().everyDays(1).atHour(6).nearMinute(0).create();
+  ScriptApp.newTrigger('updateOfficialSnowPart2').timeBased().everyDays(1).atHour(6).nearMinute(30).create();
+  console.log('毎朝トリガー登録完了：Part1(6:00頃) / Part2(6:30頃)');
+}
+function getMasterRowCount() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_MASTER);
+  return Math.max(0, sheet.getLastRow() - 1);
+}
+function runOfficialSnowRange(startIdx, endIdx, label) {
   if (!getProp('GEMINI_API_KEY')) {
-    console.warn('GEMINI_API_KEY 未設定のため updateOfficialSnowAll をスキップしました。');
+    console.warn('[' + label + '] GEMINI_API_KEY 未設定のためスキップしました。');
     return;
   }
-
+  const startTime = Date.now();
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_MASTER);
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) return;
-
-  const rows = sheet.getRange(2, 1, lastRow - 1, 5).getValues();
-  rows.forEach((row, idx) => {
-    const resortName = row[2];
-    const hpUrl = String(row[4] || '').trim();
-    if (!resortName || !hpUrl.startsWith('http')) return;
-
+  const total = lastRow - 1;
+  const from = Math.max(0, startIdx), to = Math.min(total, endIdx);
+  if (from >= to) return;
+  const rows = sheet.getRange(2 + from, 1, to - from, 5).getValues();
+  const succeeded = [], missed = [];
+  let aborted = false;
+  for (let i = 0; i < rows.length; i++) {
+    if (Date.now() - startTime > SNOW_MAX_RUNTIME_MS) { aborted = true; break; }
+    const row = rows[i], sheetRowNum = 2 + from + i;
+    const resortName = String(row[2] || '').trim();
+    const hpUrl = sanitizeHttpUrl(row[4]);
+    if (!resortName || !hpUrl) { missed.push((resortName || 'Row' + sheetRowNum) + '(URL空)'); continue; }
     try {
       const htmlRes = UrlFetchApp.fetch(hpUrl, {
-        muteHttpExceptions: true,
-        followRedirects: true,
-        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; JibunosukeBot/1.0)' }
+        muteHttpExceptions: true, followRedirects: true,
+        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36', 'Accept-Language': 'ja,en;q=0.8' }
       });
-      if (htmlRes.getResponseCode() !== 200) return;
-
-      const plainText = htmlRes.getContentText()
-        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-        .replace(/<[^>]+>/g, ' ')
-        .replace(/\s+/g, ' ')
-        .slice(0, 8000);
-
-      const prompt = `
-以下はスキー場「${resortName}」の公式サイトのテキストです。
-公式発表の「積雪量（cm）」の数値だけを抜き出してください。
-記載がなければ null にしてください。JSONのみ出力（Markdown禁止）。
-{"snow_cm": 145}
-
-テキスト:
-${plainText}
-`;
+      const code = htmlRes.getResponseCode();
+      if (code !== 200) { missed.push(resortName + '(HTTP ' + code + ')'); Utilities.sleep(1000); continue; }
+      const relevantText = extractSnowRelevantText(htmlRes.getContentText());
+      const prompt = '以下は日本のスキー場「' + resortName + '」の公式サイトから抽出したテキストです。\n'
+        + '公式発表の「現在の積雪量（積雪深・cm）」の数値だけを1つ抜き出してください。\n'
+        + '【判定ルール】対象は「積雪」「積雪量」「積雪深」。「24時間降雪量」「新雪」「予想降雪」「標高(m)」「コース長(m)」は入れない。'
+        + '山頂・山麓など複数ある場合は代表値（山頂または最大値）を1つ。記載がない／読み取れない場合は必ず null（推測禁止）。JSONのみ出力。\n'
+        + '出力例: {"snow_cm": 145} または {"snow_cm": null}\n\nテキスト:\n' + relevantText;
       const result = callGeminiJson(prompt);
-      if (result && typeof result.snow_cm === 'number' && result.snow_cm >= 0 && result.snow_cm <= 1000) {
-        sheet.getRange(idx + 2, 20).setValue(Math.round(result.snow_cm)); // T列
+      if (result && typeof result.snow_cm === 'number' && isFinite(result.snow_cm) && result.snow_cm >= 0 && result.snow_cm <= 1000) {
+        const val = Math.round(result.snow_cm);
+        sheet.getRange(sheetRowNum, 20).setValue(val);
+        succeeded.push(resortName + ':' + val + 'cm');
+      } else {
+        missed.push(resortName + '(記載なし/JS描画)');
       }
-      Utilities.sleep(1200);
     } catch (e) {
-      console.warn(`積雪取得スキップ(${resortName}): ${e.message}`);
+      missed.push(resortName + '(ERR:' + String(e.message).slice(0, 30) + ')');
     }
-  });
+    if (i < rows.length - 1) Utilities.sleep(SNOW_SLEEP_MS);
+  }
+  const elapsedSec = Math.round((Date.now() - startTime) / 1000);
+  console.log('[' + label + '] 完了(' + elapsedSec + '秒' + (aborted ? '・途中中断' : '') + ') 対象:' + (to - from) + '件 / 成功:' + succeeded.length + '件 / 未取得:' + missed.length + '件');
+  if (succeeded.length) console.log('[' + label + '] 成功: ' + succeeded.join(', '));
+  if (missed.length) console.log('[' + label + '] 未取得: ' + missed.join(', '));
+}
+function extractSnowRelevantText(html) {
+  const cleaned = String(html || '')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<svg[\s\S]*?<\/svg>/gi, ' ')
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (cleaned.length <= 7500) return cleaned;
+  const chunks = [cleaned.slice(0, 2000)];
+  const re = /(積雪|雪質|ゲレンデ状況|滑走状況|スノー情報|snow\s*depth|\d{1,3}\s*cm)/gi;
+  let match, lastEnd = 2000, hitCount = 0;
+  while ((match = re.exec(cleaned)) !== null && hitCount < 12) {
+    if (match.index < lastEnd) continue;
+    const start = Math.max(lastEnd, match.index - 220);
+    const end = Math.min(cleaned.length, match.index + 280);
+    chunks.push(cleaned.slice(start, end));
+    lastEnd = end; hitCount++;
+  }
+  return chunks.join(' ... ').slice(0, 8000);
 }
 
-// ============================================================================
-// 共通ヘルパー
 // ============================================================================
 function normalizeItemTags(raw) {
   const found = new Set();
@@ -350,13 +404,25 @@ function callGeminiJson(prompt) {
     contents: [{ parts: [{ text: prompt }] }],
     generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
   };
-  const res = UrlFetchApp.fetch(url, {
-    method: 'post',
-    contentType: 'application/json',
-    payload: JSON.stringify(payload),
-    muteHttpExceptions: true
-  });
-  if (res.getResponseCode() !== 200) return null;
+  let res = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    res = UrlFetchApp.fetch(url, {
+      method: 'post',
+      contentType: 'application/json',
+      payload: JSON.stringify(payload),
+      muteHttpExceptions: true
+    });
+    if (res.getResponseCode() === 429 && attempt === 0) {
+      console.warn('Gemini 429 レート制限：15秒待機してリトライします。');
+      Utilities.sleep(15000);
+      continue;
+    }
+    break;
+  }
+  if (!res || res.getResponseCode() !== 200) {
+    if (res) console.warn('Gemini API エラー: HTTP ' + res.getResponseCode());
+    return null;
+  }
 
   const data = JSON.parse(res.getContentText());
   const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
