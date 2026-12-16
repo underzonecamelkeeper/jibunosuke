@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>そこにパークはあるんか？ じぶのすけ（治部少輔）</title>
   <link rel="manifest" href="./manifest.json" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#0b0c10" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -1010,6 +1011,7 @@
       return rows.filter(r => r[0] && r[2]).map(r => {
         const lastDt = parseDateTime(r[8]);
         let dispStatus = (r[10] || "UNKNOWN").toUpperCase();
+        if (!["OPEN","PARTIAL","CLOSE","UNKNOWN"].includes(dispStatus)) dispStatus = "UNKNOWN";
         if (lastDt && (now - lastDt.getTime()) / 3600000 > 72) dispStatus = "UNKNOWN";
         const tags = (r[22] || "").toLowerCase();
         return {
@@ -1192,11 +1194,11 @@
       const snowDisp = r.snowCm !== null ? `公式 ${r.snowCm}cm` : "公式 - (HP確認)";
 
       const igHtml = r.igUrl
-        ? `<a class="link-btn ig" href="${r.igUrl}" target="_blank" rel="noopener"><span>📷 ディガーInstagram (${escapeHtml(r.igName || "公式")})</span><span style="font-size:11px;">ストーリーズ確認 →</span></a>`
+        ? `<a class="link-btn ig" href="${r.igUrl}" target="_blank" rel="noopener noreferrer"><span>📷 ディガーInstagram (${escapeHtml(r.igName || "公式")})</span><span style="font-size:11px;">ストーリーズ確認 →</span></a>`
         : `<div class="link-btn disabled"><span>📷 ディガー垢 未登録</span><span style="font-size:11px;">準備中</span></div>`;
 
       const imgHtml = r.imageUrl
-        ? `<div class="section-label">📸 Xから届いた最新レイアウト・現地写真</div><a href="${r.sourceUrl || r.imageUrl}" target="_blank" rel="noopener"><img class="img-preview" src="${r.imageUrl}" alt="layout" /></a>`
+        ? `<div class="section-label">📸 Xから届いた最新レイアウト・現地写真</div><a href="${r.sourceUrl || r.imageUrl}" target="_blank" rel="noopener noreferrer"><img class="img-preview" src="${r.imageUrl}" alt="layout" /></a>`
         : "";
 
       document.getElementById("sheetBody").innerHTML = `
@@ -1218,8 +1220,8 @@
 
         ${igHtml}
         <div class="grid-2">
-          <a class="link-btn" href="${r.hpUrl}" target="_blank" rel="noopener"><span>🏔️ 公式HP</span><span>↗</span></a>
-          <a class="link-btn" href="${r.xUrl}" target="_blank" rel="noopener"><span>𝕏 最新検索</span><span>↗</span></a>
+          <a class="link-btn" href="${r.hpUrl}" target="_blank" rel="noopener noreferrer"><span>🏔️ 公式HP</span><span>↗</span></a>
+          <a class="link-btn" href="${r.xUrl}" target="_blank" rel="noopener noreferrer"><span>𝕏 最新検索</span><span>↗</span></a>
         </div>
 
         ${imgHtml}
