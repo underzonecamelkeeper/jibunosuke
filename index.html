@@ -157,6 +157,15 @@
     .grid-22 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .grid-22 .link-btn { min-height:48px; font-size:13px; margin:0; }
     .grid-22 .link-btn.maker { border-color:#00f0ff; color:#00f0ff; }
+  
+    .subtitle { font-size:11.5px; color:var(--muted); margin-top:2px; line-height:1.4; }
+    .help-btn { font-size:11px; font-weight:800; padding:5px 9px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--text); cursor:pointer; white-space:nowrap; }
+    .help-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:60; align-items:flex-end; justify-content:center; }
+    .help-modal.open { display:flex; }
+    .help-sheet { background:var(--card); color:var(--text); width:100%; max-width:560px; max-height:82vh; overflow-y:auto; border-radius:18px 18px 0 0; padding:18px 18px 26px; }
+    .help-sheet h2 { font-size:16px; margin:0 0 10px; }
+    .help-sheet li { font-size:13px; line-height:1.6; margin-bottom:10px; }
+    .help-close { width:100%; min-height:46px; border-radius:12px; border:none; background:#00f0ff; color:#05131a; font-size:14px; font-weight:900; cursor:pointer; margin-top:6px; }
   </style>
 </head>
 <body>
@@ -165,8 +174,9 @@
       <div>
         <div class="catch">そこにパークはあるんか？</div>
         <div class="title">じぶのすけ（治部少輔）</div>
+        <div class="subtitle">全国58ゲレンデのパーク稼働・公式SNS・現地報告ポータル。気になるゲレンデをタップ！</div>
       </div>
-      <span id="modeBadge" class="mode-badge">DEMO</span>
+      <div style="display:flex;gap:6px;align-items:center;"><button type="button" class="help-btn" onclick="document.getElementById('helpModal').classList.add('open')">？ 使い方</button><span id="modeBadge" class="mode-badge">DEMO</span></div>
     </div>
     <div id="areaTabs" class="scroll-row"></div>
     <div id="statusChips" class="scroll-row"></div>
@@ -181,6 +191,20 @@
   </header>
 
   <main id="resortList"></main>
+
+  
+  <div id="helpModal" class="help-modal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="help-sheet">
+      <h2>？ じぶのすけの使い方</h2>
+      <ul style="padding-left:18px;margin:0;">
+        <li><b>使い方</b>：ゲレンデをタップすると、ディガーIG・公式IG・公式X・天気/風速の確認と現地報告ができます。</li>
+        <li><b>ステータスの仕組み</b>：ログイン不要で誰でも報告OK。誤報・荒らし防止のため<b>2人以上の報告で確定</b>（1件目は「👀 1件報告(未確定)」）、<b>72時間報告がなければ自動で「❓ 不明」</b>に戻ります。</li>
+        <li><b>レイアウトメーカー</b>：詳細画面からパーク配置図を作ってXへ投稿できます（#じぶのすけ）。</li>
+        <li><b>ピン留め（★）</b>：よく行くゲレンデは星マークで上に固定できます。</li>
+      </ul>
+      <button type="button" class="help-close" onclick="document.getElementById('helpModal').classList.remove('open')">閉じる</button>
+    </div>
+  </div>
 
   <div id="sheetOverlay" class="overlay">
     <div id="sheetBody" class="sheet"></div>
