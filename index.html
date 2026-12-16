@@ -171,7 +171,7 @@
     // 本番接続設定（Muse担当：ここを書き換えるだけでLIVEモードになります）
     // =========================================================================
     const SHEET_ID = "1Rk8VFAMRFwgforujxbBYeh4CYswvqFrSa-CTe1R2Cg8";        // 例: "1AbCdEfGhIjKlMnOpQrStUvWxYz..."
-    const SHEET_GID = "0";      // 『ゲレンデ一覧』タブのgid
+    const SHEET_GID = "2087826718";      // 『ゲレンデ一覧』タブのgid
     const GAS_WEBAPP_URL = "";  // デプロイしたウェブアプリURL
 
     const DEMO_ROWS = [
@@ -1011,6 +1011,7 @@
           const text = await res.text();
           const lines = text.trim().split(/\r?\n/).slice(1).map(l => l.split("\t"));
           resorts = parseRows(lines);
+          if (!resorts.length) throw new Error("empty sheet");
           document.getElementById("modeBadge").textContent = "LIVE";
         } catch (e) {
           resorts = parseRows(DEMO_ROWS);
