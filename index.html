@@ -1027,7 +1027,7 @@
       const num = Number(s);
       if (!isNaN(num) && num > 20000 && num < 80000) {
         // スプレッドシートのシリアル値（1899/12/30起点）
-        return new Date(Math.round((num - 25569) * 86400000));
+        return new Date(Math.round((num - 25569) * 86400000) - 9 * 3600000); // シリアル値はJST壁時計のため9時間引く
       }
       const d = new Date(String(s).replace(/-/g, "/"));
       return isNaN(d.getTime()) ? null : d;
