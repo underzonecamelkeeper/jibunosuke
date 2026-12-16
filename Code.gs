@@ -81,12 +81,22 @@ function doPost(e) {
       return jsonResponse({ ok: true, skipped: 'rate_limited' });
     }
     cache.put(minuteKey, String(count + 1), 70);
-    // 個別ガード（layout有無によらず適用）
-    const guardKey = `post_${resortId}_${status}_${itemTags}`;
-    if (cache.get(guardKey)) {
-      return jsonResponse({ ok: true, skipped: 'rate_limited' });
+    const reporterHash = hashClientId(body.client_id);
+    if (!reporterHash) {
+      return jsonResponse({ ok: false, error: 'missing_client_id' });
     }
-    cache.put(guardKey, '1', 30);
+    if (cleanLayout) {
+      const layoutKey = 'layout_' + reporterHash + '_' + resortId;
+      if (cache.get(layoutKey)) return jsonResponse({ ok: true, skipped: 'layout_rate_limited' });
+      cache.put(layoutKey, '1', 60);
+    } else {
+      const cooldownKey = 'cd_' + reporterHash + '_' + resortId;
+      if (cache.get(cooldownKey)) return jsonResponse({ ok: true, skipped: 'client_cooldown' });
+      if (!checkClientHourlyLimit(reporterHash)) {
+        return jsonResponse({ ok: false, error: 'client_hourly_limited' });
+      }
+      cache.put(cooldownKey, '1', 21600);
+    }
 
     const logSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_LOG);
     logSheet.appendRow([
@@ -97,7 +107,8 @@ function doPost(e) {
       sanitizeCell(cleanLayout),
       '',           // F列: image_url
       'direct_app', // G列: source_url
-      itemTags      // H列: item_tags
+      itemTags,     // H列: item_tags
+      reporterHash  // I列: reporter_hash
     ]);
 
     return jsonResponse({ ok: true, item_tags: itemTags });
@@ -106,6 +117,29 @@ function doPost(e) {
   }
 }
 
+
+
+function getOrCreateHashSalt() {
+  const props = PropertiesService.getScriptProperties();
+  let salt = props.getProperty('HASH_SALT');
+  if (!salt) { salt = Utilities.getUuid() + '-' + Date.now(); props.setProperty('HASH_SALT', salt); }
+  return salt;
+}
+function hashClientId(raw) {
+  const clean = String(raw || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+  if (!clean) return '';
+  const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,
+    getOrCreateHashSalt() + ':' + clean, Utilities.Charset.UTF_8);
+  return digest.map(b => ('0' + (b & 0xFF).toString(16)).slice(-2)).join('').slice(0, 12);
+}
+function checkClientHourlyLimit(reporterHash) {
+  const cache = CacheService.getScriptCache();
+  const key = 'client_hr_' + reporterHash + '_' + Math.floor(Date.now() / 3600000);
+  const current = Number(cache.get(key) || '0');
+  if (current >= 5) return false;
+  cache.put(key, String(current + 1), 3700);
+  return true;
+}
 
 function sanitizeCell(v) {
   const s = String(v || '');

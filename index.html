@@ -142,6 +142,17 @@
     }
     .toast.show { display: flex; }
     .toast a { color: var(--cyan); font-weight: 900; text-decoration: none; white-space: nowrap; }
+  
+    .row-card.PENDING { border-left-color: var(--cyan, #00f0ff); }
+    .badge.PENDING { background: rgba(0,240,255,.14); color: #00f0ff; }
+    .choice-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:10px; }
+    .choice-btn { min-height:50px; border-radius:12px; border:2px solid var(--border); background:var(--bg); color:var(--text); font-size:13px; font-weight:800; cursor:pointer; }
+    .choice-btn.sel-OPEN { border-color:#00ff88; background:rgba(0,255,136,.18); color:#00ff88; }
+    .choice-btn.sel-PARTIAL { border-color:#ffcc00; background:rgba(255,204,0,.18); color:#ffcc00; }
+    .choice-btn.sel-CLOSE { border-color:#ff3b5c; background:rgba(255,59,92,.18); color:#ff3b5c; }
+    .submit-report-btn { width:100%; min-height:52px; border-radius:12px; border:none; background:#00f0ff; color:#05131a; font-size:15px; font-weight:900; cursor:pointer; }
+    .submit-report-btn:disabled { background:var(--card); color:var(--muted); border:1px solid var(--border); cursor:not-allowed; }
+    .report-note { font-size:11px; color:var(--muted); margin:8px 0 0; line-height:1.45; }
   </style>
 </head>
 <body>
@@ -989,6 +1000,28 @@
       return /^https?:\/\//i.test(String(u || "")) ? String(u) : "";
     }
 
+
+    const COOLDOWN_MS = 6 * 60 * 60 * 1000;
+    let selectedReportStatus = "";
+    function getClientId() {
+      let cid = storage.get("jibu_cid", "");
+      if (!cid) {
+        cid = (typeof crypto !== "undefined" && crypto.randomUUID) ? crypto.randomUUID()
+          : "cid-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+        storage.set("jibu_cid", cid);
+      }
+      return cid;
+    }
+    function getCooldownRemainingMs(resortId) {
+      const map = storage.get("jibu_cooldowns", {});
+      return Math.max(0, (Number(map[resortId] || 0) + COOLDOWN_MS) - Date.now());
+    }
+    function markCooldown(resortId) {
+      const map = storage.get("jibu_cooldowns", {});
+      map[resortId] = Date.now();
+      storage.set("jibu_cooldowns", map);
+    }
+
     function parseDateTime(s) {
       if (!s) return null;
       const num = Number(s);
@@ -1011,7 +1044,7 @@
       return rows.filter(r => r[0] && r[2]).map(r => {
         const lastDt = parseDateTime(r[8]);
         let dispStatus = (r[10] || "UNKNOWN").toUpperCase();
-        if (!["OPEN","PARTIAL","CLOSE","UNKNOWN"].includes(dispStatus)) dispStatus = "UNKNOWN";
+        if (!["OPEN","PARTIAL","CLOSE","PENDING","UNKNOWN"].includes(dispStatus)) dispStatus = "UNKNOWN";
         if (lastDt && (now - lastDt.getTime()) / 3600000 > 72) dispStatus = "UNKNOWN";
         const tags = (r[22] || "").toLowerCase();
         return {
@@ -1028,7 +1061,8 @@
           snowCm: r[19] !== "" && r[19] != null ? Number(r[19]) : null,
           imageUrl: safeUrl(r[20]), sourceUrl: safeUrl(r[21]),
           hasKicker: tags.includes("kicker"),
-          hasJib: tags.includes("jib")
+          hasJib: tags.includes("jib"),
+          officialIgUrl: safeUrl(r[23])
         };
       });
     }
@@ -1089,7 +1123,11 @@
     }
 
     function statusLabel(s) {
-      return s === "OPEN" ? "🟢 あり" : s === "PARTIAL" ? "🟡 一部" : s === "CLOSE" ? "🔴 なし" : "❓ 不明";
+      if (s === "OPEN") return "🟢 あり";
+      if (s === "PARTIAL") return "🟡 一部";
+      if (s === "CLOSE") return "🔴 なし";
+      if (s === "PENDING") return "👀 1件報告(未確定)";
+      return "❓ 不明";
     }
 
     function renderControls() {
@@ -1197,9 +1235,32 @@
         ? `<a class="link-btn ig" href="${r.igUrl}" target="_blank" rel="noopener noreferrer"><span>📷 ディガーInstagram (${escapeHtml(r.igName || "公式")})</span><span style="font-size:11px;">ストーリーズ確認 →</span></a>`
         : `<div class="link-btn disabled"><span>📷 ディガー垢 未登録</span><span style="font-size:11px;">準備中</span></div>`;
 
+      const officialIgHtml = r.officialIgUrl
+        ? `<a class="link-btn" href="${escapeHtml(r.officialIgUrl)}" target="_blank" rel="noopener noreferrer"><span>📸 公式Instagram</span><span style="font-size:11px;">最新投稿・ストーリーズ ↗</span></a>`
+        : "";
       const imgHtml = r.imageUrl
         ? `<div class="section-label">📸 Xから届いた最新レイアウト・現地写真</div><a href="${r.sourceUrl || r.imageUrl}" target="_blank" rel="noopener noreferrer"><img class="img-preview" src="${r.imageUrl}" alt="layout" /></a>`
         : "";
+
+
+      selectedReportStatus = "";
+      const remainMs = getCooldownRemainingMs(r.id);
+      const reportSectionHtml = remainMs > 0
+        ? `<div class="section-label">現地報告（クールダウン中）</div>
+           <button type="button" class="submit-report-btn" disabled>✅ 報告済み（あと約${Math.ceil(remainMs/3600000)}時間後に再報告できます）</button>
+           <p class="report-note">※誤報告・荒らし防止のため、同一ゲレンデへの報告は6時間に1回まで・2人以上の報告で確定表示になります。</p>`
+        : `<div class="section-label">現地にいる？ 状況を選んで送信（誤タップ防止2ステップ）</div>
+           <div class="choice-grid">
+             <button type="button" class="choice-btn" data-pick-status="OPEN">🟢 あった</button>
+             <button type="button" class="choice-btn" data-pick-status="PARTIAL">🟡 一部のみ</button>
+             <button type="button" class="choice-btn" data-pick-status="CLOSE">🔴 なかった</button>
+           </div>
+           <div class="report-tags">
+             <button type="button" id="rtKicker" class="r-tag" data-pick-tag="kicker">🚀 キッカーあり</button>
+             <button type="button" id="rtJib" class="r-tag" data-pick-tag="jib">🛹 ジブあり</button>
+           </div>
+           <button type="button" id="submitReportBtn" class="submit-report-btn" data-submit-id="${escapeHtml(r.id)}" disabled>上の状況を選ぶと送信できます</button>
+           <p class="report-note">※荒らし・誤報告防止のため、匿名報告は2人以上の一致で確定表示になります（1件目は「👀 1件報告(未確定)」表示）。</p>`;
 
       document.getElementById("sheetBody").innerHTML = `
         <div class="handle" onclick="closeSheet()"></div>
@@ -1224,18 +1285,10 @@
           <a class="link-btn" href="${r.xUrl}" target="_blank" rel="noopener noreferrer"><span>𝕏 最新検索</span><span>↗</span></a>
         </div>
 
+        ${officialIgHtml}
         ${imgHtml}
 
-        <div class="section-label">現地にいる？ 1タップで生存報告（任意でアイテム選択）</div>
-        <div class="report-tags">
-          <button id="rtKicker" class="r-tag" onclick="toggleReportTag('kicker')">🚀 キッカーあり</button>
-          <button id="rtJib" class="r-tag" onclick="toggleReportTag('jib')">🛹 ジブあり</button>
-        </div>
-        <div class="grid-2">
-          <button class="report-btn btn-open" onclick="sendReport('${r.id}','OPEN')">🟢 パークあった</button>
-          <button class="report-btn btn-close" onclick="sendReport('${r.id}','CLOSE')">🔴 なかった</button>
-        </div>
-        <button class="btn-partial" onclick="sendReport('${r.id}','PARTIAL')">🟡 一部のみ・メンテ中</button>
+        ${reportSectionHtml}
 
         <a class="maker-link" href="./layout-maker.html?resort=${encodeURIComponent(r.name)}">📐 このゲレンデのレイアウト図を作ってXに投稿する →</a>
       `;
@@ -1245,6 +1298,35 @@
     window.closeSheet = () => document.getElementById("sheetOverlay").classList.remove("open");
     document.getElementById("sheetOverlay").addEventListener("click", (e) => {
       if (e.target.id === "sheetOverlay") closeSheet();
+    });
+
+
+    document.getElementById("sheetBody").addEventListener("click", (e) => {
+      const statusBtn = e.target.closest("[data-pick-status]");
+      if (statusBtn) {
+        selectedReportStatus = statusBtn.dataset.pickStatus;
+        document.querySelectorAll("[data-pick-status]").forEach(btn => {
+          btn.className = "choice-btn" + (btn === statusBtn ? " sel-" + selectedReportStatus : "");
+        });
+        const submitBtn = document.getElementById("submitReportBtn");
+        if (submitBtn) {
+          const lblMap = { OPEN: "🟢 パークあり", PARTIAL: "🟡 一部のみ", CLOSE: "🔴 パークなし" };
+          submitBtn.disabled = false;
+          submitBtn.textContent = lblMap[selectedReportStatus] + " で報告を送信する";
+        }
+        return;
+      }
+      const tagBtn = e.target.closest("[data-pick-tag]");
+      if (tagBtn) {
+        const t = tagBtn.dataset.pickTag;
+        if (reportTags.has(t)) reportTags.delete(t); else reportTags.add(t);
+        tagBtn.classList.toggle("on", reportTags.has(t));
+        return;
+      }
+      const submitBtn = e.target.closest("[data-submit-id]");
+      if (submitBtn && !submitBtn.disabled && selectedReportStatus) {
+        sendReport(submitBtn.dataset.submitId, selectedReportStatus);
+      }
     });
 
     window.toggleReportTag = (t) => {
@@ -1257,9 +1339,9 @@
       const r = resorts.find(x => x.id === id);
       if (!r) return;
       const tags = [...reportTags];
-      r.status = status;
-      r.isOpen = status === "OPEN" || status === "PARTIAL";
-      r.isUnconfirmed = false;
+      markCooldown(id);
+      if (r.status === "UNKNOWN") { r.status = "PENDING"; r.isOpen = false; r.isUnconfirmed = true; }
+      else if (r.status === "PENDING") { r.status = status; r.isOpen = status === "OPEN" || status === "PARTIAL"; r.isUnconfirmed = false; }
       r.isToday = true;
       r.todayCount += 1;
       r.lastReportedAt = "たった今";
@@ -1273,13 +1355,13 @@
           await fetch(GAS_WEBAPP_URL, {
             method: "POST", mode: "no-cors",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ resort_id: id, status, item_tags: tags.join(",") })
+            body: JSON.stringify({ resort_id: id, status, item_tags: tags.join(","), client_id: getClientId() })
           });
         } catch (e) {}
       }
 
       const toast = document.getElementById("toast");
-      document.getElementById("toastMsg").textContent = `${r.name} を報告しました！`;
+      document.getElementById("toastMsg").textContent = `${r.name} の報告を受け付けました！（2人以上で確定反映）`;
       document.getElementById("toastLink").href = `./layout-maker.html?resort=${encodeURIComponent(r.name)}`;
       toast.classList.add("show");
       setTimeout(() => toast.classList.remove("show"), 5000);
