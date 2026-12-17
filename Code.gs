@@ -259,14 +259,29 @@ function updateOfficialSnowAll() {
   console.log('58ゲレンデ対応のため Part1/Part2 分割実行を推奨。Part1を実行します。');
   updateOfficialSnowPart1();
 }
-function setupSnowTriggers() {
+function clearSnowTriggers() {
   const targets = new Set(['updateOfficialSnowPart1', 'updateOfficialSnowPart2', 'updateOfficialSnowAll']);
   ScriptApp.getProjectTriggers().forEach(t => {
     if (targets.has(t.getHandlerFunction())) ScriptApp.deleteTrigger(t);
   });
+}
+function setupSnowTriggers() {
+  clearSnowTriggers();
+  ScriptApp.newTrigger('updateOfficialSnowPart1').timeBased().everyDays(1).atHour(7).nearMinute(30).create();
+  ScriptApp.newTrigger('updateOfficialSnowPart2').timeBased().everyDays(1).atHour(7).nearMinute(45).create();
+  ScriptApp.newTrigger('updateOfficialSnowPart1').timeBased().everyDays(1).atHour(21).nearMinute(0).create();
+  ScriptApp.newTrigger('updateOfficialSnowPart2').timeBased().everyDays(1).atHour(21).nearMinute(15).create();
+  console.log('定期トリガー登録完了（1日2回）：7:30/7:45 ＋ 21:00/21:15');
+}
+function setupSnowTriggers3x() {
+  clearSnowTriggers();
   ScriptApp.newTrigger('updateOfficialSnowPart1').timeBased().everyDays(1).atHour(6).nearMinute(0).create();
-  ScriptApp.newTrigger('updateOfficialSnowPart2').timeBased().everyDays(1).atHour(6).nearMinute(30).create();
-  console.log('毎朝トリガー登録完了：Part1(6:00頃) / Part2(6:30頃)');
+  ScriptApp.newTrigger('updateOfficialSnowPart2').timeBased().everyDays(1).atHour(6).nearMinute(15).create();
+  ScriptApp.newTrigger('updateOfficialSnowPart1').timeBased().everyDays(1).atHour(8).nearMinute(0).create();
+  ScriptApp.newTrigger('updateOfficialSnowPart2').timeBased().everyDays(1).atHour(8).nearMinute(15).create();
+  ScriptApp.newTrigger('updateOfficialSnowPart1').timeBased().everyDays(1).atHour(21).nearMinute(0).create();
+  ScriptApp.newTrigger('updateOfficialSnowPart2').timeBased().everyDays(1).atHour(21).nearMinute(15).create();
+  console.log('定期トリガー登録完了（1日3回）：6:00/6:15 ＋ 8:00/8:15 ＋ 21:00/21:15');
 }
 function getMasterRowCount() {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_MASTER);
@@ -305,12 +320,21 @@ function runOfficialSnowRange(startIdx, endIdx, label) {
         + '公式発表の「現在の積雪量（積雪深・cm）」の数値だけを1つ抜き出してください。\n'
         + '【判定ルール】対象は「積雪」「積雪量」「積雪深」。「24時間降雪量」「新雪」「予想降雪」「標高(m)」「コース長(m)」は入れない。'
         + '山頂・山麓など複数ある場合は代表値（山頂または最大値）を1つ。記載がない／読み取れない場合は必ず null（推測禁止）。JSONのみ出力。\n'
-        + '出力例: {"snow_cm": 145} または {"snow_cm": null}\n\nテキスト:\n' + relevantText;
+        + 'あわせてスキー場本体の営業状態も判定: OPEN=営業中/全面滑走可, PARTIAL=一部滑走可/プレオープン, CLOSED=オープン前/準備中/休業/営業終了, UNKNOWN=判断不可（推測禁止）。\n'
+        + '出力例: {"snow_cm": 145, "resort_status": "OPEN"} または {"snow_cm": null, "resort_status": "UNKNOWN"}\n\nテキスト:\n' + relevantText;
       const result = callGeminiJson(prompt);
+      let gotSnow = null, gotStatus = '';
       if (result && typeof result.snow_cm === 'number' && isFinite(result.snow_cm) && result.snow_cm >= 0 && result.snow_cm <= 1000) {
-        const val = Math.round(result.snow_cm);
-        sheet.getRange(sheetRowNum, 20).setValue(val);
-        succeeded.push(resortName + ':' + val + 'cm');
+        gotSnow = Math.round(result.snow_cm);
+        sheet.getRange(sheetRowNum, 20).setValue(gotSnow);
+      }
+      const rawStatus = String((result && result.resort_status) || '').toUpperCase().trim();
+      if (['OPEN','PARTIAL','CLOSED'].includes(rawStatus)) {
+        gotStatus = rawStatus;
+        sheet.getRange(sheetRowNum, 26).setValue(gotStatus);
+      }
+      if (gotSnow !== null || gotStatus) {
+        succeeded.push(resortName + ':' + (gotSnow !== null ? gotSnow + 'cm' : '-') + '/' + (gotStatus || '-'));
       } else {
         missed.push(resortName + '(記載なし/JS描画)');
       }
@@ -337,7 +361,7 @@ function extractSnowRelevantText(html) {
     .trim();
   if (cleaned.length <= 7500) return cleaned;
   const chunks = [cleaned.slice(0, 2000)];
-  const re = /(積雪|雪質|ゲレンデ状況|滑走状況|スノー情報|snow\s*depth|\d{1,3}\s*cm)/gi;
+  const re = /(積雪|雪質|ゲレンデ状況|滑走状況|滑走可能|全面滑走|一部滑走|営業中|営業開始|営業終了|オープン|プレオープン|運行状況|リフト運行|休業|運休|準備中|スノー情報|snow\s*depth|\d{1,3}\s*cm)/gi;
   let match, lastEnd = 2000, hitCount = 0;
   while ((match = re.exec(cleaned)) !== null && hitCount < 12) {
     if (match.index < lastEnd) continue;

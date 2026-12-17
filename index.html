@@ -203,6 +203,16 @@
     .skeleton { height:70px; border-radius:12px; background:linear-gradient(90deg,var(--card) 25%,var(--card-2) 50%,var(--card) 75%); background-size:200% 100%; animation:shimmer 1.2s infinite; }
     @keyframes shimmer { to { background-position:-200% 0; } }
     .share-btn { width:100%; margin-top:10px; padding:11px; border-radius:12px; border:1px solid var(--border); background:var(--card-2); color:var(--text); font-weight:900; font-size:13px; cursor:pointer; }
+  
+    :root { --card:#131c2b; --border:#243247; }
+    .area-pill { padding:2px 8px; border-radius:999px; font-size:11px; font-weight:800; border:1px solid currentColor; }
+    .snow-val { color:#38bdf8; font-weight:900; }
+    html[data-theme="light"] .snow-val { color:#0284c7; }
+    .resort-badge { padding:2px 8px; border-radius:999px; font-size:11px; font-weight:900; }
+    .resort-badge.OPEN { background:rgba(45,212,191,.16); color:#2dd4bf; }
+    .resort-badge.PARTIAL { background:rgba(251,191,36,.16); color:#fbbf24; }
+    .resort-badge.CLOSED { background:rgba(148,163,184,.16); color:#94a3b8; }
+    .row-card.resort-closed { opacity:.62; }
   </style>
 </head>
 <body>
@@ -225,6 +235,7 @@
         <option value="kicker">🚀 キッカー優先</option>
         <option value="snow">❄️ 積雪多い順</option>
         <option value="near">📍 近い順</option>
+        <option value="resort">⛷️ 営業中優先</option>
       </select>
     </div>
   </header>
@@ -1804,6 +1815,8 @@
     const COOLDOWN_MS = 6 * 60 * 60 * 1000;
     let selectedReportStatus = "";
     let searchQuery = "";
+    const AREA_COLORS = {"北海道":"#38bdf8","東北":"#a78bfa","白馬・信越":"#22d3ee","新潟・湯沢":"#34d399","群馬・関東":"#fbbf24","山梨・富士":"#60a5fa","岐阜・奥美濃":"#fb923c","福井・北陸":"#2dd4bf","関西・西日本":"#fb7185"};
+    let filterResortOpen = false;
     let userPos = null;
     function haversineKm(a,b,c,d){const R=6371,t=x=>x*Math.PI/180;const h2=Math.sin(t(c-a)/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(t(d-b)/2)**2;return 2*R*Math.asin(Math.sqrt(h2));}
     function normalizeKana(s){return String(s||'').toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));}
@@ -1868,7 +1881,8 @@
           hasKicker: tags.includes("kicker"),
           hasJib: tags.includes("jib"),
           officialIgUrl: safeUrl(r[23]),
-          memo: r[24] || ""
+          memo: r[24] || "",
+          resortStatus: ["OPEN","PARTIAL","CLOSED"].includes(String(r[25]||"").toUpperCase().trim()) ? String(r[25]).toUpperCase().trim() : "UNKNOWN"
         };
       });
     }
@@ -1966,7 +1980,7 @@
       ).join("");
 
       const chips = [
-        ["ALL", "すべて"], ["OPEN", "🟢 パークあり"], ["TODAY", "🕒 今日目撃あり"], ["UNKNOWN", "❓ 未確認"]
+        ["ALL", "すべて"], ["OPEN", "🟢 パークあり"], ["TODAY", "🕒 今日目撃あり"], ["UNKNOWN", "❓ 未確認"], ["RESORT_OPEN", "⛷️ 営業中"]
       ];
       document.getElementById("statusChips").innerHTML = chips.map(([k, lbl]) =>
         `<button class="chip ${k === currentChip ? "active" : ""}" onclick="setChip('${k}')">${lbl}</button>`
@@ -2044,6 +2058,7 @@
         if (currentChip === "OPEN" && !r.isOpen) return false;
         if (currentChip === "TODAY" && !r.isToday) return false;
         if (currentChip === "UNKNOWN" && !r.isUnconfirmed) return false;
+        if (currentChip === "RESORT_OPEN" && !(r.resortStatus === "OPEN" || r.resortStatus === "PARTIAL")) return false;
         if (filterKicker && !r.hasKicker) return false;
         if (filterJib && !r.hasJib) return false;
         if (filterImg && !r.imageUrl) return false;
@@ -2058,7 +2073,11 @@
       list.sort((a, b) => {
         const pa = pinnedIds.has(a.id) ? 0 : 1, pb = pinnedIds.has(b.id) ? 0 : 1;
         if (pa !== pb) return pa - pb;
-        if (sortMode === "kicker") {
+        if (sortMode === "default") { const ca = a.resortStatus === "CLOSED" ? 1 : 0, cb = b.resortStatus === "CLOSED" ? 1 : 0; if (ca !== cb) return ca - cb; }
+        const ro = {OPEN:0, PARTIAL:1, UNKNOWN:2, CLOSED:3};
+        if (sortMode === "resort") {
+          if (ro[a.resortStatus] !== ro[b.resortStatus]) return ro[a.resortStatus] - ro[b.resortStatus];
+        } else if (sortMode === "kicker") {
           if (a.hasKicker !== b.hasKicker) return a.hasKicker ? -1 : 1;
         } else if (sortMode === "near" && userPos) {
           const da = haversineKm(userPos.lat, userPos.lon, a.lat, a.lon);
@@ -2080,7 +2099,7 @@
         const wx = weatherMap[r.id];
         const wxParts = [];
         if (wx) wxParts.push(`${wx.icon} ${wx.temp}℃`);
-        if (r.snowCm !== null) wxParts.push(`❄️ ${r.snowCm}cm`);
+        if (r.snowCm !== null) wxParts.push(`<span class="snow-val">❄️ ${r.snowCm}cm</span>`);
         if (wx && Number(wx.wind) >= 10) wxParts.push(`<span class="wind-danger">💨 ${wx.wind}m/s</span>`);
         const wxTxt = wxParts.join(" / ");
         const tags = [r.hasKicker ? "🚀" : "", r.hasJib ? "🛹" : ""].filter(Boolean).join(" ");
@@ -2088,12 +2107,13 @@
           ? `<a class="ig-pill" href="${escapeHtml(r.igUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">📷 ディガーIG ↗</a>`
           : (r.officialIgUrl ? `<a class="ig-pill" href="${escapeHtml(r.officialIgUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">📸 公式IG ↗</a>` : "");
         return `
-          <div class="row-card ${r.status}" onclick="openSheet('${r.id}')">
+          <div class="row-card ${r.status} ${r.resortStatus === "CLOSED" ? "resort-closed" : ""}" onclick="openSheet('${r.id}')">
             <button class="pin-btn ${pinnedIds.has(r.id) ? "pinned" : ""}" onclick="togglePin(event,'${r.id}')">★</button>
             <div class="row-mid">
               <div class="row-name">${escapeHtml(r.name)}</div>
               <div class="row-meta">
-                <span>${escapeHtml(r.area)}</span>
+                <span class="area-pill" style="color:${AREA_COLORS[r.area] || "#94a3b8"}">${escapeHtml(r.area)}</span>
+                ${r.resortStatus !== "UNKNOWN" ? `<span class="resort-badge ${r.resortStatus}">${r.resortStatus === "OPEN" ? "⛷️ 営業中" : r.resortStatus === "PARTIAL" ? "⛷️ 一部滑走" : "⏸️ オープン前/休業"}</span>` : ""}
                 <span>${r.lastReportedAt ? "🕒 " + r.lastReportedAt : "報告なし"}</span>
                 <span>${tags}</span>
                 ${igPill}
