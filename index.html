@@ -6,7 +6,19 @@
   <title>そこにパークはあるんか？ じぶのすけ（治部少輔）</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="referrer" content="no-referrer" />
-  <meta name="theme-color" id="themeColorMeta" content="#EFECE6" />
+  <meta name="theme-color" id="themeColorMeta" content="#E6EFF8" />
+  <meta name="description" content="全国60ゲレンデのパーク稼働・営業状態・公式積雪・24時間天気を3アクションで確認＆1タップ現地報告。そこにパークはあるんか？" />
+  <meta property="og:title" content="そこにパークはあるんか？ じぶのすけ（治部少輔）" />
+  <meta property="og:description" content="全国60ゲレンデのパーク稼働・営業状態・公式積雪・24時間天気を3アクションで確認＆1タップ現地報告。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://underzonecamelkeeper.github.io/jibunosuke/" />
+  <meta property="og:image" content="https://underzonecamelkeeper.github.io/jibunosuke/ogp.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="そこにパークはあるんか？ じぶのすけ（治部少輔）" />
+  <meta name="twitter:description" content="全国60ゲレンデのパーク稼働・営業状態・公式積雪・24時間天気を3アクションで確認＆1タップ現地報告。" />
+  <meta name="twitter:image" content="https://underzonecamelkeeper.github.io/jibunosuke/ogp.jpg" />
   <script>try{document.documentElement.dataset.theme=(localStorage.getItem("jibu_theme")==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -18,14 +30,18 @@
   <style>
     /* パターン3 リフト券＆ステッカー／ストリートZINE風: 雪紙ライト既定・マットブラック反転 */
     :root, html[data-theme="light"] {
-      --bg:#EFECE6; --card:#FFFFFF; --wait:#E5E2DA; --field:#FFFFFF;
+      --bg:#E9F0F7; --card:rgba(255,255,255,0.86); --wait:rgba(229,234,240,0.72); --field:rgba(255,255,255,0.82);
+      --page-bg:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27800%27%20height%3D%27640%27%20viewBox%3D%270%200%20800%20640%27%3E%3Cpath%20d%3D%27M-20%20-40%20C%20140%20-86%2C%20260%20-2%2C%20420%20-58%20S%20700%20-10%2C%20830%20-70%27%20fill%3D%27none%27%20stroke%3D%27rgba%282%2C90%2C140%2C0.10%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M-20%2032%20C%20140%20-14%2C%20260%2070%2C%20420%2014%20S%20700%2062%2C%20830%202%27%20fill%3D%27none%27%20stroke%3D%27rgba%282%2C90%2C140%2C0.10%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M-20%20104%20C%20140%2058%2C%20260%20142%2C%20420%2086%20S%20700%20134%2C%20830%2074%27%20fill%3D%27none%27%20stroke%3D%27rgba%282%2C90%2C140%2C0.10%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M-20%20176%20C%20140%20130%2C%20260%20214%2C%20420%20158%20S%20700%20206%2C%20830%20146%27%20fill%3D%27none%27%20stroke%3D%27rgba%282%2C90%2C140%2C0.10%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M-20%20248%20C%20140%20202%2C%20260%20286%2C%20420%20230%20S%20700%20278%2C%20830%20218%27%20fill%3D%27none%27%20stroke%3D%27rgba%282%2C90%2C140%2C0.10%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M-20%20320%20C%20140%20274%2C%20260%20358%2C%20420%20302%20S%20700%20350%2C%20830%20290%27%20fill%3D%27none%27%20stroke%3D%27rgba%282%2C90%2C140%2C0.10%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M-20%20392%20C%20140%20346%2C%20260%20430%2C%20420%20374%20S%20700%20422%2C%20830%20362%27%20fill%3D%27none%27%20stroke%3D%27rgba%282%2C90%2C140%2C0.10%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M-20%20464%20C%20140%20418%2C%20260%20502%2C%20420%20446%20S%20700%20494%2C%20830%20434%27%20fill%3D%27none%27%20stroke%3D%27rgba%282%2C90%2C140%2C0.10%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M-20%20536%20C%20140%20490%2C%20260%20574%2C%20420%20518%20S%20700%20566%2C%20830%20506%27%20fill%3D%27none%27%20stroke%3D%27rgba%282%2C90%2C140%2C0.10%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M-20%20608%20C%20140%20562%2C%20260%20646%2C%20420%20590%20S%20700%20638%2C%20830%20578%27%20fill%3D%27none%27%20stroke%3D%27rgba%282%2C90%2C140%2C0.10%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M-20%20640%20L150%20470%20L250%20560%20L390%20430%20L520%20570%20L640%20480%20L830%20620%20L830%20660%20L-20%20660%20Z%27%20fill%3D%27rgba%28125%2C170%2C205%2C0.10%29%27%2F%3E%3Cpath%20d%3D%27M-20%20120%20L120%2030%20L230%20100%20L360%2010%20L500%20110%20L620%2040%20L830%20130%20L830%200%20L-20%200%20Z%27%20fill%3D%27rgba%28125%2C170%2C205%2C0.10%29%27%2F%3E%3C%2Fsvg%3E"), linear-gradient(160deg,#E6EFF8 0%,#F1F5F9 55%,#E2EAF2 100%);
+      --header-bg:rgba(230,239,248,0.88);
       --ink:#111111; --sub:#4B5563; --line:#111111; --waitline:#9CA3AF;
       --shadow:#111111; --sel-bg:#111111; --sel-fg:#FFFFFF;
       --green:#22C55E; --yellow:#FACC15; --red:#DC2626;
       --snow:#0284C7; --windwarn:#EA580C; --partial-band:#374151;
     }
     html[data-theme="dark"] {
-      --bg:#0E0F11; --card:#181A1F; --wait:#131519; --field:#181A1F;
+      --bg:#0C1220; --card:rgba(24,28,38,0.82); --wait:rgba(16,20,29,0.68); --field:rgba(24,28,38,0.82);
+      --page-bg:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27800%27%20height%3D%27640%27%20viewBox%3D%270%200%20800%20640%27%3E%3Cpath%20d%3D%27M-20%20-40%20C%20140%20-86%2C%20260%20-2%2C%20420%20-58%20S%20700%20-10%2C%20830%20-70%27%20fill%3D%27none%27%20stroke%3D%27rgba%28148%2C197%2C255%2C0.07%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M-20%2032%20C%20140%20-14%2C%20260%2070%2C%20420%2014%20S%20700%2062%2C%20830%202%27%20fill%3D%27none%27%20stroke%3D%27rgba%28148%2C197%2C255%2C0.07%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M-20%20104%20C%20140%2058%2C%20260%20142%2C%20420%2086%20S%20700%20134%2C%20830%2074%27%20fill%3D%27none%27%20stroke%3D%27rgba%28148%2C197%2C255%2C0.07%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M-20%20176%20C%20140%20130%2C%20260%20214%2C%20420%20158%20S%20700%20206%2C%20830%20146%27%20fill%3D%27none%27%20stroke%3D%27rgba%28148%2C197%2C255%2C0.07%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M-20%20248%20C%20140%20202%2C%20260%20286%2C%20420%20230%20S%20700%20278%2C%20830%20218%27%20fill%3D%27none%27%20stroke%3D%27rgba%28148%2C197%2C255%2C0.07%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M-20%20320%20C%20140%20274%2C%20260%20358%2C%20420%20302%20S%20700%20350%2C%20830%20290%27%20fill%3D%27none%27%20stroke%3D%27rgba%28148%2C197%2C255%2C0.07%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M-20%20392%20C%20140%20346%2C%20260%20430%2C%20420%20374%20S%20700%20422%2C%20830%20362%27%20fill%3D%27none%27%20stroke%3D%27rgba%28148%2C197%2C255%2C0.07%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M-20%20464%20C%20140%20418%2C%20260%20502%2C%20420%20446%20S%20700%20494%2C%20830%20434%27%20fill%3D%27none%27%20stroke%3D%27rgba%28148%2C197%2C255%2C0.07%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M-20%20536%20C%20140%20490%2C%20260%20574%2C%20420%20518%20S%20700%20566%2C%20830%20506%27%20fill%3D%27none%27%20stroke%3D%27rgba%28148%2C197%2C255%2C0.07%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M-20%20608%20C%20140%20562%2C%20260%20646%2C%20420%20590%20S%20700%20638%2C%20830%20578%27%20fill%3D%27none%27%20stroke%3D%27rgba%28148%2C197%2C255%2C0.07%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M-20%20640%20L150%20470%20L250%20560%20L390%20430%20L520%20570%20L640%20480%20L830%20620%20L830%20660%20L-20%20660%20Z%27%20fill%3D%27rgba%2856%2C89%2C135%2C0.12%29%27%2F%3E%3Cpath%20d%3D%27M-20%20120%20L120%2030%20L230%20100%20L360%2010%20L500%20110%20L620%2040%20L830%20130%20L830%200%20L-20%200%20Z%27%20fill%3D%27rgba%2856%2C89%2C135%2C0.12%29%27%2F%3E%3C%2Fsvg%3E"), linear-gradient(160deg,#090E17 0%,#0F172A 55%,#0B1120 100%);
+      --header-bg:rgba(9,14,23,0.88);
       --ink:#F5F3EE; --sub:#A8ADB8; --line:#E5E2DA; --waitline:#333842;
       --shadow:#000000; --sel-bg:#E5E2DA; --sel-fg:#111111;
       --snow:#38BDF8; --windwarn:#FB923C; --partial-band:#374151;
@@ -33,14 +49,16 @@
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
     html,body { max-width:100%; overflow-x:hidden; }
     body {
-      margin:0; background:var(--bg); color:var(--ink); padding-bottom:40px;
+      margin:0; background-color:var(--bg); background-image:var(--page-bg);
+      background-attachment:fixed,fixed; background-size:auto,cover; background-position:center top,center;
+      color:var(--ink); padding-bottom:40px;
       font-family:-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
     }
     .ic { display:inline-block; vertical-align:-2px; flex:0 0 auto; }
     button { font-family:inherit; }
     button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--snow); outline-offset:1px; }
 
-    header { position:sticky; top:0; z-index:30; background:var(--bg); border-bottom:2px solid var(--line); }
+    header { position:sticky; top:0; z-index:30; background:var(--header-bg); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-bottom:2px solid var(--line); }
     .top-bar,.disclaimer,.search-row,.scroll-row,.filter-row,.sub-controls {
       width:100%; max-width:1120px; margin-left:auto; margin-right:auto; box-sizing:border-box;
     }
@@ -49,6 +67,9 @@
     .catch { font-size:10px; font-weight:900; letter-spacing:.14em; color:var(--sub); }
     .title { font-size:20px; font-weight:900; letter-spacing:.01em; line-height:1.25; }
     .subtitle { font-size:11.5px; color:var(--sub); margin-top:2px; line-height:1.45; }
+    .live-counter { display:inline-flex; align-items:center; gap:5px; margin-top:6px; padding:3px 9px; border:1.5px solid var(--line); border-radius:99px; background:var(--field); color:var(--ink); font-size:11px; font-weight:900; letter-spacing:.02em; font-variant-numeric:tabular-nums; }
+    .live-counter:empty { display:none; }
+    .live-counter .dot { width:8px; height:8px; border-radius:50%; background:var(--green); border:1px solid var(--line); flex:0 0 auto; }
     .disclaimer { font-size:10.5px; color:var(--sub); line-height:1.45; padding:2px 14px 6px; }
     .top-actions { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-left:auto; }
     .help-btn,.theme-btn,.mode-badge {
@@ -98,10 +119,12 @@
     /* チケットカード */
     .row-card { position:relative; border-radius:4px; cursor:pointer; background:var(--card); color:var(--ink); }
     .row-card.tier-park-open,.row-card.tier-park-partial,.row-card.tier-resort-open {
+      background:var(--card); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
       border:2px solid var(--line); box-shadow:3px 3px 0 var(--shadow);
     }
     .row-card.tier-closed,.row-card.tier-unknown {
-      background:var(--wait); border:1.5px solid var(--waitline); box-shadow:none; opacity:1;
+      background:var(--wait); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+      border:1.5px solid var(--waitline); box-shadow:none; opacity:1;
     }
     .row-card:active { transform:translate(1px,1px); }
     .ticket-band {
@@ -128,7 +151,10 @@
     .tier-closed .perf,.tier-unknown .perf { border-top-color:var(--waitline); }
     .perf::before,.perf::after {
       content:""; position:absolute; top:-8px; width:15px; height:15px; border-radius:50%;
-      background:var(--bg); z-index:1; pointer-events:none;
+      /* ページ背景と同じグラデーション＋等高線をfixedで重ね、半透過カード上で白抜きに見せず切り抜きに見せる */
+      background-color:var(--bg); background-image:var(--page-bg);
+      background-attachment:fixed,fixed; background-size:auto,cover; background-position:center top,center;
+      z-index:1; pointer-events:none;
     }
     .perf::before { left:-8px; }
     .perf::after { right:-8px; }
@@ -173,6 +199,8 @@
     .resort-badge.OPEN { background:#111111; color:#FFFFFF; }
     .resort-badge.PARTIAL { background:var(--partial-band); color:#FFFFFF; }
     .resort-badge.CLOSED { background:var(--wait); color:var(--sub); border-color:var(--waitline); }
+    .hourly-summary { display:none; margin-top:12px; padding:8px 11px; border:1.5px solid var(--line); border-radius:3px; background:var(--field); font-size:12px; font-weight:900; line-height:1.5; box-shadow:2px 2px 0 var(--shadow); }
+    .hourly-summary.show { display:block; }
     .hourly-wx { display:flex; gap:6px; overflow-x:auto; padding:12px 2px 6px; -webkit-overflow-scrolling:touch; scrollbar-width:thin; }
     .hourly-wx:empty { display:none; }
     .hourly-slot { flex:0 0 auto; min-width:56px; text-align:center; padding:7px 4px 6px; border-radius:3px; background:var(--wait); border:1.5px solid var(--waitline); color:var(--ink); }
@@ -209,7 +237,7 @@
     .choice-btn.sel-OPEN { background:var(--green); color:#111111; box-shadow:3px 3px 0 var(--shadow); }
     .choice-btn.sel-PARTIAL { background:var(--yellow); color:#111111; box-shadow:3px 3px 0 var(--shadow); }
     .choice-btn.sel-CLOSE { background:var(--red); color:#FFFFFF; box-shadow:3px 3px 0 var(--shadow); }
-    .report-tags { display:flex; gap:8px; margin-bottom:10px; }
+    .report-tags { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
     .r-tag { flex:1; padding:10px; border-radius:3px; border:1.5px solid var(--line); background:var(--field); color:var(--sub); font-weight:900; font-size:12px; cursor:pointer; }
     .r-tag.on { background:var(--sel-bg); color:var(--sel-fg); }
     .submit-report-btn { width:100%; min-height:54px; border-radius:3px; border:2px solid var(--line); background:var(--sel-bg); color:var(--sel-fg); font-size:15px; font-weight:900; cursor:pointer; box-shadow:3px 3px 0 var(--shadow); display:flex; align-items:center; justify-content:center; gap:7px; padding:8px 10px; }
@@ -234,8 +262,31 @@
     .policy-note { font-size:11px; color:var(--sub); line-height:1.65; margin-top:14px; padding-top:12px; border-top:1.5px dashed var(--waitline); }
     .site-footer { width:100%; max-width:1120px; margin:0 auto; padding:14px 14px 8px; box-sizing:border-box; }
 
+    /* ゲレンデ追加リクエスト導線 */
+    .request-row { text-align:center; padding:6px 4px 2px; }
+    .request-link { display:inline-flex; align-items:center; gap:6px; padding:10px 14px; border:1.5px dashed var(--line); border-radius:3px; background:var(--field); color:var(--ink); font-size:12.5px; font-weight:900; text-decoration:none; }
+    .empty-state .request-link { margin-top:14px; }
+    @media (min-width:720px) { .request-row { grid-column:1/-1; } }
+    /* スマホ下部固定ボトムバー */
+    .bottom-bar { display:none; }
+    @media (max-width:768px) {
+      body { padding-bottom:calc(88px + env(safe-area-inset-bottom)); }
+      .bottom-bar {
+        display:flex; position:fixed; left:0; right:0; bottom:0; z-index:40;
+        background:var(--header-bg); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+        border-top:2px solid var(--line); padding-bottom:env(safe-area-inset-bottom);
+      }
+      .bottom-bar button {
+        flex:1; min-height:56px; background:none; border:none; color:var(--sub);
+        font-size:11px; font-weight:900; cursor:pointer; display:flex; flex-direction:column;
+        align-items:center; justify-content:center; gap:3px; padding:7px 2px 6px;
+      }
+      .bottom-bar button.active { color:var(--ink); box-shadow:inset 0 3px 0 var(--green); }
+      .bottom-bar button.active svg { fill:currentColor; }
+      .toast { bottom:calc(76px + env(safe-area-inset-bottom)); }
+    }
     /* 配色メリハリ（白連続の解消） */
-    .tab { background:#F5F2EB; }
+    .tab { background:rgba(255,255,255,0.66); }
     .tab.active { background:var(--sel-bg); color:var(--sel-fg); }
     .chip.chip-OPEN { background:#DCFCE7; border-left:3px solid #16A34A; }
     .chip.chip-OPEN.active { background:#22C55E; color:#111111; }
@@ -295,6 +346,7 @@
         <div class="catch">そこにパークはあるんか？</div>
         <div class="title">じぶのすけ（治部少輔）</div>
         <div class="subtitle">全国ゲレンデのパーク稼働・公式SNS・現地報告ポータル。気になるゲレンデをタップ！</div>
+        <div id="liveCounter" class="live-counter" aria-live="polite"></div>
       </div>
       <div class="top-actions"><button type="button" class="help-btn" onclick="document.getElementById('helpModal').classList.add('open')">？ 使い方</button><button type="button" id="themeBtn" class="theme-btn" aria-label="テーマ切替">DARK</button><button type="button" id="modeBadge" class="mode-badge">DEMO</button></div>
     </div>
@@ -318,6 +370,13 @@
   <footer class="site-footer"><div class="policy-note"><b>データの取得・掲載修正について</b><br>気象データはOpen-Meteo API、積雪・営業参考値は各スキー場公式サイトの公開情報（robots.txt準拠）およびユーザー投稿をもとに表示しています。掲載情報の修正・自動巡回の停止をご希望の施設関係者様は、運営連絡先（X: @jibnoshow）までDMにてご連絡ください。速やかに対応いたします。</div></footer>
 
   
+  <nav class="bottom-bar" id="bottomBar" aria-label="クイック切替">
+    <button type="button" data-bottom="list"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>一覧</button>
+    <button type="button" data-bottom="fav"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>★お気に入り</button>
+    <button type="button" data-bottom="near"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s-6.5-5.4-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/></svg>近い順</button>
+    <button type="button" data-bottom="park"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 19l6-10 4 6 3-4 5 8z"/></svg>パークあり</button>
+  </nav>
+
   <div id="helpModal" class="help-modal" onclick="if(event.target===this)this.classList.remove('open')">
     <div class="help-sheet">
       <h2>？ じぶのすけの使い方</h2>
@@ -1870,12 +1929,19 @@
 
     let resorts = [];
     let weatherMap = {};
-    let currentArea = storage.get("jibu_area", "すべて");
-    let currentChip = "ALL";
+    // ① 前回フィルター＆並び替えの記憶（localStorage）／⑨ URLクエリ指定があればURL側を優先
+    const VALID_CHIPS = ["ALL", "OPEN", "TODAY", "UNKNOWN", "RESORT_OPEN"];
+    const VALID_SORTS = ["default", "kicker", "snow", "near", "resort"];
+    const initParams = new URLSearchParams(location.search);
+    let currentArea = initParams.get("area") || storage.get("jibu_area", "すべて");
+    let currentChip = VALID_CHIPS.includes(initParams.get("status")) ? initParams.get("status")
+      : (VALID_CHIPS.includes(storage.get("jibu_chip", "ALL")) ? storage.get("jibu_chip", "ALL") : "ALL");
     let filterKicker = false;
     let filterJib = false;
     let filterImg = false;
-    let sortMode = "default";
+    let filterFav = false;
+    let sortMode = VALID_SORTS.includes(initParams.get("sort")) ? initParams.get("sort")
+      : (VALID_SORTS.includes(storage.get("jibu_sort", "default")) ? storage.get("jibu_sort", "default") : "default");
     let pinnedIds = new Set(storage.get("jibu_pins", []));
     let reportTags = new Set();
 
@@ -1956,6 +2022,8 @@
           imageUrl: safeUrl(r[20]), sourceUrl: safeUrl(r[21]),
           hasKicker: tags.includes("kicker"),
           hasJib: tags.includes("jib"),
+          hasHike: tags.includes("hike"),
+          hasMaintenance: tags.includes("maintenance"),
           officialIgUrl: safeUrl(r[23]),
           memo: r[24] || "",
           resortStatus: ["OPEN","PARTIAL","CLOSED"].includes(String(r[25]||"").toUpperCase().trim()) ? String(r[25]).toUpperCase().trim() : "UNKNOWN"
@@ -2139,11 +2207,52 @@
         </div>`;
       }).join("");
     }
+    // ② 24時間天気の1行サマリー帯（取得済みOpen-Meteoデータから自動計算）
+    function hourlySummaryText(hourly) {
+      const times = hourly.time || [];
+      const n = Math.min(24, times.length);
+      if (!n) return "";
+      const firstDate = String(times[0]).slice(0, 10);
+      let snowTotal = 0, windMax = 0, windMaxIdx = 0, tempMax = -Infinity, tempMin = Infinity;
+      for (let i = 0; i < n; i++) {
+        snowTotal += Number(hourly.snowfall[i]) || 0;
+        const w = Number(hourly.wind_speed_10m[i]) || 0;
+        if (w > windMax) { windMax = w; windMaxIdx = i; }
+        const t = Number(hourly.temperature_2m[i]);
+        if (!isNaN(t)) { tempMax = Math.max(tempMax, t); tempMin = Math.min(tempMin, t); }
+      }
+      const hourLabel = (i) => {
+        const h = parseInt(String(times[i]).slice(11, 13), 10);
+        return (String(times[i]).slice(0, 10) !== firstDate ? "翌" : "") + h + "時";
+      };
+      const parts = [];
+      if (snowTotal >= 1) {
+        const cm = Math.round(snowTotal * 10) / 10;
+        parts.push(`今後24h 降雪合計 +${Number.isInteger(cm) ? cm : cm.toFixed(1)}cm`);
+      }
+      if (windMax >= 8) {
+        let idx = windMaxIdx;
+        for (let i = 0; i < n; i++) { if ((Number(hourly.wind_speed_10m[i]) || 0) >= 10) { idx = i; break; } }
+        parts.push(`${hourLabel(idx)}〜 強風${Math.round(windMax)}m/s注意`);
+      }
+      if (tempMax <= 0) parts.push("終日 氷点下キープ");
+      if (!parts.length) {
+        return `今後24h 穏やか（最高${Math.round(tempMax)}℃／最低${Math.round(tempMin)}℃）`;
+      }
+      return parts.slice(0, 3).join(" ／ ");
+    }
     async function loadHourlyWeather(r) {
       const el = document.getElementById("hourlyWx");
       if (!el || isNaN(r.lat) || isNaN(r.lon)) return;
+      const applyWx = (html, summary) => {
+        const cur = document.getElementById("hourlyWx");
+        if (!cur || cur.dataset.resortId !== r.id) return;
+        cur.innerHTML = html;
+        const sum = document.getElementById("hourlySummary");
+        if (sum && summary) { sum.textContent = summary; sum.classList.add("show"); }
+      };
       const cached = hourlyWxCache[r.id];
-      if (cached && Date.now() - cached.ts < 30 * 60 * 1000) { el.innerHTML = cached.html; return; }
+      if (cached && Date.now() - cached.ts < 30 * 60 * 1000) { applyWx(cached.html, cached.summary); return; }
       try {
         const url = `https://api.open-meteo.com/v1/forecast?latitude=${r.lat}&longitude=${r.lon}&hourly=temperature_2m,weather_code,wind_speed_10m,snowfall&wind_speed_unit=ms&forecast_hours=24&timezone=Asia%2FTokyo`;
         const res = await fetch(url);
@@ -2151,9 +2260,9 @@
         const data = await res.json();
         if (!data || !data.hourly || !Array.isArray(data.hourly.time)) return;
         const html = hourlyWxHtml(buildHourlySlots(data.hourly));
-        hourlyWxCache[r.id] = { ts: Date.now(), html };
-        const cur = document.getElementById("hourlyWx");
-        if (cur && cur.dataset.resortId === r.id) cur.innerHTML = html;
+        const summary = hourlySummaryText(data.hourly);
+        hourlyWxCache[r.id] = { ts: Date.now(), html, summary };
+        applyWx(html, summary);
       } catch (e) { /* 失敗・オフライン時は静かに非表示 */ }
     }
 
@@ -2172,9 +2281,50 @@
       return "不明";
     }
 
+    // ①⑨ フィルター状態をlocalStorageへ保存し、URLパラメータへ同期（?resort= 等の既存パラメータは保持）
+    function persistFilterState() {
+      storage.set("jibu_area", currentArea);
+      storage.set("jibu_chip", currentChip);
+      storage.set("jibu_sort", sortMode);
+      try {
+        const params = new URLSearchParams(location.search);
+        if (currentArea && currentArea !== "すべて") params.set("area", currentArea); else params.delete("area");
+        if (currentChip && currentChip !== "ALL") params.set("status", currentChip); else params.delete("status");
+        if (sortMode && sortMode !== "default") params.set("sort", sortMode); else params.delete("sort");
+        const qs = params.toString();
+        history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+      } catch (e) {}
+    }
+    // ④ ヘッダーの「いま動いてる山」カウンター
+    function updateLiveCounter() {
+      const el = document.getElementById("liveCounter");
+      if (!el || !resorts.length) return;
+      const openCount = resorts.filter(r => r.resortStatus === "OPEN" || r.resortStatus === "PARTIAL").length;
+      const parkCount = resorts.filter(r => r.isOpen).length;
+      el.innerHTML = `<span class="dot"></span>いま動いてる山：営業中 ${openCount} / パークあり ${parkCount}（全${resorts.length}）`;
+    }
+    // ③ ゲレンデ追加リクエスト（X投稿）リンク
+    function requestLinkHtml() {
+      const q = (searchQuery || "").trim();
+      const text = q
+        ? `@jibnoshow ゲレンデ追加リクエスト：「${q}」を追加してほしいです #じぶのすけ`
+        : "@jibnoshow ゲレンデ追加リクエスト：「○○」を追加してほしいです #じぶのすけ";
+      return `<a class="request-link" href="https://x.com/intent/post?text=${encodeURIComponent(text)}" target="_blank" rel="noopener noreferrer">＋ ゲレンデ追加をリクエスト（Xで @jibnoshow へ）</a>`;
+    }
+    // ⑤ ボトムバーのアクティブ表示
+    function updateBottomBar() {
+      document.querySelectorAll("#bottomBar button").forEach(btn => {
+        const k = btn.dataset.bottom;
+        const active = k === "fav" ? filterFav
+          : k === "near" ? (sortMode === "near" && !filterFav)
+          : k === "park" ? (currentChip === "OPEN" && !filterFav)
+          : (!filterFav && currentChip !== "OPEN" && sortMode !== "near");
+        btn.classList.toggle("active", !!active);
+      });
+    }
     function renderControls() {
       const areas = ["すべて", ...new Set(resorts.map(r => r.area))];
-      if (!areas.includes(currentArea)) currentArea = "すべて";
+      if (!areas.includes(currentArea)) { currentArea = "すべて"; if (initParams.get("area")) persistFilterState(); }
       document.getElementById("areaTabs").innerHTML = areas.map(a =>
         `<button class="tab ${a === currentArea ? "active" : ""}" onclick="setArea('${a}')">${a}</button>`
       ).join("");
@@ -2194,28 +2344,57 @@
         <button class="chip ${filterJib ? "active" : ""}" onclick="toggleFilter('jib')">ジブ</button>
         <button class="chip ${filterImg ? "active" : ""}" onclick="toggleFilter('img')">画像</button>
       `;
+      const sortSel = document.getElementById("sortSelect");
+      if (sortSel && sortSel.value !== sortMode) sortSel.value = sortMode;
+      updateBottomBar();
     }
 
-    window.setArea = (a) => { currentArea = a; storage.set("jibu_area", a); renderControls(); renderList(); };
-    window.setChip = (c) => { currentChip = c; renderControls(); renderList(); };
+    window.setArea = (a) => { currentArea = a; persistFilterState(); renderControls(); renderList(); };
+    window.setChip = (c) => { currentChip = c; persistFilterState(); renderControls(); renderList(); };
     window.toggleFilter = (t) => {
       if (t === "kicker") filterKicker = !filterKicker;
       if (t === "jib") filterJib = !filterJib;
       if (t === "img") filterImg = !filterImg;
       renderControls(); renderList();
     };
+    function requestNearSort(onFail) {
+      if (userPos) { sortMode = "near"; persistFilterState(); renderControls(); renderList(); return; }
+      if (!navigator.geolocation) { showToast("位置情報に対応していません"); if (onFail) onFail(); return; }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => { userPos = {lat: pos.coords.latitude, lon: pos.coords.longitude}; sortMode = "near"; persistFilterState(); renderControls(); renderList(); },
+        () => { showToast("位置情報が取得できませんでした"); if (onFail) onFail(); },
+        {timeout: 8000}
+      );
+    }
     document.getElementById("sortSelect").addEventListener("change", (e) => {
       const v = e.target.value;
-      if (v === "near" && !userPos) {
-        if (!navigator.geolocation) { showToast("位置情報に対応していません"); e.target.value = sortMode; return; }
-        navigator.geolocation.getCurrentPosition(
-          (pos) => { userPos = {lat: pos.coords.latitude, lon: pos.coords.longitude}; sortMode = "near"; renderControls(); renderList(); },
-          () => { showToast("位置情報が取得できませんでした"); e.target.value = sortMode; },
-          {timeout: 8000}
-        );
-        return;
+      if (v === "near" && !userPos) { requestNearSort(() => { e.target.value = sortMode; }); return; }
+      sortMode = v; persistFilterState(); renderControls(); renderList();
+    });
+    // ⑤ スマホ下部ボトムバー
+    document.getElementById("bottomBar").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-bottom]");
+      if (!btn) return;
+      const k = btn.dataset.bottom;
+      if (k === "list") {
+        filterFav = false; currentChip = "ALL"; sortMode = "default";
+        persistFilterState(); renderControls(); renderList();
+        window.scrollTo({top: 0, behavior: "smooth"});
+      } else if (k === "fav") {
+        filterFav = !filterFav;
+        if (filterFav && !pinnedIds.size) showToast("★でピン留めしたゲレンデがここに出ます");
+        renderControls(); renderList();
+        window.scrollTo({top: 0, behavior: "smooth"});
+      } else if (k === "near") {
+        filterFav = false;
+        if (sortMode === "near" && userPos) { sortMode = "default"; persistFilterState(); renderControls(); renderList(); }
+        else requestNearSort(() => renderControls());
+      } else if (k === "park") {
+        filterFav = false;
+        currentChip = currentChip === "OPEN" ? "ALL" : "OPEN";
+        persistFilterState(); renderControls(); renderList();
+        window.scrollTo({top: 0, behavior: "smooth"});
       }
-      sortMode = v; renderControls(); renderList();
     });
     document.getElementById("filterToggle").addEventListener("click", () => {
       document.getElementById("subControls").classList.toggle("open");
@@ -2226,9 +2405,10 @@
     });
     window.resetFilters = () => {
       currentArea = "すべて"; currentChip = "ALL";
-      filterKicker = filterJib = filterImg = false; sortMode = "default"; searchQuery = "";
+      filterKicker = filterJib = filterImg = filterFav = false; sortMode = "default"; searchQuery = "";
       document.getElementById("searchInput").value = "";
       document.getElementById("sortSelect").value = "default";
+      persistFilterState();
       renderControls(); renderList();
     };
 
@@ -2236,7 +2416,7 @@
       document.documentElement.dataset.theme = light ? "light" : "dark";
       document.getElementById("themeBtn").textContent = light ? "DARK" : "LIGHT";
       const m = document.getElementById("themeColorMeta");
-      if (m) m.setAttribute("content", light ? "#EFECE6" : "#0E0F11");
+      if (m) m.setAttribute("content", light ? "#E6EFF8" : "#090E17");
       if (persist) { try { localStorage.setItem("jibu_theme", light ? "light" : "dark"); } catch(e) {} }
     }
     applyTheme(document.documentElement.dataset.theme !== "dark", false);
@@ -2253,7 +2433,9 @@
     };
 
     function renderList() {
+      updateLiveCounter();
       let list = resorts.filter(r => {
+        if (filterFav && !pinnedIds.has(r.id)) return false;
         if (currentArea !== "すべて" && r.area !== currentArea) return false;
         if (currentChip === "OPEN" && !r.isOpen) return false;
         if (currentChip === "TODAY" && !r.isToday) return false;
@@ -2291,7 +2473,7 @@
 
       const el = document.getElementById("resortList");
       if (!list.length) {
-        el.innerHTML = `<div class="empty-state">条件に合うゲレンデがありません<br><button type="button" class="reset-btn" onclick="resetFilters()">条件をすべてリセット</button></div>`;
+        el.innerHTML = `<div class="empty-state">${filterFav && !pinnedIds.size ? "★お気に入りはまだありません<br>気になるゲレンデの★をタップでピン留めできます" : "条件に合うゲレンデがありません"}<br><button type="button" class="reset-btn" onclick="resetFilters()">条件をすべてリセット</button><br>${requestLinkHtml()}</div>`;
         return;
       }
 
@@ -2327,6 +2509,8 @@
               ${waitLabel}
               ${r.hasKicker ? `<span class="meta-tag">キッカー</span>` : ""}
               ${r.hasJib ? `<span class="meta-tag">ジブ</span>` : ""}
+              ${r.hasHike ? `<span class="meta-tag">ハイク可</span>` : ""}
+              ${r.hasMaintenance ? `<span class="meta-tag">整備・クローズ中</span>` : ""}
               ${wx ? `<span class="wx-val">${wx.icon} ${wx.temp}℃</span>` : ""}
               ${wx ? `<span class="wx-val ${Number(wx.wind) >= 10 ? "wind-danger" : ""}">${icon("wind",13)} ${wx.wind}m/s</span>` : ""}
               <span>${r.lastReportedAt ? icon("clock",12) + " " + escapeHtml(r.lastReportedAt) + (r.todayCount ? `（今日${r.todayCount}件）` : "") : "報告なし"}</span>
@@ -2339,10 +2523,11 @@
       };
       const pinned = list.filter(r => pinnedIds.has(r.id));
       const others = list.filter(r => !pinnedIds.has(r.id));
-      el.innerHTML = pinned.length
+      el.innerHTML = (pinned.length
         ? `<div class="section-head">${icon("star",13)} ピン留め中</div>` + pinned.map(cardHtml).join("") +
           (others.length ? `<div class="section-head">その他のゲレンデ</div>` + others.map(cardHtml).join("") : "")
-        : list.map(cardHtml).join("");
+        : list.map(cardHtml).join(""))
+        + `<div class="request-row">${requestLinkHtml()}</div>`;
     }
 
     window.openSheet = (id) => {
@@ -2383,6 +2568,8 @@
            <div class="report-tags">
              <button type="button" id="rtKicker" class="r-tag" data-pick-tag="kicker">キッカーあり</button>
              <button type="button" id="rtJib" class="r-tag" data-pick-tag="jib">ジブあり</button>
+             <button type="button" id="rtHike" class="r-tag" data-pick-tag="hike">ハイク可</button>
+             <button type="button" id="rtMaintenance" class="r-tag" data-pick-tag="maintenance">整備・クローズ中</button>
            </div>
            <button type="button" id="submitReportBtn" class="submit-report-btn" data-submit-id="${escapeHtml(r.id)}" disabled>上の状況を選ぶと送信できます</button>
            <p class="report-note">※荒らし・誤報告防止のため、匿名報告は2人以上の一致で確定表示になります（1件目は「1件報告(未確定)」表示）。</p>
@@ -2400,6 +2587,7 @@
           <span class="badge ${r.status}" style="font-size:13px;padding:6px 10px;">${statusLabel(r.status)}</span>
         </div>
 
+        <div class="hourly-summary" id="hourlySummary"></div>
         <div class="hourly-wx" id="hourlyWx" data-resort-id="${escapeHtml(r.id)}"></div>
 
         <div class="wx-strip">
@@ -2427,7 +2615,12 @@
 
     window.closeSheet = () => {
       document.getElementById("sheetOverlay").classList.remove("open");
-      if (new URLSearchParams(location.search).get("resort")) history.replaceState(null, "", location.pathname);
+      const params = new URLSearchParams(location.search);
+      if (params.get("resort")) {
+        params.delete("resort");
+        const qs = params.toString();
+        history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+      }
     };
     window.shareResort = async (id, name) => {
       const url = location.origin + location.pathname + "?resort=" + encodeURIComponent(id);
@@ -2495,8 +2688,9 @@
 
     window.toggleReportTag = (t) => {
       if (reportTags.has(t)) reportTags.delete(t); else reportTags.add(t);
-      document.getElementById("rtKicker").classList.toggle("on", reportTags.has("kicker"));
-      document.getElementById("rtJib").classList.toggle("on", reportTags.has("jib"));
+      document.querySelectorAll("[data-pick-tag]").forEach(btn => {
+        btn.classList.toggle("on", reportTags.has(btn.dataset.pickTag));
+      });
     };
 
     window.sendReport = async (id, status) => {
@@ -2511,6 +2705,14 @@
       r.lastReportedAt = "たった今";
       if (tags.includes("kicker")) r.hasKicker = true;
       if (tags.includes("jib")) r.hasJib = true;
+      if (tags.includes("hike")) r.hasHike = true;
+      if (tags.includes("maintenance")) r.hasMaintenance = true;
+      // GAS v1.6互換: item_tagsはkicker/jibのみ保存されるため、新タグはmemo欄でも送る
+      const memoLabels = [];
+      if (tags.includes("hike")) memoLabels.push("ハイク可");
+      if (tags.includes("maintenance")) memoLabels.push("整備・クローズ中");
+      const reportMemo = memoLabels.join(" / ");
+      if (reportMemo) r.memo = reportMemo;
       closeSheet();
       renderList();
 
@@ -2519,7 +2721,7 @@
           await fetch(GAS_WEBAPP_URL, {
             method: "POST", mode: "no-cors",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ resort_id: id, status, item_tags: tags.join(","), client_id: getClientId() })
+            body: JSON.stringify({ resort_id: id, status, item_tags: tags.join(","), memo: reportMemo, client_id: getClientId() })
           });
         } catch (e) {}
       }
