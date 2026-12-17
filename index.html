@@ -166,6 +166,27 @@
     .help-sheet h2 { font-size:16px; margin:0 0 10px; }
     .help-sheet li { font-size:13px; line-height:1.6; margin-bottom:10px; }
     .help-close { width:100%; min-height:46px; border-radius:12px; border:none; background:#00f0ff; color:#05131a; font-size:14px; font-weight:900; cursor:pointer; margin-top:6px; }
+  
+    .badge.UNKNOWN { background: rgba(148,163,184,.14); color:#94a3b8; }
+    .row-card.UNKNOWN { border-left-color:#475569; }
+    .row-card { transition: transform .08s ease; }
+    .row-card:active { transform: scale(0.985); }
+    .chevron { color:#475569; font-size:20px; flex-shrink:0; }
+    .pin-btn { padding:12px 10px; margin:-6px 0 -6px -6px; }
+    .ig-pill { display:inline-block; padding:3px 8px; border-radius:999px; border:1px solid #e1306c; color:#f472b6; font-size:11px; font-weight:800; text-decoration:none; }
+    .search-row { display:flex; gap:6px; padding:2px 14px 6px; align-items:center; }
+    .search-box { flex:1; display:flex; align-items:center; gap:6px; background:var(--card); border:1px solid var(--border); border-radius:999px; padding:6px 12px; }
+    .search-box input { flex:1; background:none; border:none; outline:none; color:var(--text); font-size:13px; min-width:0; }
+    .search-clear { background:none; border:none; color:var(--muted); font-size:15px; cursor:pointer; padding:2px 4px; }
+    .filter-toggle { flex:0 0 auto; }
+    .sub-controls { display:none; }
+    .sub-controls.open { display:flex; }
+    .empty-state { text-align:center; color:var(--muted); padding:40px 10px; }
+    .reset-btn { margin-top:14px; padding:11px 18px; border-radius:12px; border:1px solid var(--cyan); background:rgba(0,240,255,.1); color:var(--cyan); font-weight:900; font-size:13px; cursor:pointer; }
+    @media (min-width: 720px) {
+      main { max-width: 1080px; display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:10px; align-items:start; }
+      .empty-state { grid-column: 1 / -1; }
+    }
   </style>
 </head>
 <body>
@@ -178,9 +199,10 @@
       </div>
       <div style="display:flex;gap:6px;align-items:center;"><button type="button" class="help-btn" onclick="document.getElementById('helpModal').classList.add('open')">？ 使い方</button><span id="modeBadge" class="mode-badge">DEMO</span></div>
     </div>
+    <div class="search-row"><div class="search-box"><span>🔍</span><input id="searchInput" type="search" placeholder="ゲレンデ名で検索" autocomplete="off"><button type="button" class="search-clear" id="searchClear" aria-label="クリア">×</button></div></div>
     <div id="areaTabs" class="scroll-row"></div>
-    <div id="statusChips" class="scroll-row"></div>
-    <div class="sub-controls">
+    <div style="display:flex;align-items:center;"><div id="statusChips" class="scroll-row" style="flex:1;"></div><button type="button" id="filterToggle" class="chip filter-toggle" style="margin-right:14px;">絞り込み・並替 ▾</button></div>
+    <div class="sub-controls" id="subControls">
       <div id="itemToggles" class="tag-group"></div>
       <select id="sortSelect" class="sort-select">
         <option value="default">おすすめ順</option>
@@ -1764,6 +1786,8 @@
 
     const COOLDOWN_MS = 6 * 60 * 60 * 1000;
     let selectedReportStatus = "";
+    let searchQuery = "";
+    function normalizeKana(s){return String(s||'').toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));}
     function getClientId() {
       let cid = storage.get("jibu_cid", "");
       if (!cid) {
@@ -1906,6 +1930,9 @@
         `<button class="chip ${k === currentChip ? "active" : ""}" onclick="setChip('${k}')">${lbl}</button>`
       ).join("");
 
+      const activeCount = (filterKicker?1:0)+(filterJib?1:0)+(filterImg?1:0)+(sortMode!=="default"?1:0);
+      const ft = document.getElementById("filterToggle");
+      if (ft) ft.textContent = activeCount ? `絞り込み(${activeCount}) ▾` : "絞り込み・並替 ▾";
       document.getElementById("itemToggles").innerHTML = `
         <button class="chip ${filterKicker ? "active" : ""}" onclick="toggleFilter('kicker')">🚀 キッカー</button>
         <button class="chip ${filterJib ? "active" : ""}" onclick="toggleFilter('jib')">🛹 ジブ</button>
@@ -1921,7 +1948,21 @@
       if (t === "img") filterImg = !filterImg;
       renderControls(); renderList();
     };
-    document.getElementById("sortSelect").addEventListener("change", (e) => { sortMode = e.target.value; renderList(); });
+    document.getElementById("sortSelect").addEventListener("change", (e) => { sortMode = e.target.value; renderControls(); renderList(); });
+    document.getElementById("filterToggle").addEventListener("click", () => {
+      document.getElementById("subControls").classList.toggle("open");
+    });
+    document.getElementById("searchInput").addEventListener("input", (e) => { searchQuery = e.target.value.trim(); renderList(); });
+    document.getElementById("searchClear").addEventListener("click", () => {
+      searchQuery = ""; document.getElementById("searchInput").value = ""; renderList();
+    });
+    window.resetFilters = () => {
+      currentArea = "すべて"; currentChip = "ALL";
+      filterKicker = filterJib = filterImg = false; sortMode = "default"; searchQuery = "";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("sortSelect").value = "default";
+      renderControls(); renderList();
+    };
 
     window.togglePin = (e, id) => {
       e.stopPropagation();
@@ -1939,6 +1980,11 @@
         if (filterKicker && !r.hasKicker) return false;
         if (filterJib && !r.hasJib) return false;
         if (filterImg && !r.imageUrl) return false;
+        if (searchQuery) {
+          const q = normalizeKana(searchQuery);
+          const hay = normalizeKana(r.name + " " + (r.keyword || "") + " " + r.area);
+          if (!hay.includes(q)) return false;
+        }
         return true;
       });
 
@@ -1955,15 +2001,21 @@
 
       const el = document.getElementById("resortList");
       if (!list.length) {
-        el.innerHTML = `<div style="text-align:center;color:var(--muted);padding:40px 10px;">該当するゲレンデがありません</div>`;
+        el.innerHTML = `<div class="empty-state">条件に合うゲレンデがありません<br><button type="button" class="reset-btn" onclick="resetFilters()">条件をすべてリセット</button></div>`;
         return;
       }
 
       el.innerHTML = list.map(r => {
         const wx = weatherMap[r.id];
-        const snowTxt = r.snowCm !== null ? `${r.snowCm}cm` : "-";
-        const wxTxt = wx ? `${wx.icon} ${wx.temp}℃ / ${snowTxt}` : `積雪 ${snowTxt}`;
-        const tags = [r.hasKicker ? "🚀" : "", r.hasJib ? "🛹" : "", r.igUrl ? "📷IG" : ""].filter(Boolean).join(" ");
+        const wxParts = [];
+        if (wx) wxParts.push(`${wx.icon} ${wx.temp}℃`);
+        if (r.snowCm !== null) wxParts.push(`❄️ ${r.snowCm}cm`);
+        if (wx && Number(wx.wind) >= 10) wxParts.push(`<span class="wind-danger">💨 ${wx.wind}m/s</span>`);
+        const wxTxt = wxParts.join(" / ");
+        const tags = [r.hasKicker ? "🚀" : "", r.hasJib ? "🛹" : ""].filter(Boolean).join(" ");
+        const igPill = r.igUrl
+          ? `<a class="ig-pill" href="${escapeHtml(r.igUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">📷 ディガーIG ↗</a>`
+          : (r.officialIgUrl ? `<a class="ig-pill" href="${escapeHtml(r.officialIgUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">📸 公式IG ↗</a>` : "");
         return `
           <div class="row-card ${r.status}" onclick="openSheet('${r.id}')">
             <button class="pin-btn ${pinnedIds.has(r.id) ? "pinned" : ""}" onclick="togglePin(event,'${r.id}')">★</button>
@@ -1973,12 +2025,14 @@
                 <span>${escapeHtml(r.area)}</span>
                 <span>${r.lastReportedAt ? "🕒 " + r.lastReportedAt : "報告なし"}</span>
                 <span>${tags}</span>
+                ${igPill}
               </div>
             </div>
             <div class="row-right">
               <span class="badge ${r.status}">${statusLabel(r.status)}</span>
-              <div class="wx-mini">${wxTxt}</div>
+              ${wxTxt ? `<div class="wx-mini">${wxTxt}</div>` : ""}
             </div>
+            <span class="chevron">›</span>
           </div>
         `;
       }).join("");
@@ -2067,6 +2121,7 @@
       const statusBtn = e.target.closest("[data-pick-status]");
       if (statusBtn) {
         selectedReportStatus = statusBtn.dataset.pickStatus;
+        if (navigator.vibrate) navigator.vibrate(15);
         document.querySelectorAll("[data-pick-status]").forEach(btn => {
           btn.className = "choice-btn" + (btn === statusBtn ? " sel-" + selectedReportStatus : "");
         });
@@ -2081,6 +2136,7 @@
       const tagBtn = e.target.closest("[data-pick-tag]");
       if (tagBtn) {
         const t = tagBtn.dataset.pickTag;
+        if (navigator.vibrate) navigator.vibrate(15);
         if (reportTags.has(t)) reportTags.delete(t); else reportTags.add(t);
         tagBtn.classList.toggle("on", reportTags.has(t));
         return;

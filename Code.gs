@@ -454,3 +454,8 @@ function extractImageUrl(t) {
   }
   return '';
 }
+
+function sanitizeHttpUrl(url) {
+  const s = String(url || '').trim();
+  return /^https?:\/\/[^\s"'<>]+$/i.test(s) ? s : '';
+}
