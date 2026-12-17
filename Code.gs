@@ -11,7 +11,7 @@
 
 const SHEET_MASTER = 'ゲレンデ一覧';
 const SHEET_LOG = '目撃ログ';
-const GEMINI_MODEL = 'gemini-2.5-flash';
+const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 function getProp(key) {
   return PropertiesService.getScriptProperties().getProperty(key) || '';
