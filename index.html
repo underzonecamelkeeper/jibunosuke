@@ -233,6 +233,59 @@
     .help-close { width:100%; min-height:48px; border-radius:3px; border:2px solid var(--line); background:var(--sel-bg); color:var(--sel-fg); font-size:14px; font-weight:900; cursor:pointer; margin-top:10px; box-shadow:3px 3px 0 var(--shadow); }
     .policy-note { font-size:11px; color:var(--sub); line-height:1.65; margin-top:14px; padding-top:12px; border-top:1.5px dashed var(--waitline); }
     .site-footer { width:100%; max-width:1120px; margin:0 auto; padding:14px 14px 8px; box-sizing:border-box; }
+
+    /* 配色メリハリ（白連続の解消） */
+    .tab { background:#F5F2EB; }
+    .tab.active { background:var(--sel-bg); color:var(--sel-fg); }
+    .chip.chip-OPEN { background:#DCFCE7; border-left:3px solid #16A34A; }
+    .chip.chip-OPEN.active { background:#22C55E; color:#111111; }
+    .chip.chip-TODAY { background:#FEF3C7; border-left:3px solid #D97706; }
+    .chip.chip-TODAY.active { background:#FACC15; color:#111111; }
+    .chip.chip-UNKNOWN { background:#E5E7EB; border-left:3px solid #6B7280; }
+    .chip.chip-UNKNOWN.active { background:#4B5563; color:#FFFFFF; }
+    .chip.chip-RESORT_OPEN { background:#E0F2FE; border-left:3px solid #0284C7; }
+    .chip.chip-RESORT_OPEN.active { background:#0284C7; color:#FFFFFF; }
+    .hourly-slot.core.wx-sun { background:#FEFCE8; border-top:3px solid #F59E0B; }
+    .hourly-slot.core.wx-cloud { background:#F3F4F6; border-top:3px solid #6B7280; }
+    .hourly-slot.core.wx-rain { background:#EFF6FF; border-top:3px solid #3B82F6; }
+    .hourly-slot.core.wx-snow { background:#ECFEFF; border-top:3px solid #06B6D4; }
+    .hourly-sub.snow { font-weight:900; }
+    .link-btn.ig { background:#111111; color:#FFFFFF; border-color:#111111; border-left:5px solid #E1306C; }
+    .link-btn.hp { background:#EFF6FF; border-left:4px solid #2563EB; }
+    .link-btn.xlink { background:#F1F5F9; border-left:4px solid #111111; }
+    .link-btn.oig { background:#FDF2F8; border-left:4px solid #DB2777; }
+    .choice-btn[data-pick-status="OPEN"] { background:#ECFDF5; border-left:4px solid #16A34A; }
+    .choice-btn[data-pick-status="PARTIAL"] { background:#FEFCE8; border-left:4px solid #EAB308; }
+    .choice-btn[data-pick-status="CLOSE"] { background:#FEF2F2; border-left:4px solid #EF4444; }
+    .choice-btn.sel-OPEN { background:#22C55E; color:#111111; }
+    .choice-btn.sel-PARTIAL { background:#FACC15; color:#111111; }
+    .choice-btn.sel-CLOSE { background:#EF4444; color:#FFFFFF; }
+    .share-btn { background:#1E293B; color:#FFFFFF; border-color:#1E293B; }
+    html[data-theme="dark"] .tab { background:#1C1F26; }
+    html[data-theme="dark"] .tab.active { background:var(--sel-bg); color:var(--sel-fg); }
+    html[data-theme="dark"] .chip.chip-OPEN { background:rgba(34,197,94,.18); }
+    html[data-theme="dark"] .chip.chip-TODAY { background:rgba(250,204,21,.16); }
+    html[data-theme="dark"] .chip.chip-UNKNOWN { background:rgba(156,163,175,.18); }
+    html[data-theme="dark"] .chip.chip-RESORT_OPEN { background:rgba(2,132,199,.22); }
+    html[data-theme="dark"] .chip.chip-OPEN.active { background:#22C55E; color:#111111; }
+    html[data-theme="dark"] .chip.chip-TODAY.active { background:#FACC15; color:#111111; }
+    html[data-theme="dark"] .chip.chip-UNKNOWN.active { background:#4B5563; color:#FFFFFF; }
+    html[data-theme="dark"] .chip.chip-RESORT_OPEN.active { background:#0284C7; color:#FFFFFF; }
+    html[data-theme="dark"] .hourly-slot.core.wx-sun { background:rgba(245,158,11,.15); }
+    html[data-theme="dark"] .hourly-slot.core.wx-cloud { background:rgba(156,163,175,.15); }
+    html[data-theme="dark"] .hourly-slot.core.wx-rain { background:rgba(59,130,246,.15); }
+    html[data-theme="dark"] .hourly-slot.core.wx-snow { background:rgba(6,182,212,.15); }
+    html[data-theme="dark"] .link-btn.ig { background:#232730; color:#FFFFFF; border-color:#E5E2DA; border-left:5px solid #E1306C; }
+    html[data-theme="dark"] .link-btn.hp { background:rgba(37,99,235,.15); }
+    html[data-theme="dark"] .link-btn.xlink { background:rgba(148,163,184,.15); border-left-color:#E5E2DA; }
+    html[data-theme="dark"] .link-btn.oig { background:rgba(219,39,119,.15); }
+    html[data-theme="dark"] .choice-btn[data-pick-status="OPEN"] { background:rgba(34,197,94,.15); }
+    html[data-theme="dark"] .choice-btn[data-pick-status="PARTIAL"] { background:rgba(250,204,21,.14); }
+    html[data-theme="dark"] .choice-btn[data-pick-status="CLOSE"] { background:rgba(239,68,68,.15); }
+    html[data-theme="dark"] .choice-btn.sel-OPEN { background:#22C55E; color:#111111; }
+    html[data-theme="dark"] .choice-btn.sel-PARTIAL { background:#FACC15; color:#111111; }
+    html[data-theme="dark"] .choice-btn.sel-CLOSE { background:#EF4444; color:#FFFFFF; }
+    html[data-theme="dark"] .share-btn { background:#2A2F3A; color:#FFFFFF; border-color:#2A2F3A; }
   </style>
 </head>
 <body>
@@ -2048,7 +2101,7 @@
         return {
           label: idxs.length === 1 ? `${pad(h0)}時` : `${pad(h0)}-${pad(h1)}時`,
           nextDay: isNextDay, core,
-          icon: wxIcon(repCode),
+          icon: wxIcon(repCode), code: repCode,
           temp: Math.round(tempSum / idxs.length),
           snow: snowSum, wind: windMax
         };
@@ -2077,7 +2130,8 @@
           const cm = Math.round(sl.snow * 10) / 10;
           sub = `<div class="hourly-sub snow">${icon("snow",12)}+${Number.isInteger(cm) ? cm : cm.toFixed(1)}cm</div>`;
         } else sub = `<div class="hourly-sub">${Math.round(sl.wind)}m/s</div>`;
-        return `<div class="hourly-slot${sl.core ? " core" : ""}">
+        const wxCls = !sl.core ? "" : sl.code === 0 ? " wx-sun" : ((sl.code >= 71 && sl.code <= 77) || sl.code === 85 || sl.code === 86) ? " wx-snow" : (sl.code >= 51 && sl.code <= 67) ? " wx-rain" : " wx-cloud";
+        return `<div class="hourly-slot${sl.core ? " core" : ""}${wxCls}">
           <div class="hourly-time">${sl.nextDay ? '<span class="next-day">翌</span>' : ""}${sl.label}</div>
           <div class="hourly-icon">${sl.icon}</div>
           <div class="hourly-temp${sl.temp <= 0 ? " ice" : ""}">${sl.temp}℃</div>
@@ -2129,7 +2183,7 @@
         ["ALL", "すべて"], ["OPEN", "パークあり"], ["TODAY", "今日目撃あり"], ["UNKNOWN", "未確認"], ["RESORT_OPEN", "営業中"]
       ];
       document.getElementById("statusChips").innerHTML = chips.map(([k, lbl]) =>
-        `<button class="chip ${k === currentChip ? "active" : ""}" onclick="setChip('${k}')">${lbl}</button>`
+        `<button class="chip chip-${k} ${k === currentChip ? "active" : ""}" onclick="setChip('${k}')">${lbl}</button>`
       ).join("");
 
       const activeCount = (filterKicker?1:0)+(filterJib?1:0)+(filterImg?1:0)+(sortMode!=="default"?1:0);
@@ -2305,7 +2359,7 @@
         : `<div class="link-btn disabled"><span>${icon("camera",15)} ディガー垢 未登録</span><span style="font-size:11px;">準備中</span></div>`;
 
       const officialIgHtml = r.officialIgUrl
-        ? `<a class="link-btn" href="${escapeHtml(r.officialIgUrl)}" target="_blank" rel="noopener noreferrer"><span>${icon("camera",15)} 公式Instagram</span><span>${icon("ext",13)}</span></a>`
+        ? `<a class="link-btn oig" href="${escapeHtml(r.officialIgUrl)}" target="_blank" rel="noopener noreferrer"><span>${icon("camera",15)} 公式Instagram</span><span>${icon("ext",13)}</span></a>`
         : `<div class="link-btn disabled"><span>${icon("camera",15)} 公式IG 未登録</span><span style="font-size:11px;">準備中</span></div>`;
       let layoutCount = 0;
       try { const lp = JSON.parse(r.layoutJson || "null"); layoutCount = Array.isArray(lp) ? lp.length : (lp && Array.isArray(lp.items) ? lp.items.length : 0); } catch(e) {}
@@ -2356,8 +2410,8 @@
 
         ${igHtml}
         <div class="grid-22">
-          ${r.hpUrl ? `<a class="link-btn" href="${escapeHtml(r.hpUrl)}" target="_blank" rel="noopener noreferrer"><span>${icon("mountain",15)} 公式HP</span><span>${icon("ext",13)}</span></a>` : `<div class="link-btn disabled"><span>${icon("mountain",15)} 公式HP 未登録</span></div>`}
-          ${r.officialXUrl ? `<a class="link-btn" href="${escapeHtml(r.officialXUrl)}" target="_blank" rel="noopener noreferrer"><span>𝕏 公式X</span><span>${icon("ext",13)}</span></a>` : `<a class="link-btn" href="${escapeHtml(r.xFallbackUrl)}" target="_blank" rel="noopener noreferrer"><span>𝕏 最新検索</span><span>${icon("ext",13)}</span></a>`}
+          ${r.hpUrl ? `<a class="link-btn hp" href="${escapeHtml(r.hpUrl)}" target="_blank" rel="noopener noreferrer"><span>${icon("mountain",15)} 公式HP</span><span>${icon("ext",13)}</span></a>` : `<div class="link-btn disabled"><span>${icon("mountain",15)} 公式HP 未登録</span></div>`}
+          ${r.officialXUrl ? `<a class="link-btn xlink" href="${escapeHtml(r.officialXUrl)}" target="_blank" rel="noopener noreferrer"><span>𝕏 公式X</span><span>${icon("ext",13)}</span></a>` : `<a class="link-btn xlink" href="${escapeHtml(r.xFallbackUrl)}" target="_blank" rel="noopener noreferrer"><span>𝕏 最新検索</span><span>${icon("ext",13)}</span></a>`}
           ${officialIgHtml}
           <a class="link-btn maker" href="./layout-maker.html?resort=${encodeURIComponent(r.id)}${layoutCount ? "&remix=1" : ""}"><span>${icon("layout",15)} レイアウト作成${layoutCount ? `（前回${layoutCount}点）` : ""}</span><span>${icon("arrow",14)}</span></a>
         </div>
