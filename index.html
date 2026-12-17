@@ -245,6 +245,84 @@
       .disclaimer { font-size:10.5px; color:var(--muted); line-height:1.45; padding:2px 14px 6px; }
       .policy-note { font-size:11px; color:var(--muted); line-height:1.6; margin-top:14px; padding-top:12px; border-top:1px solid var(--border); }
     .site-footer { max-width:640px; margin:0 auto; padding:16px 14px 8px; }
+
+    /* パターン3: リフト券＆ステッカー・ZINE風（質感のみ・構造不変） */
+    .row-card { position:relative; border-radius:10px; }
+    .row-card::before, .row-card::after {
+      content:""; position:absolute; top:50%; width:12px; height:12px; border-radius:50%;
+      background:var(--bg); transform:translateY(-50%); pointer-events:none; z-index:1;
+    }
+    .row-card::before { left:-7px; }
+    .row-card::after { right:-7px; }
+    .row-name { font-weight:900; letter-spacing:.01em; }
+    .row-meta { border-top:1.5px dashed rgba(148,163,184,.28); padding-top:6px; margin-top:6px; }
+    html[data-theme="light"] .row-meta { border-top-color:rgba(100,116,139,.35); }
+
+    /* Lv.1 待機（クローズ＆未確認統一）: 深い紺黒の厚紙 */
+    .row-card.tier-closed, .row-card.tier-unknown {
+      background-color:#0e1522;
+      background-image:repeating-linear-gradient(0deg, rgba(255,255,255,.016) 0 1px, transparent 1px 4px);
+      border:1.5px dashed #212e42; border-left:3px solid #334155; opacity:1;
+    }
+    .row-card.tier-closed .row-name, .row-card.tier-unknown .row-name { color:#e2e8f0; }
+    /* Lv.2 営業中: 一段明るいチケット */
+    .row-card.tier-resort-open {
+      background:repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0 1px, transparent 1px 4px),
+                 linear-gradient(135deg,#1a2c44,#15253a);
+      border:1.5px dashed rgba(45,212,191,.45); border-left:4px solid #14b8a6;
+    }
+    .row-card.tier-resort-open.resort-partial { border-color:rgba(245,158,11,.5); border-left-color:#f59e0b; }
+    /* Lv.3 パークあり: 最明＋鮮緑アクセント＋太枠 */
+    .row-card.tier-park-partial {
+      background:repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0 1px, transparent 1px 4px),
+                 linear-gradient(135deg,#2c2818,#1e2a3d);
+      border:2px solid rgba(245,158,11,.65); border-left:5px solid #f59e0b;
+    }
+    .row-card.tier-park-open {
+      background:repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 4px),
+                 linear-gradient(135deg,#174034,#1b3648);
+      border:2px solid rgba(34,197,94,.8); border-left:5px solid #22c55e;
+    }
+    /* ライト: 雪山クラフト紙・オフホワイト */
+    html[data-theme="light"] .row-card.tier-closed, html[data-theme="light"] .row-card.tier-unknown {
+      background-color:#f8f9fa;
+      background-image:repeating-linear-gradient(0deg, rgba(15,23,42,.018) 0 1px, transparent 1px 4px);
+      border:1.5px dashed #cbd5e1; border-left:3px solid #94a3b8; opacity:1;
+    }
+    html[data-theme="light"] .row-card.tier-closed .row-name, html[data-theme="light"] .row-card.tier-unknown .row-name { color:#1e293b; }
+    html[data-theme="light"] .row-card.tier-resort-open {
+      background:repeating-linear-gradient(0deg, rgba(15,23,42,.015) 0 1px, transparent 1px 4px), #ffffff;
+      border:1.5px dashed #5eead4; border-left:4px solid #0d9488;
+    }
+    html[data-theme="light"] .row-card.tier-resort-open.resort-partial { border-color:#fbbf24; border-left-color:#d97706; }
+    html[data-theme="light"] .row-card.tier-park-partial { border:2px solid #f59e0b; border-left:5px solid #d97706; }
+    html[data-theme="light"] .row-card.tier-park-open { border:2px solid #16a34a; border-left:5px solid #16a34a; }
+
+    /* エリア名: スタンプ枠 */
+    .area-pill {
+      border-radius:3px; border:1.5px solid currentColor; padding:1px 6px;
+      letter-spacing:.12em; font-weight:800; background:rgba(0,0,0,.22);
+      font-family:ui-monospace, "SF Mono", Menlo, monospace;
+    }
+    html[data-theme="light"] .area-pill { background:rgba(255,255,255,.65); }
+    /* 営業状態: スタンプ風ピル */
+    .resort-badge { border-radius:3px; border:1.5px solid currentColor; padding:1px 7px; letter-spacing:.06em; }
+    .resort-badge.OPEN { color:#5eead4; background:rgba(45,212,191,.12); }
+    .resort-badge.PARTIAL { color:#fcd34d; background:rgba(251,191,36,.12); }
+    .resort-badge.CLOSED { color:#a8b6c6; background:rgba(148,163,184,.12); }
+    html[data-theme="light"] .resort-badge.OPEN { color:#0f766e; background:#ccfbf1; }
+    html[data-theme="light"] .resort-badge.PARTIAL { color:#b45309; background:#fef3c7; }
+    html[data-theme="light"] .resort-badge.CLOSED { color:#64748b; background:#e2e8f0; }
+    /* 積雪: 鮮やかアイスブルー太字 */
+    .snow-val { color:#7dd3fc; font-weight:900; letter-spacing:.02em; }
+    html[data-theme="light"] .snow-val { color:#0369a1; }
+    /* 右上パーク状況: スタンプボックス */
+    .badge {
+      border-radius:4px; border:1.5px solid currentColor; letter-spacing:.05em;
+      transform:rotate(-2deg); box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);
+    }
+    /* IGリンク: ステッカー風 */
+    .ig-pill { border-radius:3px; border-style:dashed; letter-spacing:.03em; }
   </style>
 </head>
 <body>
