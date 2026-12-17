@@ -233,6 +233,8 @@
     html[data-theme="light"] .row-card.tier-park-partial { background:#fffbeb; border:1.5px solid #f59e0b; border-left:4px solid #d97706; box-shadow:0 3px 12px rgba(245,158,11,.16); }
     html[data-theme="light"] .row-card.tier-park-open { background:linear-gradient(135deg,#ecfdf5,#fff); border:1.5px solid #16a34a; border-left:5px solid #16a34a; box-shadow:0 4px 14px rgba(22,163,74,.20); }
       .disclaimer { font-size:10.5px; color:var(--muted); line-height:1.45; padding:2px 14px 6px; }
+      .policy-note { font-size:11px; color:var(--muted); line-height:1.6; margin-top:14px; padding-top:12px; border-top:1px solid var(--border); }
+    .site-footer { max-width:640px; margin:0 auto; padding:16px 14px 8px; }
   </style>
 </head>
 <body>
@@ -262,6 +264,7 @@
   </header>
 
   <main id="resortList"></main>
+  <footer class="site-footer"><div class="policy-note"><b>データの取得・掲載修正について</b><br>気象データはOpen-Meteo API、積雪・営業参考値は各スキー場公式サイトの公開情報（robots.txt準拠）およびユーザー投稿をもとに表示しています。掲載情報の修正・自動巡回の停止をご希望の施設関係者様は、運営連絡先（X: @jibnoshow）までDMにてご連絡ください。速やかに対応いたします。</div></footer>
 
   
   <div id="helpModal" class="help-modal" onclick="if(event.target===this)this.classList.remove('open')">
@@ -273,6 +276,7 @@
         <li><b>レイアウトメーカー</b>：詳細画面からパーク配置図を作ってXへ投稿できます（#じぶのすけ）。</li>
         <li><b>ピン留め（★）</b>：よく行くゲレンデは星マークで上に固定できます。</li>
       </ul>
+      <div class="policy-note"><b>データの取得・掲載修正について</b><br>気象データはOpen-Meteo API、積雪・営業参考値は各スキー場公式サイトの公開情報（robots.txt準拠）およびユーザー投稿をもとに表示しています。掲載情報の修正・自動巡回の停止をご希望の施設関係者様は、運営連絡先（X: @jibnoshow）までDMにてご連絡ください。速やかに対応いたします。</div>
       <button type="button" class="help-close" onclick="document.getElementById('helpModal').classList.remove('open')">閉じる</button>
     </div>
   </div>

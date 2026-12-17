@@ -13,6 +13,245 @@ const SHEET_MASTER = 'ゲレンデ一覧';
 const SHEET_LOG = '目撃ログ';
 const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
+// ===== v1.6 良識Bot化 =====
+const SITE_URL = 'https://underzonecamelkeeper.github.io/jibunosuke/';
+const BOT_NAME = 'jibunosukebot';
+const BOT_USER_AGENT = 'JibunosukeBot/1.0 (+https://underzonecamelkeeper.github.io/jibunosuke/)';
+const OPT_OUT_RESORT_IDS = new Set([
+  // 規約禁止・停止依頼があった resort_id をここに追加
+]);
+const ORION_SNOW_URL = 'https://www.orion-ski.jp/fair/special/sekisetu/';
+const ORION_MATCH_RULES = [
+  { id:'hakuba47', keywords:['hakuba47','白馬五竜＆hakuba47'], combined:true },
+  { id:'goryu', keywords:['白馬五竜'], combined:true },
+  { id:'iwatake', keywords:['白馬岩岳'] },
+  { id:'tsugaike', keywords:['つがいけ','栂池'] },
+  { id:'nozawa', keywords:['野沢温泉'] },
+  { id:'ryuoo', keywords:['竜王スキーパーク'] },
+  { id:'xjam', keywords:['高井富士','x-jam'], combined:true },
+  { id:'ishiuchi', keywords:['石打丸山'] },
+  { id:'kandatsu', keywords:['神立スノーリゾート'] },
+  { id:'kagura', keywords:['かぐらスキー場'] },
+  { id:'maiko', keywords:['舞子スノーリゾート'] },
+  { id:'marunuma', keywords:['丸沼高原'] },
+  { id:'kawaba', keywords:['川場スキー場'] },
+  { id:'niseko_hirafu', keywords:['ニセコグラン・ヒラフ','グラン・ヒラフ'] },
+  { id:'rusutsu', keywords:['ルスツリゾート'] },
+  { id:'sapporo_teine', keywords:['サッポロテイネ'] },
+  { id:'nekoma', keywords:['ネコマ マウンテン','ネコママウンテン'] },
+  { id:'appi', keywords:['安比高原'] },
+  { id:'zao', keywords:['蔵王温泉'] },
+  { id:'takasu', keywords:['高鷲スノーパーク'] },
+  { id:'washigatake', keywords:['鷲ヶ岳'] },
+  { id:'meiho', keywords:['めいほうスキー場'] },
+  { id:'skijam', keywords:['スキージャム勝山'] },
+  { id:'hachikita', keywords:['ハチ北'] },
+  { id:'hachi', keywords:['ハチ高原'] },
+  { id:'biwako', keywords:['びわ湖バレイ'] },
+  { id:'ojiro', keywords:['おじろスキー場'] },
+  { id:'fujiten', keywords:['ふじてん'] },
+  { id:'jiigatake', keywords:['爺ガ岳'] },
+  { id:'okuibuki', keywords:['グランスノー奥伊吹','奥伊吹'] },
+  { id:'megahira', keywords:['めがひら'] },
+  { id:'dynaland', keywords:['ダイナランド'] },
+  { id:'whitepia', keywords:['ホワイトピアたかす'] },
+  { id:'hunter_mt', keywords:['ハンターマウンテン'] },
+  { id:'tambara', keywords:['たんばらスキーパーク'] },
+  { id:'ikenotaira', keywords:['池の平温泉アルペンブリック'] },
+  { id:'suginohara', keywords:['妙高杉ノ原'] },
+  { id:'naeba', keywords:['mt.naeba','苗場'], combined:true },
+  { id:'joetsu_kokusai', keywords:['上越国際'] },
+  { id:'happo', keywords:['白馬八方尾根'] },
+  { id:'karuizawa', keywords:['軽井沢プリンス'] },
+  { id:'aomori_spring', keywords:['青森スプリング'] },
+  { id:'tomamu', keywords:['星野リゾートトマム','トマム'] }
+];
+
+function getHeaderColMap(sheet) {
+  const lastCol = Math.max(1, sheet.getLastColumn());
+  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+  const map = {};
+  headers.forEach(function(hd, idx) {
+    const key = String(hd || '').trim();
+    if (key) map[key] = idx + 1;
+  });
+  return map;
+}
+function ensureColumnByHeader(sheet, colMap, headerName) {
+  if (colMap[headerName]) return colMap[headerName];
+  const newCol = sheet.getLastColumn() + 1;
+  sheet.getRange(1, newCol).setValue(headerName);
+  colMap[headerName] = newCol;
+  return newCol;
+}
+
+function parseUrlOriginAndPath(url) {
+  const m = String(url || '').trim().match(/^(https?:\/\/[^\/?#]+)([^?#]*)/i);
+  if (!m) return null;
+  return { origin: m[1].toLowerCase(), path: m[2] || '/' };
+}
+function isAllowedByRobotsTxt(targetUrl) {
+  const parsed = parseUrlOriginAndPath(targetUrl);
+  if (!parsed) return false;
+  const cache = CacheService.getScriptCache();
+  const cacheKey = 'robots_' + Utilities.computeDigest(
+    Utilities.DigestAlgorithm.MD5, parsed.origin, Utilities.Charset.UTF_8
+  ).map(function(b){ return ('0' + (b & 0xFF).toString(16)).slice(-2); }).join('').slice(0, 20);
+  let body = cache.get(cacheKey);
+  if (body === null) {
+    try {
+      const res = UrlFetchApp.fetch(parsed.origin + '/robots.txt', {
+        muteHttpExceptions: true, followRedirects: true,
+        headers: { 'User-Agent': BOT_USER_AGENT }
+      });
+      const code = res.getResponseCode();
+      if (code === 200) body = res.getContentText().slice(0, 30000);
+      else if (code === 404 || code === 410) body = '__ALLOW_ALL__';
+      else body = '__DENY_ALL__';
+    } catch (e) { body = '__DENY_ALL__'; }
+    try { cache.put(cacheKey, body, 21600); } catch (e) {}
+  }
+  if (body === '__ALLOW_ALL__') return true;
+  if (body === '__DENY_ALL__') return false;
+  return evaluateRobotsRules(body, parsed.path);
+}
+function evaluateRobotsRules(robotsText, targetPath) {
+  const lines = String(robotsText || '').split(/\r?\n/);
+  const groups = [];
+  let current = { agents: [], rules: [] };
+  let seenRule = false;
+  lines.forEach(function(raw) {
+    const line = raw.replace(/#.*$/, '').trim();
+    if (!line) return;
+    const colon = line.indexOf(':');
+    if (colon < 0) return;
+    const field = line.slice(0, colon).trim().toLowerCase();
+    const val = line.slice(colon + 1).trim();
+    if (field === 'user-agent') {
+      if (seenRule) { groups.push(current); current = { agents: [], rules: [] }; seenRule = false; }
+      current.agents.push(val.toLowerCase());
+    } else if (field === 'disallow' || field === 'allow') {
+      seenRule = true;
+      if (val !== '') current.rules.push({ type: field, pattern: val });
+    }
+  });
+  if (current.agents.length > 0) groups.push(current);
+  let matched = [];
+  groups.forEach(function(g) {
+    if (g.agents.some(function(a){ return a === BOT_NAME || (a !== '*' && BOT_NAME.indexOf(a) >= 0); })) {
+      matched = matched.concat(g.rules);
+    }
+  });
+  if (matched.length === 0) {
+    groups.forEach(function(g) { if (g.agents.indexOf('*') >= 0) matched = matched.concat(g.rules); });
+  }
+  if (matched.length === 0) return true;
+  let bestLen = -1, allowed = true;
+  matched.forEach(function(r) {
+    if (robotsPathMatches(targetPath, r.pattern)) {
+      const len = r.pattern.length;
+      if (len > bestLen || (len === bestLen && r.type === 'allow')) {
+        bestLen = len; allowed = (r.type === 'allow');
+      }
+    }
+  });
+  return allowed;
+}
+function robotsPathMatches(path, pattern) {
+  const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
+  const anchored = pattern.endsWith('$') ? '^' + escaped.slice(0, -2) + '$' : '^' + escaped;
+  try { return new RegExp(anchored).test(path); }
+  catch (e) { return path.indexOf(pattern) === 0; }
+}
+
+// 【管理・参考専用】オリオンツアー照合。公開列は絶対に上書きしない。
+function auditWithOrionRef() {
+  if (!isAllowedByRobotsTxt(ORION_SNOW_URL)) {
+    console.warn('[ORION_AUDIT] robots.txt で許可されていないため中止しました。');
+    return;
+  }
+  let res;
+  try {
+    res = UrlFetchApp.fetch(ORION_SNOW_URL, {
+      muteHttpExceptions: true, followRedirects: true,
+      headers: { 'User-Agent': BOT_USER_AGENT, 'Accept-Language': 'ja,en;q=0.8' }
+    });
+  } catch (e) {
+    console.warn('[ORION_AUDIT] 取得例外: ' + String(e.message).slice(0, 80));
+    return;
+  }
+  if (res.getResponseCode() !== 200) {
+    console.warn('[ORION_AUDIT] 取得失敗: HTTP ' + res.getResponseCode());
+    return;
+  }
+  const plain = res.getContentText()
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, '\n')
+    .replace(/&nbsp;/gi, ' ');
+  const lines = plain.split(/\n+/).map(function(s){ return s.trim(); }).filter(Boolean);
+  const entries = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i] === '滑走状況' && i + 1 < lines.length) {
+      const statusText = lines[i + 1];
+      let snowText = '-', nameText = '';
+      for (let j = i - 1; j >= Math.max(0, i - 8); j--) {
+        if (lines[j] === '積雪' && j + 1 < lines.length && /\d+\s*cm/i.test(lines[j + 1])) {
+          snowText = lines[j + 1].replace(/\s+/g, '');
+        }
+        if (lines[j] === '積雪' && j - 1 >= 0) {
+          const cand = lines[j - 1];
+          if (cand && !/^(北海道|青森|岩手|山形|福島|長野|新潟|栃木|群馬|山梨|福井|岐阜|滋賀|兵庫|広島)/.test(cand)) {
+            nameText = cand;
+          }
+          break;
+        }
+      }
+      if (nameText) entries.push({ name: nameText, nameLower: nameText.toLowerCase(), snow: snowText, status: statusText });
+    }
+  }
+  if (!entries.length) {
+    console.warn('[ORION_AUDIT] ランキング行を抽出できませんでした（ページ構造変更の可能性）。');
+    return;
+  }
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_MASTER);
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
+  const colMap = getHeaderColMap(sheet);
+  const colResortStatus = ensureColumnByHeader(sheet, colMap, 'resort_status');
+  const colOrionRef = ensureColumnByHeader(sheet, colMap, 'orion_ref');
+  const todayShort = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'MM/dd');
+  const rows = sheet.getRange(2, 1, lastRow - 1, Math.max(colResortStatus, colOrionRef)).getValues();
+  const diffs = [];
+  let matchedCount = 0;
+  rows.forEach(function(row, idx) {
+    const resortId = String(row[0] || '').trim();
+    const resortName = String(row[2] || '').trim();
+    const officialStatus = String(row[colResortStatus - 1] || '').trim().toUpperCase();
+    const rule = ORION_MATCH_RULES.find(function(r){ return r.id === resortId; });
+    if (!rule) return;
+    const hit = entries.find(function(e){
+      return rule.keywords.some(function(kw){ return e.nameLower.indexOf(kw.toLowerCase()) >= 0; });
+    });
+    if (!hit) return;
+    matchedCount++;
+    const refNote = hit.status + '/' + hit.snow + (rule.combined ? '(※連結合算注意)' : '') + ' [' + todayShort + ']';
+    sheet.getRange(2 + idx, colOrionRef).setValue(refNote);
+    const orionClosed = /(オープン前|一時閉鎖|閉鎖|滑走不能)/.test(hit.status);
+    const orionOpen = /(全面可能|大部分可能|一部可能)/.test(hit.status);
+    if ((officialStatus === 'OPEN' || officialStatus === 'PARTIAL') && orionClosed) {
+      diffs.push('⚠️要確認(誤OPEN疑い): ' + resortName + ' 公式=' + officialStatus + ' / オリオン=' + hit.status);
+    } else if (officialStatus === 'CLOSED' && orionOpen && !rule.combined) {
+      diffs.push('ℹ️確認推奨(再開可能性): ' + resortName + ' 公式=CLOSED / オリオン=' + hit.status);
+    } else if (!officialStatus && orionClosed) {
+      diffs.push('📝未判定クローズ候補: ' + resortName + ' 公式=空 / オリオン=' + hit.status);
+    }
+  });
+  console.log('[ORION_AUDIT] 照合完了: ' + matchedCount + '件一致 / 要確認差分: ' + diffs.length + '件（公開列は未変更）');
+  diffs.forEach(function(d){ console.log(d); });
+}
+
+
 function getProp(key) {
   return PropertiesService.getScriptProperties().getProperty(key) || '';
 }
@@ -325,19 +564,29 @@ function runOfficialSnowRange(startIdx, endIdx, label) {
   const total = lastRow - 1;
   const from = Math.max(0, startIdx), to = Math.min(total, endIdx);
   if (from >= to) return;
-  const rows = sheet.getRange(2 + from, 1, to - from, 5).getValues();
-  const succeeded = [], missed = [];
+  const colMap = getHeaderColMap(sheet);
+  const colSnow = colMap['official_snow_cm'] || 20;
+  const colResortStatus = ensureColumnByHeader(sheet, colMap, 'resort_status');
+  const colCrawlPolicy = ensureColumnByHeader(sheet, colMap, 'crawl_policy');
+  const rows = sheet.getRange(2 + from, 1, to - from, Math.max(5, colCrawlPolicy)).getValues();
+  const succeeded = [], missed = [], skipped = [];
   let aborted = false;
   for (let i = 0; i < rows.length; i++) {
     if (Date.now() - startTime > SNOW_MAX_RUNTIME_MS) { aborted = true; break; }
     const row = rows[i], sheetRowNum = 2 + from + i;
+    const resortId = String(row[0] || '').trim();
     const resortName = String(row[2] || '').trim();
-    const hpUrl = sanitizeHttpUrl(row[4]);
+    const policyVal = String(row[colCrawlPolicy - 1] || '').trim();
+    if (OPT_OUT_RESORT_IDS.has(resortId) || policyVal.toUpperCase() === 'SKIP') {
+      skipped.push(resortName + '(SKIP設定)'); continue;
+    }
+    const hpUrl = sanitizeHttpUrl(policyVal) || sanitizeHttpUrl(row[4]);
     if (!resortName || !hpUrl) { missed.push((resortName || 'Row' + sheetRowNum) + '(URL空)'); continue; }
+    if (!isAllowedByRobotsTxt(hpUrl)) { skipped.push(resortName + '(robots.txt拒否)'); continue; }
     try {
       const htmlRes = UrlFetchApp.fetch(hpUrl, {
         muteHttpExceptions: true, followRedirects: true,
-        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36', 'Accept-Language': 'ja,en;q=0.8' }
+        headers: { 'User-Agent': BOT_USER_AGENT, 'Accept-Language': 'ja,en;q=0.8' }
       });
       const code = htmlRes.getResponseCode();
       if (code !== 200) { missed.push(resortName + '(HTTP ' + code + ')'); Utilities.sleep(1000); continue; }
@@ -357,14 +606,14 @@ function runOfficialSnowRange(startIdx, endIdx, label) {
       let gotSnow = null, gotStatus = '';
       if (result && typeof result.snow_cm === 'number' && isFinite(result.snow_cm) && result.snow_cm >= 0 && result.snow_cm <= 1000) {
         gotSnow = Math.round(result.snow_cm);
-        sheet.getRange(sheetRowNum, 20).setValue(gotSnow);
+        sheet.getRange(sheetRowNum, colSnow).setValue(gotSnow);
       }
       const rawStatus = String((result && result.resort_status) || '').toUpperCase().trim();
       if (['OPEN','PARTIAL','CLOSED'].includes(rawStatus)) {
         gotStatus = rawStatus;
-        sheet.getRange(sheetRowNum, 26).setValue(gotStatus);
+        sheet.getRange(sheetRowNum, colResortStatus).setValue(gotStatus);
       } else if (rawStatus === 'UNKNOWN') {
-        sheet.getRange(sheetRowNum, 26).setValue('');
+        sheet.getRange(sheetRowNum, colResortStatus).setValue('');
       }
       if (gotSnow !== null || gotStatus) {
         succeeded.push(resortName + ':' + (gotSnow !== null ? gotSnow + 'cm' : '-') + '/' + (gotStatus || '-'));
@@ -377,7 +626,8 @@ function runOfficialSnowRange(startIdx, endIdx, label) {
     if (i < rows.length - 1) Utilities.sleep(SNOW_SLEEP_MS);
   }
   const elapsedSec = Math.round((Date.now() - startTime) / 1000);
-  console.log('[' + label + '] 完了(' + elapsedSec + '秒' + (aborted ? '・途中中断' : '') + ') 対象:' + (to - from) + '件 / 成功:' + succeeded.length + '件 / 未取得:' + missed.length + '件');
+  console.log('[' + label + '] 完了(' + elapsedSec + '秒' + (aborted ? '・途中中断' : '') + ') 対象:' + (to - from) + '件 / 成功:' + succeeded.length + '件 / スキップ:' + skipped.length + '件 / 未取得:' + missed.length + '件');
+  if (skipped.length) console.log('[' + label + '] スキップ: ' + skipped.join(', '));
   if (succeeded.length) console.log('[' + label + '] 成功: ' + succeeded.join(', '));
   if (missed.length) console.log('[' + label + '] 未取得: ' + missed.join(', '));
 }
