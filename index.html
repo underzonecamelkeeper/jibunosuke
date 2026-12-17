@@ -212,13 +212,9 @@
     .resort-badge.OPEN { background:rgba(45,212,191,.16); color:#2dd4bf; }
     .resort-badge.PARTIAL { background:rgba(251,191,36,.16); color:#fbbf24; }
     .resort-badge.CLOSED { background:rgba(148,163,184,.16); color:#94a3b8; }
-    .row-card.resort-closed { opacity:.62; }
-  
-    .row-card.tier-closed { background:#0a0f18; border:1px solid rgba(148,163,184,.08); border-left:none; opacity:.52; }
-    .row-card.tier-closed:hover { opacity:.78; }
-    .row-card.tier-closed .row-name { color:#64748b; }
-    .row-card.tier-unknown { background:#101723; border:1px solid rgba(148,163,184,.16); border-left:3px solid #334155; }
-    .row-card.tier-unknown .row-name { color:#cbd5e1; }
+    /* 明度3段階: Lv.1 待機（クローズ／未確認を完全統一）< Lv.2 営業中 < Lv.3 パークあり */
+    .row-card.tier-closed, .row-card.tier-unknown { background:#101723; border:1px solid rgba(148,163,184,0.16); border-left:3px solid #334155; opacity:1; }
+    .row-card.tier-closed .row-name, .row-card.tier-unknown .row-name { color:#cbd5e1; }
     .row-card.tier-resort-open { background:linear-gradient(135deg,#17273b,#142234); border:1px solid rgba(56,189,248,.38); border-left:4px solid #14b8a6; box-shadow:0 4px 14px rgba(0,0,0,.28); }
     .row-card.tier-resort-open.resort-partial { border-left-color:#f59e0b; }
     .row-card.tier-resort-open .row-name { color:#f8fafc; }
@@ -226,12 +222,26 @@
     .row-card.tier-park-partial .row-name { color:#fff; }
     .row-card.tier-park-open { background:linear-gradient(135deg,#14362e,#182e3d); border:1px solid rgba(52,211,153,.72); border-left:5px solid #22c55e; box-shadow:0 0 18px rgba(34,197,94,.24); }
     .row-card.tier-park-open .row-name { color:#fff; }
-    html[data-theme="light"] .row-card.tier-closed { background:#e2e8f0; border-color:#cbd5e1; opacity:.58; }
-    html[data-theme="light"] .row-card.tier-closed .row-name { color:#64748b; }
-    html[data-theme="light"] .row-card.tier-unknown { background:#f1f5f9; border-color:#cbd5e1; border-left:3px solid #94a3b8; }
+    html[data-theme="light"] .row-card.tier-closed, html[data-theme="light"] .row-card.tier-unknown { background:#f1f5f9; border:1px solid #cbd5e1; border-left:3px solid #94a3b8; opacity:1; }
+    html[data-theme="light"] .row-card.tier-closed .row-name, html[data-theme="light"] .row-card.tier-unknown .row-name { color:#334155; }
     html[data-theme="light"] .row-card.tier-resort-open { background:#fff; border:1px solid #38bdf8; border-left:4px solid #0d9488; box-shadow:0 2px 8px rgba(15,23,42,.08); }
     html[data-theme="light"] .row-card.tier-park-partial { background:#fffbeb; border:1.5px solid #f59e0b; border-left:4px solid #d97706; box-shadow:0 3px 12px rgba(245,158,11,.16); }
     html[data-theme="light"] .row-card.tier-park-open { background:linear-gradient(135deg,#ecfdf5,#fff); border:1.5px solid #16a34a; border-left:5px solid #16a34a; box-shadow:0 4px 14px rgba(22,163,74,.20); }
+    .hourly-wx { display:flex; gap:6px; overflow-x:auto; padding:10px 2px 4px; -webkit-overflow-scrolling:touch; scrollbar-width:thin; }
+    .hourly-wx:empty { display:none; }
+    .hourly-slot { flex:0 0 auto; min-width:54px; text-align:center; padding:7px 4px 6px; border-radius:10px; background:var(--bg); border:1px solid var(--border); }
+    .hourly-slot.core { background:var(--card-2); border-top:2px solid var(--cyan); }
+    .hourly-time { font-size:10.5px; font-weight:800; color:var(--muted); white-space:nowrap; }
+    .hourly-time .next-day { font-size:9px; color:var(--cyan); margin-right:2px; }
+    .hourly-icon { font-size:17px; line-height:1.35; }
+    .hourly-temp { font-size:12.5px; font-weight:900; color:var(--text); }
+    .hourly-temp.ice { color:#38bdf8; }
+    html[data-theme="light"] .hourly-temp.ice { color:#0284c7; }
+    .hourly-sub { font-size:10.5px; font-weight:800; color:var(--muted); white-space:nowrap; margin-top:1px; }
+    .hourly-sub.wind { color:#fb923c; }
+    html[data-theme="light"] .hourly-sub.wind { color:#ea580c; }
+    .hourly-sub.snow { color:#38bdf8; }
+    html[data-theme="light"] .hourly-sub.snow { color:#0284c7; }
       .disclaimer { font-size:10.5px; color:var(--muted); line-height:1.45; padding:2px 14px 6px; }
       .policy-note { font-size:11px; color:var(--muted); line-height:1.6; margin-top:14px; padding-top:12px; border-top:1px solid var(--border); }
     .site-footer { max-width:640px; margin:0 auto; padding:16px 14px 8px; }
@@ -1989,6 +1999,94 @@
       return "☁️";
     }
 
+    // 詳細シート24時間天気（openSheet時のみ取得・30分キャッシュ）
+    const hourlyWxCache = {};
+    function wxCodePriority(code) {
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 4; // 雪
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) return 3; // 雨・雷
+      if (code === 45 || code === 48) return 2; // 霧
+      if (code >= 1 && code <= 3) return 1;
+      return 0;
+    }
+    function buildHourlySlots(hourly) {
+      const times = hourly.time || [];
+      const n = Math.min(24, times.length);
+      const firstDate = n ? String(times[0]).slice(0, 10) : "";
+      const slots = [];
+      let seenNextDay = false;
+      const hourAt = i => parseInt(String(times[i]).slice(11, 13), 10);
+      const makeSlot = (idxs, core) => {
+        let tempSum = 0, snowSum = 0, windMax = 0, repCode = null, repPri = -1;
+        idxs.forEach(i => {
+          tempSum += Number(hourly.temperature_2m[i]) || 0;
+          snowSum += Number(hourly.snowfall[i]) || 0;
+          windMax = Math.max(windMax, Number(hourly.wind_speed_10m[i]) || 0);
+          const c = Number(hourly.weather_code[i]);
+          const pri = wxCodePriority(c);
+          if (pri > repPri) { repPri = pri; repCode = c; }
+        });
+        const pad = h => String(h).padStart(2, "0");
+        const h0 = hourAt(idxs[0]), h1 = hourAt(idxs[idxs.length - 1]);
+        const isNextDay = !seenNextDay && String(times[idxs[0]]).slice(0, 10) !== firstDate;
+        if (isNextDay) seenNextDay = true;
+        return {
+          label: idxs.length === 1 ? `${pad(h0)}時` : `${pad(h0)}-${pad(h1)}時`,
+          nextDay: isNextDay, core,
+          icon: wxIcon(repCode),
+          temp: Math.round(tempSum / idxs.length),
+          snow: snowSum, wind: windMax
+        };
+      };
+      let i = 0;
+      while (i < n) {
+        const h = hourAt(i);
+        if (h >= 8 && h <= 16) { slots.push(makeSlot([i], true)); i += 1; }
+        else {
+          const idxs = [];
+          while (i < n && idxs.length < 3) {
+            const hh = hourAt(i);
+            if (hh >= 8 && hh <= 16) break;
+            idxs.push(i); i += 1;
+          }
+          slots.push(makeSlot(idxs, false));
+        }
+      }
+      return slots;
+    }
+    function hourlyWxHtml(slots) {
+      return slots.map(sl => {
+        let sub;
+        if (sl.wind >= 10) sub = `<div class="hourly-sub wind">💨 ${Math.round(sl.wind)}m</div>`;
+        else if (sl.snow >= 0.5) {
+          const cm = Math.round(sl.snow * 10) / 10;
+          sub = `<div class="hourly-sub snow">❄️+${Number.isInteger(cm) ? cm : cm.toFixed(1)}cm</div>`;
+        } else sub = `<div class="hourly-sub">${Math.round(sl.wind)}m/s</div>`;
+        return `<div class="hourly-slot${sl.core ? " core" : ""}">
+          <div class="hourly-time">${sl.nextDay ? '<span class="next-day">翌</span>' : ""}${sl.label}</div>
+          <div class="hourly-icon">${sl.icon}</div>
+          <div class="hourly-temp${sl.temp <= 0 ? " ice" : ""}">${sl.temp}℃</div>
+          ${sub}
+        </div>`;
+      }).join("");
+    }
+    async function loadHourlyWeather(r) {
+      const el = document.getElementById("hourlyWx");
+      if (!el || isNaN(r.lat) || isNaN(r.lon)) return;
+      const cached = hourlyWxCache[r.id];
+      if (cached && Date.now() - cached.ts < 30 * 60 * 1000) { el.innerHTML = cached.html; return; }
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${r.lat}&longitude=${r.lon}&hourly=temperature_2m,weather_code,wind_speed_10m,snowfall&wind_speed_unit=ms&forecast_hours=24&timezone=Asia%2FTokyo`;
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.hourly || !Array.isArray(data.hourly.time)) return;
+        const html = hourlyWxHtml(buildHourlySlots(data.hourly));
+        hourlyWxCache[r.id] = { ts: Date.now(), html };
+        const cur = document.getElementById("hourlyWx");
+        if (cur && cur.dataset.resortId === r.id) cur.innerHTML = html;
+      } catch (e) { /* 失敗・オフライン時は静かに非表示 */ }
+    }
+
     function tierClass(r) {
       if (r.status === "OPEN") return "tier-park-open";
       if (r.status === "PARTIAL" || r.status === "PENDING") return "tier-park-partial";
@@ -2219,10 +2317,12 @@
             <div class="sheet-area">${escapeHtml(r.area)}</div>
             <div class="sheet-title">${escapeHtml(r.name)}</div>
             ${r.resortStatus !== "UNKNOWN" ? `<div style="margin-top:4px;"><span class="resort-badge ${r.resortStatus}">${r.resortStatus === "OPEN" ? "⛷️ 営業中" : r.resortStatus === "PARTIAL" ? "⛷️ 一部滑走" : "⏸️ オープン前/休業"}</span> <span style="font-size:10px;color:var(--muted);">※自動取得・公式HP要確認</span></div>` : ""}
-            <div class="sheet-fresh">${r.lastReportedAt ? `🕒 最終目撃: ${r.lastReportedAt}（今日 ${r.todayCount}件）` : "❓ 72時間以内の目撃報告なし"}</div>
+            <div class="sheet-fresh">${r.lastReportedAt ? `🕒 最終目撃: ${r.lastReportedAt}（今日 ${r.todayCount}件）` : `<span style="color:var(--muted);">？</span> 72時間以内の目撃報告なし`}</div>
           </div>
           <span class="badge ${r.status}" style="font-size:13px;padding:6px 10px;">${statusLabel(r.status)}</span>
         </div>
+
+        <div class="hourly-wx" id="hourlyWx" data-resort-id="${escapeHtml(r.id)}"></div>
 
         <div class="wx-strip">
           <span>${wx ? `${wx.icon} ${wx.temp}℃` : "☁️ 取得中"}</span>
@@ -2244,6 +2344,7 @@
 
       `;
       document.getElementById("sheetOverlay").classList.add("open");
+      loadHourlyWeather(r);
     };
 
     window.closeSheet = () => {
