@@ -1867,7 +1867,8 @@
           imageUrl: safeUrl(r[20]), sourceUrl: safeUrl(r[21]),
           hasKicker: tags.includes("kicker"),
           hasJib: tags.includes("jib"),
-          officialIgUrl: safeUrl(r[23])
+          officialIgUrl: safeUrl(r[23]),
+          memo: r[24] || ""
         };
       });
     }
