@@ -213,6 +213,25 @@
     .resort-badge.PARTIAL { background:rgba(251,191,36,.16); color:#fbbf24; }
     .resort-badge.CLOSED { background:rgba(148,163,184,.16); color:#94a3b8; }
     .row-card.resort-closed { opacity:.62; }
+  
+    .row-card.tier-closed { background:#0a0f18; border:1px solid rgba(148,163,184,.08); border-left:none; opacity:.52; }
+    .row-card.tier-closed:hover { opacity:.78; }
+    .row-card.tier-closed .row-name { color:#64748b; }
+    .row-card.tier-unknown { background:#101723; border:1px solid rgba(148,163,184,.16); border-left:3px solid #334155; }
+    .row-card.tier-unknown .row-name { color:#cbd5e1; }
+    .row-card.tier-resort-open { background:linear-gradient(135deg,#17273b,#142234); border:1px solid rgba(56,189,248,.38); border-left:4px solid #14b8a6; box-shadow:0 4px 14px rgba(0,0,0,.28); }
+    .row-card.tier-resort-open.resort-partial { border-left-color:#f59e0b; }
+    .row-card.tier-resort-open .row-name { color:#f8fafc; }
+    .row-card.tier-park-partial { background:linear-gradient(135deg,#272417,#1a2333); border:1px solid rgba(251,191,36,.55); border-left:4px solid #f59e0b; box-shadow:0 0 14px rgba(245,158,11,.16); }
+    .row-card.tier-park-partial .row-name { color:#fff; }
+    .row-card.tier-park-open { background:linear-gradient(135deg,#14362e,#182e3d); border:1px solid rgba(52,211,153,.72); border-left:5px solid #22c55e; box-shadow:0 0 18px rgba(34,197,94,.24); }
+    .row-card.tier-park-open .row-name { color:#fff; }
+    html[data-theme="light"] .row-card.tier-closed { background:#e2e8f0; border-color:#cbd5e1; opacity:.58; }
+    html[data-theme="light"] .row-card.tier-closed .row-name { color:#64748b; }
+    html[data-theme="light"] .row-card.tier-unknown { background:#f1f5f9; border-color:#cbd5e1; border-left:3px solid #94a3b8; }
+    html[data-theme="light"] .row-card.tier-resort-open { background:#fff; border:1px solid #38bdf8; border-left:4px solid #0d9488; box-shadow:0 2px 8px rgba(15,23,42,.08); }
+    html[data-theme="light"] .row-card.tier-park-partial { background:#fffbeb; border:1.5px solid #f59e0b; border-left:4px solid #d97706; box-shadow:0 3px 12px rgba(245,158,11,.16); }
+    html[data-theme="light"] .row-card.tier-park-open { background:linear-gradient(135deg,#ecfdf5,#fff); border:1.5px solid #16a34a; border-left:5px solid #16a34a; box-shadow:0 4px 14px rgba(22,163,74,.20); }
   </style>
 </head>
 <body>
@@ -1964,12 +1983,19 @@
       return "☁️";
     }
 
+    function tierClass(r) {
+      if (r.status === "OPEN") return "tier-park-open";
+      if (r.status === "PARTIAL" || r.status === "PENDING") return "tier-park-partial";
+      if (r.resortStatus === "CLOSED" || (r.resortStatus === "UNKNOWN" && r.status === "CLOSE")) return "tier-closed";
+      if (r.resortStatus === "OPEN" || r.resortStatus === "PARTIAL") return "tier-resort-open";
+      return "tier-unknown";
+    }
     function statusLabel(s) {
       if (s === "OPEN") return "🟢 あり";
       if (s === "PARTIAL") return "🟡 一部";
       if (s === "CLOSE") return "🔴 なし";
       if (s === "PENDING") return "👀 1件報告(未確定)";
-      return "❓ 不明";
+      return "？ 不明";
     }
 
     function renderControls() {
@@ -1980,7 +2006,7 @@
       ).join("");
 
       const chips = [
-        ["ALL", "すべて"], ["OPEN", "🟢 パークあり"], ["TODAY", "🕒 今日目撃あり"], ["UNKNOWN", "❓ 未確認"], ["RESORT_OPEN", "⛷️ 営業中"]
+        ["ALL", "すべて"], ["OPEN", "🟢 パークあり"], ["TODAY", "🕒 今日目撃あり"], ["UNKNOWN", "？ 未確認"], ["RESORT_OPEN", "⛷️ 営業中"]
       ];
       document.getElementById("statusChips").innerHTML = chips.map(([k, lbl]) =>
         `<button class="chip ${k === currentChip ? "active" : ""}" onclick="setChip('${k}')">${lbl}</button>`
@@ -2107,7 +2133,7 @@
           ? `<a class="ig-pill" href="${escapeHtml(r.igUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">📷 ディガーIG ↗</a>`
           : (r.officialIgUrl ? `<a class="ig-pill" href="${escapeHtml(r.officialIgUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">📸 公式IG ↗</a>` : "");
         return `
-          <div class="row-card ${r.status} ${r.resortStatus === "CLOSED" ? "resort-closed" : ""}" onclick="openSheet('${r.id}')">
+          <div class="row-card ${r.status} ${tierClass(r)} ${r.resortStatus === "PARTIAL" ? "resort-partial" : ""}" onclick="openSheet('${r.id}')">
             <button class="pin-btn ${pinnedIds.has(r.id) ? "pinned" : ""}" onclick="togglePin(event,'${r.id}')">★</button>
             <div class="row-mid">
               <div class="row-name">${escapeHtml(r.name)}</div>
