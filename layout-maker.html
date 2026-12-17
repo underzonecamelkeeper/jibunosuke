@@ -39,7 +39,8 @@
 </head>
 <body>
   <header>
-    <a class="back" href="./index.html">← じぶのすけへ戻る</a>
+    <a class="back" id="backLink" href="./index.html">← じぶのすけに戻る</a>
+  <script>(function(){var id=new URLSearchParams(location.search).get("resort");if(id)document.getElementById("backLink").href="./index.html?resort="+encodeURIComponent(id);})();</script>
     <span id="linkedBadge" class="linked-badge">🔗 本体から連携済</span>
   </header>
 
@@ -273,7 +274,9 @@
       const kCnt = items.filter(i => i.cat === "kicker").length;
       const jCnt = items.filter(i => i.cat === "jib").length;
       const memo = memoInput.value ? `\n${memoInput.value}` : "";
-      const text = `本日のパークレイアウト！\nキッカーx${kCnt} / ジブx${jCnt}${memo}\n#じぶのすけ #${name} #スノボ`;
+      const resortIdParam = new URLSearchParams(location.search).get("resort");
+      const directUrl = resortIdParam ? `https://underzonecamelkeeper.github.io/jibunosuke/?resort=${encodeURIComponent(resortIdParam)}` : "https://underzonecamelkeeper.github.io/jibunosuke/";
+      const text = `本日のパークレイアウト！\nキッカーx${kCnt} / ジブx${jCnt}${memo}\n${directUrl}\n#じぶのすけ #${name} #スノボ`;
       window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank");
     };
 
