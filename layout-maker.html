@@ -35,6 +35,16 @@
     .modal.open { display:flex; }
     .modal-box { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; max-width:420px; width:100%; text-align:center; }
     .modal-box img { width:100%; border-radius:10px; margin:10px 0; }
+  
+    .toolbar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+    .toolbar .lbl { font-size:11px; color:var(--muted); font-weight:800; }
+    .chip { padding:7px 10px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--muted); font-size:11px; font-weight:800; cursor:pointer; }
+    .chip.on { border-color:var(--cyan); color:var(--cyan); }
+    .inspector { display:none; flex-direction:column; gap:8px; background:var(--card); border:1px solid var(--cyan); border-radius:14px; padding:10px; }
+    .inspector.open { display:flex; }
+    .inspector .ttl { font-size:12px; font-weight:900; color:var(--cyan); }
+    .chips { display:flex; gap:5px; flex-wrap:wrap; }
+    .btn-save2 { background:var(--cyan); color:#05131a; }
   </style>
 </head>
 <body>
@@ -110,18 +120,28 @@
     </div>
     <div class="row">
       <input id="resortInput" type="text" placeholder="ゲレンデ名（自由入力可）" value="白馬47" />
-      <input id="memoInput" type="text" placeholder="ひとこと（例: 8m良好）" />
     </div>
 
     <div class="palette" id="palette"></div>
+    <div class="toolbar"><span class="lbl">レーン</span><span id="laneChips"></span>
+      <select id="templateSelect" style="flex:1;min-width:150px;padding:8px;">
+        <option value="">定番テンプレ…</option>
+        <option value="straight">直線1レーン（流し系）</option>
+        <option value="two">2レーン（左ジブ／右キッカー）</option>
+        <option value="jib3">ジブ3連＋キッカー</option>
+      </select>
+    </div>
     <div class="row">
-      <button class="btn-sub" style="flex:1" onclick="undoItem()">↩ 1つ戻す</button>
+      <button class="btn-sub" style="flex:1" onclick="undo()">↩ 戻す</button>
+      <button class="btn-sub" id="remixBtn" style="flex:1;display:none" onclick="loadRemix()">📂 前回の配置を読み込む</button>
       <button class="btn-sub" style="flex:1" onclick="clearItems()">🗑️ 全消去</button>
     </div>
+    <div class="inspector" id="inspector"></div>
 
     <canvas id="board" width="1080" height="1350"></canvas>
 
     <div class="actions">
+      <button class="btn btn-save2" onclick="saveLayout()">💾 配置を保存・共有</button>
       <button class="btn btn-save" onclick="exportPng()">📥 PNG保存・確認</button>
       <button class="btn btn-x" onclick="shareToX()">𝕏 #じぶのすけ で投稿</button>
     </div>
@@ -136,66 +156,120 @@
   </div>
 
   <script>
-    const ITEM_DEFS = [
-      { type:"kicker", label:"🚀 キッカー", color:"#00ff88", cat:"kicker" },
-      { type:"bigkicker", label:"🔥 10m+キッカー", color:"#ff3b5c", cat:"kicker" },
-      { type:"widebox", label:"🛹 ワイドBOX", color:"#00f0ff", cat:"jib" },
-      { type:"narrowbox", label:"📏 ナローBOX", color:"#38bdf8", cat:"jib" },
-      { type:"rail", label:"⚡ レール", color:"#ffcc00", cat:"jib" },
-      { type:"tube", label:"🛢️ 塩ビチューブ", color:"#fb923c", cat:"jib" },
-      { type:"wave", label:"🌊 ウェーブ", color:"#a78bfa", cat:"other" },
-      { type:"wall", label:"🧱 ウォール", color:"#f472b6", cat:"other" },
-      { type:"closed", label:"⚠️ クローズ", color:"#ef4444", cat:"other" }
+    const SHEET_ID = "1Rk8VFAMRFwgforujxbBYeh4CYswvqFrSa-CTe1R2Cg8";
+    const SHEET_GID = "2087826718";
+    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzuAd5V8bMwU4E0OUu59uQT8fU0MRqgp6RN73K4iNX5rinO791EgU0IHQh19lgxcoWrhA/exec";
+    const PALETTE = [
+      { kind:"kicker", label:"🚀 キッカー", name:"キッカー", shape:"straight", color:"#00ff88" },
+      { kind:"box", label:"🛹 BOX", name:"BOX", shape:"flat", color:"#00f0ff" },
+      { kind:"rail", label:"⚡ レール", name:"レール", shape:"flat", color:"#ffcc00" },
+      { kind:"tube", label:"🛢️ 塩ビ", name:"塩ビ", shape:"flat", color:"#fb923c" },
+      { kind:"other", label:"✨ その他", name:"ウェーブ", shape:"other", color:"#a78bfa" },
+      { kind:"arrow", label:"➡️ 動線矢印", name:"動線", shape:"arrow_straight", color:"#94a3b8" }
     ];
-
+    const SHAPES = {
+      kicker:[["straight","ストレート"],["hip","ヒップ"],["spine","スパイン"],["stepup","ステップアップ"]],
+      box:[["flat","フラット"],["down","ダウン"],["up","アップ"],["flatdown","フラットダウン"],["kink","キンク"],["rainbow","レインボー"],["curve","Cカーブ"],["wide","ワイド"]],
+      arrow:[["arrow_straight","直進"],["arrow_left","左カーブ"],["arrow_right","右カーブ"],["arrow_split","左右分岐"]],
+      other:[["other","その他"]]
+    };
+    SHAPES.rail = SHAPES.box; SHAPES.tube = SHAPES.box;
     const canvas = document.getElementById("board");
     const ctx = canvas.getContext("2d");
     const presetSelect = document.getElementById("presetSelect");
     const resortInput = document.getElementById("resortInput");
-    const memoInput = document.getElementById("memoInput");
-    let items = [];
-    let dragIdx = -1;
-
-    // URL parameter (?resort=...)
+    let items = [], lanes = 1, selIdx = -1, dragIdx = -1, history = [];
+    let resortId = "", sheetRows = null, remixLayout = "";
     const params = new URLSearchParams(location.search);
-    const paramResort = params.get("resort");
-    if (paramResort) {
-      resortInput.value = paramResort;
-      presetSelect.value = paramResort;
-      document.getElementById("linkedBadge").style.display = "inline-block";
-    }
+    const paramResort = params.get("resort") || "";
+
+    function snapshot() { history.push(JSON.stringify({lanes, items})); if (history.length > 20) history.shift(); }
+    window.undo = () => { const s = history.pop(); if (!s) return; const o = JSON.parse(s); lanes = o.lanes; items = o.items; selIdx = -1; renderInspector(); renderLanes(); draw(); };
+    window.clearItems = () => { if (!items.length) return; snapshot(); items = []; selIdx = -1; renderInspector(); draw(); };
 
     presetSelect.addEventListener("change", () => {
-      if (presetSelect.value) { resortInput.value = presetSelect.value; draw(); }
+      if (presetSelect.value) { resortInput.value = presetSelect.value; resortId = findIdByName(presetSelect.value); updateRemixBtn(); draw(); }
     });
     resortInput.addEventListener("input", draw);
-    memoInput.addEventListener("input", draw);
 
-    document.getElementById("palette").innerHTML = ITEM_DEFS.map((d, i) =>
-      `<button class="p-btn" onclick="addItem(${i})">${d.label}</button>`
-    ).join("");
-
+    document.getElementById("palette").innerHTML = PALETTE.map((d,i) =>
+      `<button class="p-btn" onclick="addItem(${i})">${d.label}</button>`).join("");
     window.addItem = (i) => {
-      const d = ITEM_DEFS[i];
-      items.push({ ...d, x: 540 + (Math.random()*160-80), y: 420 + (items.length * 85) % 620 });
-      draw();
+      snapshot();
+      const d = PALETTE[i];
+      items.push({ kind:d.kind, name:d.name, shape:d.shape, size:"", scale:"M", angle:0, flip:false,
+        x: 540 + (Math.random()*160-80), y: 420 + (items.length * 85) % 620 });
+      selIdx = items.length - 1; renderInspector(); draw();
     };
-    window.undoItem = () => { items.pop(); draw(); };
-    window.clearItems = () => { items = []; draw(); };
+
+    function renderLanes() {
+      document.getElementById("laneChips").innerHTML = [0,1,2,3].map(n =>
+        `<button class="chip ${lanes===n?"on":""}" onclick="setLanes(${n})">${n===0?"OFF":n}</button>`).join(" ");
+    }
+    window.setLanes = (n) => { snapshot(); lanes = n; renderLanes(); draw(); };
+    renderLanes();
+
+    document.getElementById("templateSelect").addEventListener("change", (e) => {
+      const v = e.target.value; e.target.value = "";
+      if (!v) return;
+      if (items.length && !confirm("現在の配置をテンプレで置き換えますか？")) return;
+      snapshot();
+      const mk = (kind,name,shape,x,y,size) => ({kind,name,shape,size:size||"",scale:"M",angle:0,flip:false,x,y});
+      if (v === "straight") { lanes = 1; items = [mk("tube","塩ビ","flat",540,420), mk("box","BOX","flat",540,640), mk("kicker","キッカー","straight",540,880,"6m")]; }
+      if (v === "two") { lanes = 2; items = [mk("arrow","動線","arrow_split",540,340), mk("box","BOX","flat",300,580), mk("rail","レール","down",300,820), mk("kicker","キッカー","straight",780,580,"5m"), mk("kicker","キッカー","straight",780,860,"8m")]; }
+      if (v === "jib3") { lanes = 1; items = [mk("tube","塩ビ","flat",540,380), mk("box","BOX","flat",540,560), mk("rail","レール","flatdown",540,740), mk("kicker","キッカー","straight",540,960,"8m")]; }
+      selIdx = -1; renderLanes(); renderInspector(); draw();
+    });
+
+    function esc(s){ return String(s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+    function renderInspector() {
+      const el = document.getElementById("inspector");
+      const it = items[selIdx];
+      if (!it) { el.className = "inspector"; el.innerHTML = ""; return; }
+      el.className = "inspector open";
+      const shapeChips = (SHAPES[it.kind] || SHAPES.other).map(([v,l]) =>
+        `<button class="chip ${it.shape===v?"on":""}" onclick="setField('shape','${v}')">${l}</button>`).join("");
+      const otherChips = it.kind === "other" ? ["ウェーブ","ウォール","バンク","スパイン"].map(n =>
+        `<button class="chip" onclick="setField('name','${n}')">${n}</button>`).join("") : "";
+      el.innerHTML = `
+        <div class="ttl">選択中: ${esc(it.name)}</div>
+        <div class="chips">${shapeChips}</div>
+        ${otherChips ? `<div class="chips">${otherChips}</div>` : ""}
+        <div class="row">
+          <input id="inspName" maxlength="28" value="${esc(it.name)}" placeholder="名称">
+          <input id="inspSize" maxlength="16" value="${esc(it.size)}" placeholder="サイズ 例:8m">
+        </div>
+        <div class="chips">${["3m","5m","8m","10m+"].map(s=>`<button class="chip" onclick="setField('size','${s}')">${s}</button>`).join("")}
+          ${["S","M","L"].map(s=>`<button class="chip ${it.scale===s?"on":""}" onclick="setField('scale','${s}')">${s}</button>`).join("")}</div>
+        <div class="chips">
+          <button class="chip" onclick="rotate(-15)">↺ -15°</button>
+          <button class="chip" onclick="rotate(15)">↻ +15°</button>
+          <button class="chip" onclick="setField('angle',0)">0°</button>
+          <button class="chip ${it.flip?"on":""}" onclick="toggleFlip()">⇄ 左右反転</button>
+          <button class="chip" onclick="duplicate()">📋 複製</button>
+          <button class="chip" onclick="removeItem()">🗑️ 削除</button>
+        </div>`;
+      document.getElementById("inspName").addEventListener("change", e => setField("name", e.target.value.slice(0,28)));
+      document.getElementById("inspSize").addEventListener("change", e => setField("size", e.target.value.slice(0,16)));
+    }
+    window.setField = (k,v) => { if (!items[selIdx]) return; snapshot(); items[selIdx][k] = v; renderInspector(); draw(); };
+    window.rotate = (d) => { if (!items[selIdx]) return; snapshot(); const it = items[selIdx]; it.angle = ((it.angle + d + 180) % 360 + 360) % 360 - 180; draw(); };
+    window.toggleFlip = () => { if (!items[selIdx]) return; snapshot(); items[selIdx].flip = !items[selIdx].flip; renderInspector(); draw(); };
+    window.duplicate = () => { const it = items[selIdx]; if (!it) return; snapshot(); items.push({...it, x:Math.min(950,it.x+60), y:Math.min(1120,it.y+60)}); selIdx = items.length-1; renderInspector(); draw(); };
+    window.removeItem = () => { if (selIdx<0) return; snapshot(); items.splice(selIdx,1); selIdx=-1; renderInspector(); draw(); };
 
     function getPos(e) {
       const rect = canvas.getBoundingClientRect();
       const pt = e.touches ? e.touches[0] : e;
-      return {
-        x: (pt.clientX - rect.left) * (canvas.width / rect.width),
-        y: (pt.clientY - rect.top) * (canvas.height / rect.height)
-      };
+      return { x:(pt.clientX-rect.left)*(canvas.width/rect.width), y:(pt.clientY-rect.top)*(canvas.height/rect.height) };
     }
     canvas.addEventListener("pointerdown", (e) => {
-      const p = getPos(e);
-      for (let i = items.length - 1; i >= 0; i--) {
-        if (Math.hypot(items[i].x - p.x, items[i].y - p.y) < 95) { dragIdx = i; break; }
+      const p = getPos(e); dragIdx = -1;
+      for (let i = items.length-1; i >= 0; i--) {
+        if (Math.hypot(items[i].x-p.x, items[i].y-p.y) < 110) { dragIdx = i; selIdx = i; snapshot(); break; }
       }
+      if (dragIdx < 0) selIdx = -1;
+      renderInspector(); draw();
     });
     canvas.addEventListener("pointermove", (e) => {
       if (dragIdx < 0) return;
@@ -206,80 +280,150 @@
     });
     window.addEventListener("pointerup", () => { dragIdx = -1; });
 
-    function draw() {
-      ctx.fillStyle = "#0b1120";
-      ctx.fillRect(0, 0, 1080, 1350);
-
-      // Slope grid lines
-      ctx.strokeStyle = "rgba(255,255,255,0.06)";
-      ctx.lineWidth = 2;
-      for (let y = 260; y <= 1160; y += 100) {
-        ctx.beginPath(); ctx.moveTo(60, y); ctx.lineTo(1020, y); ctx.stroke();
-      }
-
-      // Header
-      const kCnt = items.filter(i => i.cat === "kicker").length;
-      const jCnt = items.filter(i => i.cat === "jib").length;
-      const today = new Date().toLocaleDateString("ja-JP");
-      ctx.fillStyle = "#00f0ff";
-      ctx.font = "bold 30px sans-serif";
-      ctx.fillText(`PARK LAYOUT  |  ${today}`, 60, 88);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "900 56px sans-serif";
-      ctx.fillText(resortInput.value || "ゲレンデ名", 60, 160);
-      ctx.fillStyle = "#00ff88";
-      ctx.font = "bold 30px sans-serif";
-      ctx.fillText(`🚀 KICKER x${kCnt}   🛹 JIB x${jCnt}`, 60, 218);
-
-      // Items
-      items.forEach(it => {
-        ctx.fillStyle = "rgba(22,24,32,0.92)";
-        ctx.strokeStyle = it.color;
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.roundRect(it.x - 135, it.y - 42, 270, 84, 18);
-        ctx.fill();
+    function colorOf(kind){ const d = PALETTE.find(x=>x.kind===kind); return d ? d.color : "#a78bfa"; }
+    function drawItem(it, selected) {
+      const s = it.scale === "S" ? 0.75 : it.scale === "L" ? 1.3 : 1;
+      ctx.save();
+      ctx.translate(it.x, it.y);
+      ctx.rotate(it.angle * Math.PI / 180);
+      if (it.flip) ctx.scale(-1, 1);
+      ctx.strokeStyle = colorOf(it.kind); ctx.fillStyle = "rgba(22,24,32,0.92)"; ctx.lineWidth = selected ? 8 : 5;
+      const w = 250*s, hh = 80*s;
+      ctx.beginPath();
+      if (it.kind === "arrow") {
+        ctx.moveTo(0, -70*s);
+        if (it.shape === "arrow_left") ctx.quadraticCurveTo(-70*s, 0, -40*s, 70*s);
+        else if (it.shape === "arrow_right") ctx.quadraticCurveTo(70*s, 0, 40*s, 70*s);
+        else if (it.shape === "arrow_split") { ctx.moveTo(0,-70*s); ctx.quadraticCurveTo(-60*s,10*s,-70*s,70*s); ctx.moveTo(0,-70*s); ctx.quadraticCurveTo(60*s,10*s,70*s,70*s); }
+        else ctx.lineTo(0, 70*s);
         ctx.stroke();
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 32px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(it.label, it.x, it.y + 12);
-        ctx.textAlign = "left";
-      });
-
-      // Footer
-      ctx.fillStyle = "rgba(255,255,255,0.85)";
-      ctx.font = "bold 30px sans-serif";
-      ctx.fillText(memoInput.value ? `💬 ${memoInput.value}` : "START ↑  /  GOAL ↓", 60, 1235);
-      ctx.fillStyle = "#9ca3af";
-      ctx.font = "bold 26px sans-serif";
-      ctx.textAlign = "right";
-      ctx.fillText("そこにパークはあるんか？ じぶのすけ（治部少輔）", 1020, 1295);
+        ctx.beginPath(); ctx.moveTo(-16*s, 48*s); ctx.lineTo(0, 76*s); ctx.lineTo(16*s, 48*s); ctx.stroke();
+      } else if (it.kind === "kicker") {
+        ctx.moveTo(-w/2, hh/2);
+        if (it.shape === "hip") ctx.quadraticCurveTo(0, -hh, w/2, hh/2);
+        else if (it.shape === "spine") { ctx.lineTo(0, -hh/2); ctx.lineTo(w/2, hh/2); }
+        else if (it.shape === "stepup") { ctx.lineTo(-w/6, -hh/4); ctx.lineTo(w/6, -hh/4); ctx.lineTo(w/2, hh/2); }
+        else ctx.quadraticCurveTo(w/6, hh/2, w/2, -hh/2);
+        ctx.lineTo(w/2, hh/2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else {
+        const lift = it.shape === "down" ? 26 : it.shape === "up" ? -26 : 0;
+        ctx.moveTo(-w/2, -hh/4 - lift);
+        if (it.shape === "rainbow") ctx.quadraticCurveTo(0, -hh, w/2, -hh/4);
+        else if (it.shape === "kink") { ctx.lineTo(0, -hh/4); ctx.lineTo(w/2, -hh/4 + 30); }
+        else if (it.shape === "flatdown") { ctx.lineTo(0, -hh/4); ctx.lineTo(w/2, -hh/4 + 34); }
+        else if (it.shape === "curve") ctx.quadraticCurveTo(0, hh/2, w/2, -hh/4);
+        else ctx.lineTo(w/2, -hh/4 + lift);
+        ctx.lineTo(w/2, hh/2); ctx.lineTo(-w/2, hh/2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+      ctx.fillStyle = "#fff"; ctx.font = "bold 30px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(it.name + (it.size ? " " + it.size : ""), it.x, it.y + 68*s);
       ctx.textAlign = "left";
     }
+    function draw() {
+      ctx.fillStyle = "#0b1120"; ctx.fillRect(0,0,1080,1350);
+      ctx.strokeStyle = "rgba(255,255,255,0.06)"; ctx.lineWidth = 2;
+      for (let y = 260; y <= 1160; y += 100) { ctx.beginPath(); ctx.moveTo(60,y); ctx.lineTo(1020,y); ctx.stroke(); }
+      if (lanes > 0) {
+        ctx.strokeStyle = "rgba(0,240,255,0.35)"; ctx.setLineDash([14,12]); ctx.lineWidth = 3;
+        for (let i = 1; i < lanes; i++) { const x = 60 + 960*i/lanes; ctx.beginPath(); ctx.moveTo(x,250); ctx.lineTo(x,1170); ctx.stroke(); }
+        ctx.setLineDash([]);
+        ctx.fillStyle = "rgba(0,240,255,0.8)"; ctx.font = "bold 26px sans-serif";
+        ctx.fillText("START ↓", 60, 282); ctx.fillText("GOAL", 60, 1158);
+      }
+      const kCnt = items.filter(i=>i.kind==="kicker").length;
+      const jCnt = items.filter(i=>["box","rail","tube"].includes(i.kind)).length;
+      const today = new Date().toLocaleDateString("ja-JP");
+      ctx.fillStyle = "#00f0ff"; ctx.font = "bold 30px sans-serif";
+      ctx.fillText(`PARK LAYOUT  |  ${today}`, 60, 88);
+      ctx.fillStyle = "#fff"; ctx.font = "900 56px sans-serif";
+      ctx.fillText(resortInput.value || "ゲレンデ名", 60, 160);
+      ctx.fillStyle = "#00ff88"; ctx.font = "bold 30px sans-serif";
+      ctx.fillText(`🚀 KICKER x${kCnt}   🛹 JIB x${jCnt}`, 60, 218);
+      items.forEach((it,i) => drawItem(it, i === selIdx));
+      ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.font = "bold 30px sans-serif";
+      ctx.fillText(`${resortInput.value || "ゲレンデ"}  ${today}  #じぶのすけ`, 60, 1265);
+    }
 
+    function findIdByName(name){ if (!sheetRows) return ""; const r = sheetRows.find(x=>x[2]===name); return r ? r[0] : ""; }
+    function updateRemixBtn() {
+      remixLayout = "";
+      if (sheetRows && resortId) { const r = sheetRows.find(x=>x[0]===resortId); if (r) remixLayout = r[15] || ""; }
+      document.getElementById("remixBtn").style.display = remixLayout ? "" : "none";
+    }
+    window.loadRemix = () => {
+      if (!remixLayout) return;
+      try {
+        const parsed = JSON.parse(remixLayout);
+        const raw = Array.isArray(parsed) ? parsed : (parsed.items || []);
+        snapshot();
+        lanes = Array.isArray(parsed) ? 1 : ([0,1,2,3].includes(parsed.lanes) ? parsed.lanes : 1);
+        items = raw.map(it => {
+          const kind = ["kicker","box","rail","tube","other","arrow"].includes(it.kind) ? it.kind : "other";
+          const d = PALETTE.find(x=>x.kind===kind);
+          return { kind, name:String(it.name||d.name).slice(0,28), shape:it.shape||d.shape,
+            size:String(it.size||"").slice(0,16), scale:["S","M","L"].includes(it.scale)?it.scale:"M",
+            angle:Number(it.angle)||0, flip:Boolean(it.flip),
+            x:Math.max(110,Math.min(970,Number(it.x)||540)), y:Math.max(250,Math.min(1140,Number(it.y)||600)) };
+        }).slice(0,40);
+        selIdx = -1; renderLanes(); renderInspector(); draw();
+      } catch(e) { alert("前回配置を読み込めませんでした"); }
+    };
+    async function loadSheet() {
+      try {
+        const res = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=tsv&gid=${SHEET_GID}`);
+        const text = await res.text();
+        sheetRows = text.trim().split(/\r?\n/).slice(1).map(l=>l.split("\t"));
+        const byId = sheetRows.find(r=>r[0]===paramResort);
+        const byName = sheetRows.find(r=>r[2]===paramResort);
+        const row = byId || byName;
+        if (row) { resortId = row[0]; resortInput.value = row[2]; presetSelect.value = row[2]; }
+        else if (paramResort) { resortInput.value = paramResort; presetSelect.value = paramResort; }
+        if (paramResort) document.getElementById("linkedBadge").style.display = "inline-block";
+        updateRemixBtn();
+        if (params.get("remix") === "1" && remixLayout) loadRemix();
+        draw();
+      } catch(e) { /* オフライン時は手動のみ */ }
+    }
+    if (paramResort) { resortInput.value = paramResort; presetSelect.value = paramResort; document.getElementById("linkedBadge").style.display = "inline-block"; }
+    loadSheet();
+
+    function clientId() {
+      try {
+        let id = localStorage.getItem("jibu_cid");
+        if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : "cid"+Date.now()); localStorage.setItem("jibu_cid", id); }
+        return id;
+      } catch(e) { return "cid"+Date.now(); }
+    }
+    window.saveLayout = async () => {
+      if (!items.length) { alert("アイテムを配置してください"); return; }
+      if (!resortId) resortId = findIdByName(resortInput.value);
+      if (!resortId) { alert("ゲレンデを選択してください（保存には一覧からの選択が必要です）"); return; }
+      const payload = { resort_id: resortId, status: "OPEN", client_id: clientId(),
+        layout_json: JSON.stringify({ v:2, lanes, items }) };
+      try {
+        await fetch(GAS_WEBAPP_URL, { method:"POST", mode:"no-cors",
+          headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+        alert("配置を保存しました（反映まで少し時間がかかる場合があります）");
+      } catch(e) { alert("保存に失敗しました。通信環境を確認してください"); }
+    };
     window.exportPng = () => {
       draw();
       const url = canvas.toDataURL("image/png");
       document.getElementById("previewImg").src = url;
       document.getElementById("previewModal").classList.add("open");
       const a = document.createElement("a");
-      a.href = url;
-      a.download = `jibunosuke_${resortInput.value || "park"}.png`;
-      a.click();
+      a.href = url; a.download = `jibunosuke_${resortInput.value || "park"}.png`; a.click();
     };
-
     window.shareToX = () => {
       const name = (resortInput.value || "ゲレンデ").replace(/\s+/g, "");
-      const kCnt = items.filter(i => i.cat === "kicker").length;
-      const jCnt = items.filter(i => i.cat === "jib").length;
-      const memo = memoInput.value ? `\n${memoInput.value}` : "";
-      const resortIdParam = new URLSearchParams(location.search).get("resort");
-      const directUrl = resortIdParam ? `https://underzonecamelkeeper.github.io/jibunosuke/?resort=${encodeURIComponent(resortIdParam)}` : "https://underzonecamelkeeper.github.io/jibunosuke/";
-      const text = `本日のパークレイアウト！\nキッカーx${kCnt} / ジブx${jCnt}${memo}\n${directUrl}\n#じぶのすけ #${name} #スノボ`;
+      const kCnt = items.filter(i=>i.kind==="kicker").length;
+      const jCnt = items.filter(i=>["box","rail","tube"].includes(i.kind)).length;
+      const id = resortId || paramResort;
+      const directUrl = id ? `https://underzonecamelkeeper.github.io/jibunosuke/?resort=${encodeURIComponent(id)}` : "https://underzonecamelkeeper.github.io/jibunosuke/";
+      const text = `本日のパークレイアウト！\nキッカーx${kCnt} / ジブx${jCnt}\n${directUrl}\n#じぶのすけ #${name} #スノボ`;
       window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank");
     };
-
     draw();
   </script>
   <script>

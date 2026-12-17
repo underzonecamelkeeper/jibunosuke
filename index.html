@@ -232,6 +232,7 @@
     html[data-theme="light"] .row-card.tier-resort-open { background:#fff; border:1px solid #38bdf8; border-left:4px solid #0d9488; box-shadow:0 2px 8px rgba(15,23,42,.08); }
     html[data-theme="light"] .row-card.tier-park-partial { background:#fffbeb; border:1.5px solid #f59e0b; border-left:4px solid #d97706; box-shadow:0 3px 12px rgba(245,158,11,.16); }
     html[data-theme="light"] .row-card.tier-park-open { background:linear-gradient(135deg,#ecfdf5,#fff); border:1.5px solid #16a34a; border-left:5px solid #16a34a; box-shadow:0 4px 14px rgba(22,163,74,.20); }
+      .disclaimer { font-size:10.5px; color:var(--muted); line-height:1.45; padding:2px 14px 6px; }
   </style>
 </head>
 <body>
@@ -244,6 +245,7 @@
       </div>
       <div style="display:flex;gap:6px;align-items:center;"><button type="button" class="help-btn" onclick="document.getElementById('helpModal').classList.add('open')">？ 使い方</button><button type="button" id="themeBtn" class="theme-btn" aria-label="テーマ切替">☀️</button><button type="button" id="modeBadge" class="mode-badge">DEMO</button></div>
     </div>
+    <div class="disclaimer">※営業状態・積雪は自動取得のため、運休やクローズ等を拾いきれない場合があります。出発前に必ず公式HP・SNSをご確認ください。</div>
     <div class="search-row"><div class="search-box"><span>🔍</span><input id="searchInput" type="search" placeholder="ゲレンデ名で検索" autocomplete="off"><button type="button" class="search-clear" id="searchClear" aria-label="クリア">×</button></div></div>
     <div id="areaTabs" class="scroll-row"></div>
     <div style="display:flex;align-items:center;"><div id="statusChips" class="scroll-row" style="flex:1;"></div><button type="button" id="filterToggle" class="chip filter-toggle" style="margin-right:14px;">絞り込み・並替 ▾</button></div>
@@ -2179,6 +2181,8 @@
       const officialIgHtml = r.officialIgUrl
         ? `<a class="link-btn" href="${escapeHtml(r.officialIgUrl)}" target="_blank" rel="noopener noreferrer"><span>📸 公式Instagram</span><span>↗</span></a>`
         : `<div class="link-btn disabled"><span>📸 公式IG 未登録</span><span style="font-size:11px;">準備中</span></div>`;
+      let layoutCount = 0;
+      try { const lp = JSON.parse(r.layoutJson || "null"); layoutCount = Array.isArray(lp) ? lp.length : (lp && Array.isArray(lp.items) ? lp.items.length : 0); } catch(e) {}
       const imgHtml = r.imageUrl
         ? `<div class="section-label">📸 Xから届いた最新レイアウト・現地写真</div><a href="${r.sourceUrl || r.imageUrl}" target="_blank" rel="noopener noreferrer"><img class="img-preview" src="${r.imageUrl}" alt="layout" /></a>`
         : "";
@@ -2210,6 +2214,7 @@
           <div>
             <div class="sheet-area">${escapeHtml(r.area)}</div>
             <div class="sheet-title">${escapeHtml(r.name)}</div>
+            ${r.resortStatus !== "UNKNOWN" ? `<div style="margin-top:4px;"><span class="resort-badge ${r.resortStatus}">${r.resortStatus === "OPEN" ? "⛷️ 営業中" : r.resortStatus === "PARTIAL" ? "⛷️ 一部滑走" : "⏸️ オープン前/休業"}</span> <span style="font-size:10px;color:var(--muted);">※自動取得・公式HP要確認</span></div>` : ""}
             <div class="sheet-fresh">${r.lastReportedAt ? `🕒 最終目撃: ${r.lastReportedAt}（今日 ${r.todayCount}件）` : "❓ 72時間以内の目撃報告なし"}</div>
           </div>
           <span class="badge ${r.status}" style="font-size:13px;padding:6px 10px;">${statusLabel(r.status)}</span>
@@ -2226,7 +2231,7 @@
           ${r.hpUrl ? `<a class="link-btn" href="${escapeHtml(r.hpUrl)}" target="_blank" rel="noopener noreferrer"><span>🏔️ 公式HP</span><span>↗</span></a>` : `<div class="link-btn disabled"><span>🏔️ 公式HP 未登録</span></div>`}
           ${r.officialXUrl ? `<a class="link-btn" href="${escapeHtml(r.officialXUrl)}" target="_blank" rel="noopener noreferrer"><span>𝕏 公式X</span><span>↗</span></a>` : `<a class="link-btn" href="${escapeHtml(r.xFallbackUrl)}" target="_blank" rel="noopener noreferrer"><span>𝕏 最新検索</span><span>↗</span></a>`}
           ${officialIgHtml}
-          <a class="link-btn maker" href="./layout-maker.html?resort=${encodeURIComponent(r.name)}"><span>📐 レイアウト作成</span><span>→</span></a>
+          <a class="link-btn maker" href="./layout-maker.html?resort=${encodeURIComponent(r.id)}${layoutCount ? "&remix=1" : ""}"><span>📐 レイアウト作成${layoutCount ? `（前回${layoutCount}点）` : ""}</span><span>→</span></a>
         </div>
 
         ${imgHtml}
@@ -2338,7 +2343,7 @@
 
       const toast = document.getElementById("toast");
       document.getElementById("toastMsg").textContent = `${r.name} の報告を受け付けました！（2人以上で確定反映）`;
-      document.getElementById("toastLink").href = `./layout-maker.html?resort=${encodeURIComponent(r.name)}`;
+      document.getElementById("toastLink").href = `./layout-maker.html?resort=${encodeURIComponent(r.id)}`;
       toast.classList.add("show");
       setTimeout(() => toast.classList.remove("show"), 5000);
     };
