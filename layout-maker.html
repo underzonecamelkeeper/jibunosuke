@@ -17,6 +17,24 @@
   <meta name="twitter:description" content="スノーパークのレイアウト図を作ってXへ投稿。そこにパークはあるんか？" />
   <meta name="twitter:image" content="https://underzonecamelkeeper.github.io/jibunosuke/ogp.jpg" />
   <link rel="manifest" href="./manifest.json" />
+  <script>
+  (function(){
+    try{
+      var p=new URLSearchParams(location.search), nt=p.get("notrack"), msg="";
+      if(nt==="1"){localStorage.setItem("jibu_notrack","1");msg="計測除外をONにしました（この端末）";}
+      else if(nt==="0"){localStorage.removeItem("jibu_notrack");msg="計測除外を解除しました";}
+      if(nt!==null){p.delete("notrack");var qs=p.toString();history.replaceState(null,"",location.pathname+(qs?"?"+qs:"")+location.hash);}
+      if(localStorage.getItem("jibu_notrack")==="1"){window.__jibuNotrack=true;}
+      else{
+        window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};
+        gtag("js",new Date());gtag("config","G-9MGZWPGVVL");
+        var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=G-9MGZWPGVVL";document.head.appendChild(s);
+      }
+      if(msg)document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.textContent=msg;d.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:3px;font-size:13px;font-weight:700;z-index:9999;box-shadow:3px 3px 0 rgba(0,0,0,.35)";document.body.appendChild(d);setTimeout(function(){d.remove();},3500);});
+    }catch(e){}
+  })();
+  </script>
+
   <meta name="theme-color" content="#0b0c10" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />

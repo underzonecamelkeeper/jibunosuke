@@ -11,6 +11,7 @@
 
 const SHEET_MASTER = 'ゲレンデ一覧';
 const SHEET_LOG = '目撃ログ';
+const SHEET_EVENT = 'イベント一覧'; // v1.7
 const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 // ===== v1.6 良識Bot化 =====
@@ -259,6 +260,181 @@ function getProp(key) {
 // ============================================================================
 // ① アプリからの1タップ目撃・2Dレイアウト保存（Webアプリ用エンドポイント）
 // ============================================================================
+
+// ===== v1.7 コミュニティ＆イベント =====
+const EXTERNAL_URL_HOSTS = ['x.com','twitter.com','instagram.com','tiktok.com','youtube.com','youtu.be','threads.net','threads.com'];
+function sanitizeReporterSns(raw) {
+  const s = String(raw || '').trim().slice(0, 40);
+  const m = s.match(/^(x|ig):@?([A-Za-z0-9_.\-]{1,30})$/);
+  return m ? m[1] + ':' + m[2] : '';
+}
+function sanitizeExternalUrl(raw) {
+  const s = String(raw || '').trim().slice(0, 500);
+  const m = s.match(/^https:\/\/([A-Za-z0-9.\-]+)([\/?#].*)?$/);
+  if (!m) return '';
+  const host = m[1].toLowerCase().replace(/^www\./, '').replace(/^m\./, '');
+  if (!EXTERNAL_URL_HOSTS.includes(host)) return '';
+  if (/["'<>\s]/.test(s)) return '';
+  return s;
+}
+function makeLogId() {
+  return 'lg' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+function resortExists(resortId) {
+  const masterSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_MASTER);
+  if (!masterSheet) return false;
+  const ids = masterSheet.getRange(2, 1, Math.max(masterSheet.getLastRow() - 1, 1), 1)
+    .getValues().map(r => String(r[0]));
+  return ids.includes(resortId);
+}
+function globalRateOk(cache) {
+  const minuteKey = 'post_count_' + Math.floor(Date.now() / 60000);
+  const count = Number(cache.get(minuteKey) || 0);
+  if (count >= 30) return false;
+  cache.put(minuteKey, String(count + 1), 70);
+  return true;
+}
+function ensureLogColumns(logSheet) {
+  const colMap = getHeaderColMap(logSheet);
+  ['log_id','reporter_sns','likes','external_url'].forEach(h => ensureColumnByHeader(logSheet, colMap, h));
+  return colMap;
+}
+const EVENT_HEADERS = ['event_id','resort_id','event_date','title','url','created_at','reporter_hash','likes'];
+function getEventSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_EVENT);
+  if (!sheet) sheet = ss.insertSheet(SHEET_EVENT);
+  const colMap = getHeaderColMap(sheet);
+  EVENT_HEADERS.forEach(h => ensureColumnByHeader(sheet, colMap, h));
+  return { sheet: sheet, colMap: colMap };
+}
+function todayJstStr() {
+  return Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd');
+}
+function handleLike(body) {
+  const logId = String(body.log_id || '').trim();
+  if (!/^[A-Za-z0-9_\-]{1,40}$/.test(logId)) return jsonResponse({ ok: false, error: 'invalid_log_id' });
+  const reporterHash = hashClientId(body.client_id);
+  if (!reporterHash) return jsonResponse({ ok: false, error: 'missing_client_id' });
+  const cache = CacheService.getScriptCache();
+  if (!globalRateOk(cache)) return jsonResponse({ ok: true, skipped: 'rate_limited' });
+  const likeKey = 'like_' + reporterHash + '_' + logId;
+  if (cache.get(likeKey)) return jsonResponse({ ok: true, skipped: 'already_liked' });
+  const lock = LockService.getScriptLock();
+  lock.waitLock(5000);
+  try {
+    const logSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_LOG);
+    const colMap = ensureLogColumns(logSheet);
+    const lastRow = logSheet.getLastRow();
+    if (lastRow < 2) return jsonResponse({ ok: false, error: 'log_not_found' });
+    const ids = logSheet.getRange(2, colMap['log_id'], lastRow - 1, 1).getValues();
+    for (let i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]) === logId) {
+        const cell = logSheet.getRange(i + 2, colMap['likes']);
+        const next = Math.min(9999, (Number(cell.getValue()) || 0) + 1);
+        cell.setValue(next);
+        cache.put(likeKey, '1', 86400);
+        return jsonResponse({ ok: true, likes: next });
+      }
+    }
+    return jsonResponse({ ok: false, error: 'log_not_found' });
+  } finally { lock.releaseLock(); }
+}
+function handleEvent(body) {
+  const resortId = String(body.resort_id || '').trim();
+  const eventDate = String(body.event_date || '').trim();
+  const title = sanitizePlainText(body.title || '', 40);
+  const url = body.url ? sanitizeExternalUrl(body.url) || (/^https:\/\/[^\s"'<>]+$/.test(String(body.url).trim()) ? String(body.url).trim().slice(0, 500) : '') : '';
+  if (!resortId || !title || !/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) {
+    return jsonResponse({ ok: false, error: 'invalid_params' });
+  }
+  const d = new Date(eventDate + 'T00:00:00+09:00');
+  if (isNaN(d.getTime()) || Utilities.formatDate(d, 'Asia/Tokyo', 'yyyy-MM-dd') !== eventDate) {
+    return jsonResponse({ ok: false, error: 'invalid_date' });
+  }
+  const today = todayJstStr();
+  const maxDate = Utilities.formatDate(new Date(Date.now() + 60 * 86400000), 'Asia/Tokyo', 'yyyy-MM-dd');
+  if (eventDate < today || eventDate > maxDate) return jsonResponse({ ok: false, error: 'date_out_of_range' });
+  if (!resortExists(resortId)) return jsonResponse({ ok: false, error: 'unknown_resort' });
+  const reporterHash = hashClientId(body.client_id);
+  if (!reporterHash) return jsonResponse({ ok: false, error: 'missing_client_id' });
+  const cache = CacheService.getScriptCache();
+  if (!globalRateOk(cache)) return jsonResponse({ ok: true, skipped: 'rate_limited' });
+  const evKey = 'event_hr_' + reporterHash + '_' + Math.floor(Date.now() / 3600000);
+  const evCount = Number(cache.get(evKey) || 0);
+  if (evCount >= 5) return jsonResponse({ ok: false, error: 'event_hourly_limited' });
+  cache.put(evKey, String(evCount + 1), 3700);
+  const ev = getEventSheet();
+  const width = Math.max.apply(null, EVENT_HEADERS.map(h => ev.colMap[h]));
+  const row = new Array(width).fill('');
+  row[ev.colMap['event_id'] - 1] = 'ev' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  row[ev.colMap['resort_id'] - 1] = resortId;
+  row[ev.colMap['event_date'] - 1] = eventDate;
+  row[ev.colMap['title'] - 1] = sanitizeCell(title);
+  row[ev.colMap['url'] - 1] = url;
+  row[ev.colMap['created_at'] - 1] = new Date();
+  row[ev.colMap['reporter_hash'] - 1] = reporterHash;
+  row[ev.colMap['likes'] - 1] = 0;
+  ev.sheet.appendRow(row);
+  return jsonResponse({ ok: true });
+}
+function doGet(e) {
+  try {
+    const action = e && e.parameter ? String(e.parameter.action || '') : '';
+    if (action === 'logs') {
+      const resortId = String(e.parameter.resort_id || '').trim();
+      if (!resortId) return jsonResponse({ ok: false, error: 'invalid_params' });
+      const logSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_LOG);
+      const colMap = getHeaderColMap(logSheet);
+      const values = logSheet.getDataRange().getValues();
+      const idx = h => (colMap[h] ? colMap[h] - 1 : -1);
+      const logs = [];
+      for (let i = 1; i < values.length; i++) {
+        const r = values[i];
+        if (String(r[1]) !== resortId) continue;
+        const gVal = String(r[6] || '');
+        const ext = idx('external_url') >= 0 ? String(r[idx('external_url')] || '') : '';
+        logs.push({
+          timestamp: r[0] instanceof Date ? r[0].toISOString() : String(r[0] || ''),
+          status: String(r[2] || ''), memo: String(r[3] || ''),
+          reporter_sns: idx('reporter_sns') >= 0 ? String(r[idx('reporter_sns')] || '') : '',
+          source_url: ext || (/^https:\/\//.test(gVal) ? gVal : ''),
+          likes: idx('likes') >= 0 ? (Number(r[idx('likes')]) || 0) : 0,
+          log_id: idx('log_id') >= 0 ? String(r[idx('log_id')] || '') : '',
+          reporter_hash: String(r[8] || '').slice(0, 8)
+        });
+      }
+      logs.sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
+      return jsonResponse({ ok: true, logs: logs.slice(0, 30) });
+    }
+    if (action === 'events') {
+      const ev = getEventSheet();
+      const values = ev.sheet.getDataRange().getValues();
+      const idx = h => ev.colMap[h] - 1;
+      const today = todayJstStr();
+      const limit = Utilities.formatDate(new Date(Date.now() + 14 * 86400000), 'Asia/Tokyo', 'yyyy-MM-dd');
+      const events = [];
+      for (let i = 1; i < values.length; i++) {
+        const r = values[i];
+        let dateStr = r[idx('event_date')];
+        dateStr = dateStr instanceof Date
+          ? Utilities.formatDate(dateStr, 'Asia/Tokyo', 'yyyy-MM-dd') : String(dateStr || '').slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr) || dateStr < today || dateStr > limit) continue;
+        events.push({
+          event_id: String(r[idx('event_id')] || ''), resort_id: String(r[idx('resort_id')] || ''),
+          event_date: dateStr, title: String(r[idx('title')] || ''),
+          url: String(r[idx('url')] || ''), likes: Number(r[idx('likes')]) || 0
+        });
+      }
+      events.sort((a, b) => a.event_date.localeCompare(b.event_date));
+      return jsonResponse({ ok: true, events: events.slice(0, 200) });
+    }
+    return jsonResponse({ ok: true, service: 'jibunosuke' });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: err.message });
+  }
+}
+
 function doPost(e) {
   try {
     if (!e || !e.postData || !e.postData.contents) {
@@ -268,6 +444,8 @@ function doPost(e) {
       return jsonResponse({ ok: false, error: 'payload_too_large' });
     }
     const body = JSON.parse(e.postData.contents);
+    if (body.action === 'like') return handleLike(body);
+    if (body.action === 'event') return handleEvent(body);
     const resortId = String(body.resort_id || '').trim();
     const status = String(body.status || 'OPEN').toUpperCase();
     const memo = String(body.memo || '').slice(0, 120);
@@ -317,17 +495,22 @@ function doPost(e) {
     }
 
     const logSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_LOG);
-    logSheet.appendRow([
-      new Date(),
-      resortId,
-      status,
-      sanitizeCell(memo),
-      sanitizeCell(cleanLayout),
-      '',           // F列: image_url
-      'direct_app', // G列: source_url
-      itemTags,     // H列: item_tags
-      reporterHash  // I列: reporter_hash
-    ]);
+    const logColMap = ensureLogColumns(logSheet);
+    const logRow = new Array(Math.max(9, logSheet.getLastColumn())).fill('');
+    logRow[0] = new Date();
+    logRow[1] = resortId;
+    logRow[2] = status;
+    logRow[3] = sanitizeCell(memo);
+    logRow[4] = sanitizeCell(cleanLayout);
+    logRow[5] = '';           // F列: image_url
+    logRow[6] = 'direct_app'; // G列: source_url（信頼ソース判定のため固定。外部リンクはexternal_url列へ）
+    logRow[7] = itemTags;     // H列: item_tags
+    logRow[8] = reporterHash; // I列: reporter_hash
+    logRow[logColMap['log_id'] - 1] = makeLogId();
+    logRow[logColMap['reporter_sns'] - 1] = sanitizeReporterSns(body.reporter_sns);
+    logRow[logColMap['likes'] - 1] = 0;
+    logRow[logColMap['external_url'] - 1] = sanitizeExternalUrl(body.source_url);
+    logSheet.appendRow(logRow);
 
     return jsonResponse({ ok: true, item_tags: itemTags });
   } catch (err) {

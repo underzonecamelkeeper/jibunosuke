@@ -6,6 +6,24 @@
   <title>そこにパークはあるんか？ じぶのすけ（治部少輔）</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="referrer" content="no-referrer" />
+  <script>
+  (function(){
+    try{
+      var p=new URLSearchParams(location.search), nt=p.get("notrack"), msg="";
+      if(nt==="1"){localStorage.setItem("jibu_notrack","1");msg="計測除外をONにしました（この端末）";}
+      else if(nt==="0"){localStorage.removeItem("jibu_notrack");msg="計測除外を解除しました";}
+      if(nt!==null){p.delete("notrack");var qs=p.toString();history.replaceState(null,"",location.pathname+(qs?"?"+qs:"")+location.hash);}
+      if(localStorage.getItem("jibu_notrack")==="1"){window.__jibuNotrack=true;}
+      else{
+        window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};
+        gtag("js",new Date());gtag("config","G-9MGZWPGVVL");
+        var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=G-9MGZWPGVVL";document.head.appendChild(s);
+      }
+      if(msg)document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.textContent=msg;d.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:3px;font-size:13px;font-weight:700;z-index:9999;box-shadow:3px 3px 0 rgba(0,0,0,.35)";document.body.appendChild(d);setTimeout(function(){d.remove();},3500);});
+    }catch(e){}
+  })();
+  </script>
+
   <meta name="theme-color" id="themeColorMeta" content="#DFDCD4" />
   <meta name="description" content="全国60ゲレンデのパーク稼働・営業状態・公式積雪・24時間天気を3アクションで確認＆1タップ現地報告。そこにパークはあるんか？" />
   <meta property="og:title" content="そこにパークはあるんか？ じぶのすけ（治部少輔）" />
@@ -337,6 +355,24 @@
     html[data-theme="dark"] .choice-btn.sel-PARTIAL { background:#FACC15; color:#111111; }
     html[data-theme="dark"] .choice-btn.sel-CLOSE { background:#EF4444; color:#FFFFFF; }
     html[data-theme="dark"] .share-btn { background:#2A2F3A; color:#FFFFFF; border-color:#2A2F3A; }
+
+    .event-sticker{display:inline-block;background:#111;color:#FACC15;border:2px solid #111;padding:1px 6px;font-size:11px;font-weight:900;letter-spacing:.04em}
+    .sns-row{display:flex;gap:6px;margin:8px 0}
+    .sns-plat{flex:0 0 auto;padding:9px 10px;border:2px solid var(--line);background:var(--card);color:var(--text);font-weight:900;font-size:12px;cursor:pointer;border-radius:3px}
+    .sns-plat.on{background:var(--sel-bg);color:var(--sel-fg)}
+    .sns-input{flex:1;min-width:0;padding:9px;border:2px solid var(--waitline);background:var(--card);color:var(--text);font-size:14px;border-radius:3px}
+    .ext-input{width:100%;box-sizing:border-box;padding:9px;border:2px solid var(--waitline);background:var(--card);color:var(--text);font-size:13px;border-radius:3px;margin-bottom:8px}
+    .log-item{border:2px solid var(--waitline);background:var(--card);padding:8px 10px;margin:6px 0;border-radius:3px;font-size:13px}
+    .log-item.pickup{border-color:#D97706;background:#FEF3C7;color:#111}
+    .log-date{font-size:11px;font-weight:900;color:var(--sub);margin:12px 0 2px}
+    .rank-badge{display:inline-block;background:#111;color:#fff;font-size:10px;font-weight:900;padding:1px 6px;border-radius:2px}
+    .rank-badge.core{background:#B45309}.rank-badge.local{background:#374151}
+    .like-btn{border:2px solid var(--line);background:var(--card);color:var(--text);font-weight:900;font-size:12px;padding:4px 10px;cursor:pointer;border-radius:3px}
+    .like-btn.liked{background:#FACC15;color:#111}
+    .log-link{display:inline-block;border:2px solid var(--line);padding:3px 8px;font-size:11px;font-weight:900;color:var(--text);text-decoration:none;border-radius:3px;margin-right:6px}
+    .more-logs-btn{width:100%;padding:10px;border:2px solid var(--line);background:var(--card);color:var(--text);font-weight:900;cursor:pointer;border-radius:3px;margin:6px 0}
+    .ev-form{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+    .ev-form input{padding:9px;border:2px solid var(--waitline);background:var(--card);color:var(--text);font-size:14px;border-radius:3px}
   </style>
 </head>
 <body>
@@ -367,7 +403,7 @@
   </header>
 
   <main id="resortList"></main>
-  <footer class="site-footer"><div class="policy-note"><b>データの取得・掲載修正について</b><br>気象データはOpen-Meteo API、積雪・営業参考値は各スキー場公式サイトの公開情報（robots.txt準拠）およびユーザー投稿をもとに表示しています。掲載情報の修正・自動巡回の停止をご希望の施設関係者様は、運営連絡先（X: @jibnoshow）までDMにてご連絡ください。速やかに対応いたします。</div></footer>
+  <footer class="site-footer"><div class="policy-note"><b>データの取得・掲載修正について</b><br>気象データはOpen-Meteo API、積雪・営業参考値は各スキー場公式サイトの公開情報（robots.txt準拠）およびユーザー投稿をもとに表示しています。掲載情報の修正・自動巡回の停止をご希望の施設関係者様は、運営連絡先（X: @jibnoshow）までDMにてご連絡ください。速やかに対応いたします。<br>※利用状況把握のためGoogleアナリティクスを使用しています（個人を特定する情報は収集しません）。</div></footer>
 
   
   <nav class="bottom-bar" id="bottomBar" aria-label="クイック切替">
@@ -386,7 +422,7 @@
         <li><b>レイアウトメーカー</b>：詳細画面からパーク配置図を作ってXへ投稿できます（#じぶのすけ）。</li>
         <li><b>ピン留め（星）</b>：よく行くゲレンデは星マークで上に固定できます。</li>
       </ul>
-      <div class="policy-note"><b>データの取得・掲載修正について</b><br>気象データはOpen-Meteo API、積雪・営業参考値は各スキー場公式サイトの公開情報（robots.txt準拠）およびユーザー投稿をもとに表示しています。掲載情報の修正・自動巡回の停止をご希望の施設関係者様は、運営連絡先（X: @jibnoshow）までDMにてご連絡ください。速やかに対応いたします。</div>
+      <div class="policy-note"><b>データの取得・掲載修正について</b><br>気象データはOpen-Meteo API、積雪・営業参考値は各スキー場公式サイトの公開情報（robots.txt準拠）およびユーザー投稿をもとに表示しています。掲載情報の修正・自動巡回の停止をご希望の施設関係者様は、運営連絡先（X: @jibnoshow）までDMにてご連絡ください。速やかに対応いたします。<br>※利用状況把握のためGoogleアナリティクスを使用しています（個人を特定する情報は収集しません）。</div>
       <button type="button" class="help-close" onclick="document.getElementById('helpModal').classList.remove('open')">閉じる</button>
     </div>
   </div>
@@ -1996,6 +2032,11 @@
       : (VALID_SORTS.includes(storage.get("jibu_sort", "default")) ? storage.get("jibu_sort", "default") : "default");
     let pinnedIds = new Set(storage.get("jibu_pins", []));
     let reportTags = new Set();
+    let eventsByResort = {};
+    let pastLogs = [];
+    let pastLogsShown = 5;
+    let pastLogsResortId = "";
+    function gaEvent(name, params) { try { if (typeof gtag === "function") gtag("event", name, params || {}); } catch(e) {} }
 
 
     function escapeHtml(s) {
@@ -2541,7 +2582,7 @@
           ? `<div class="snow-big"><div class="snow-num">${r.snowCm}<span style="font-size:13px;">cm</span></div><div class="snow-cap">公式積雪</div></div>`
           : `<div class="snow-big"><div class="snow-num none">--cm</div><div class="snow-cap">公式積雪</div></div>`;
         const igPill = r.igUrl
-          ? `<a class="ig-pill" href="${escapeHtml(r.igUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${icon("camera",13)} ディガーIG ${icon("ext",11)}</a>`
+          ? `<a class="ig-pill" href="${escapeHtml(r.igUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();gaEvent('click_digger_ig',{resort_id:'${r.id}'})">${icon("camera",13)} ディガーIG ${icon("ext",11)}</a>`
           : (r.officialIgUrl ? `<a class="ig-pill" href="${escapeHtml(r.officialIgUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${icon("camera",13)} 公式IG ${icon("ext",11)}</a>` : "");
         const waitLabel = r.resortStatus === "CLOSED"
           ? `<span class="status-tag">休業中</span>`
@@ -2557,6 +2598,7 @@
             <div class="perf"></div>
             <div class="card-bottom">
               <span class="area-tag">${escapeHtml(r.area)}</span>
+              ${eventsByResort[r.id] ? `<span class="event-sticker">EVENT ${escapeHtml(eventsByResort[r.id].event_date.slice(5).replace("-","/"))}</span>` : ""}
               ${(r.status === "CLOSE" || r.status === "PENDING") ? `<span class="status-tag ${r.status}">${statusLabel(r.status)}</span>` : ""}
               ${waitLabel}
               ${r.hasKicker ? `<span class="meta-tag">キッカー</span>` : ""}
@@ -2623,6 +2665,12 @@
              <button type="button" id="rtHike" class="r-tag" data-pick-tag="hike">ハイク可</button>
              <button type="button" id="rtMaintenance" class="r-tag" data-pick-tag="maintenance">整備・クローズ中</button>
            </div>
+           <div class="sns-row">
+             <button type="button" class="sns-plat" data-sns-plat="x">𝕏</button>
+             <button type="button" class="sns-plat" data-sns-plat="ig">IG</button>
+             <input id="snsIdInput" class="sns-input" type="text" maxlength="30" placeholder="SNS ID（任意・@なし）" autocomplete="off" />
+           </div>
+           <input id="extUrlInput" class="ext-input" type="url" maxlength="500" placeholder="SNS投稿リンク（任意・X/IG/TikTok/YouTube/Threads）" autocomplete="off" />
            <button type="button" id="submitReportBtn" class="submit-report-btn" data-submit-id="${escapeHtml(r.id)}" disabled>上の状況を選ぶと送信できます</button>
            <p class="report-note">※荒らし・誤報告防止のため、匿名報告は2人以上の一致で確定表示になります（1件目は「1件報告(未確定)」表示）。</p>
            <button type="button" class="share-btn" onclick="shareResort('${r.id}', '${escapeHtml(r.name)}')">${icon("share",14)} このゲレンデを共有</button>`;
@@ -2659,9 +2707,25 @@
         ${imgHtml}
 
         ${reportSectionHtml}
+        <div class="section-label">過去の報告ログ</div>
+        <div id="pastLogs"><p class="report-note">読み込み中…</p></div>
+        <div class="section-label">イベント登録（大会・セッション等）</div>
+        <div class="ev-form">
+          <input id="evDate" type="date" />
+          <input id="evTitle" type="text" maxlength="40" placeholder="イベント名（40字まで・必須）" />
+          <input id="evUrl" type="url" maxlength="500" placeholder="詳細リンク（任意・https）" />
+          <button type="button" class="more-logs-btn" data-ev-submit="${escapeHtml(r.id)}">イベントを登録する</button>
+          <p class="report-note">※開催日の翌日に自動で消えます。直近14日以内のイベントはカードに EVENT ステッカーが付きます。</p>
+        </div>
 
       `;
       document.getElementById("sheetOverlay").classList.add("open");
+      gaEvent("open_resort", { resort_id: r.id });
+      const savedSns = storage.get("jibu_sns", { platform: "x", id: "" });
+      document.querySelectorAll("[data-sns-plat]").forEach(b => b.classList.toggle("on", b.dataset.snsPlat === savedSns.platform));
+      const snsInput = document.getElementById("snsIdInput");
+      if (snsInput) snsInput.value = savedSns.id || "";
+      loadPastLogs(r.id);
       loadHourlyWeather(r);
     };
 
@@ -2732,6 +2796,16 @@
         tagBtn.classList.toggle("on", reportTags.has(t));
         return;
       }
+      const snsPlatBtn = e.target.closest("[data-sns-plat]");
+      if (snsPlatBtn) {
+        document.querySelectorAll("[data-sns-plat]").forEach(b => b.classList.toggle("on", b === snsPlatBtn));
+        return;
+      }
+      const likeBtn = e.target.closest("[data-like-id]");
+      if (likeBtn) { likeLog(likeBtn); return; }
+      if (e.target.closest("[data-more-logs]")) { pastLogsShown = pastLogs.length; renderPastLogs(); return; }
+      const evBtn = e.target.closest("[data-ev-submit]");
+      if (evBtn) { submitEventForm(evBtn.dataset.evSubmit); return; }
       const submitBtn = e.target.closest("[data-submit-id]");
       if (submitBtn && !submitBtn.disabled && selectedReportStatus) {
         sendReport(submitBtn.dataset.submitId, selectedReportStatus);
@@ -2749,6 +2823,13 @@
       const r = resorts.find(x => x.id === id);
       if (!r) return;
       const tags = [...reportTags];
+      const snsPlatEl = document.querySelector("[data-sns-plat].on");
+      const snsPlat = snsPlatEl ? snsPlatEl.dataset.snsPlat : "x";
+      const snsIdRaw = (document.getElementById("snsIdInput") || {}).value || "";
+      const snsId = snsIdRaw.trim().replace(/^@/, "").replace(/[^A-Za-z0-9_.\-]/g, "").slice(0, 30);
+      storage.set("jibu_sns", { platform: snsPlat, id: snsId });
+      const extUrl = ((document.getElementById("extUrlInput") || {}).value || "").trim().slice(0, 500);
+      gaEvent("submit_report", { resort_id: id, status });
       markCooldown(id);
       if (r.status === "UNKNOWN") { r.status = "PENDING"; r.isOpen = false; r.isUnconfirmed = true; }
       else if (r.status === "PENDING") { r.status = status; r.isOpen = status === "OPEN" || status === "PARTIAL"; r.isUnconfirmed = false; }
@@ -2773,7 +2854,7 @@
           await fetch(GAS_WEBAPP_URL, {
             method: "POST", mode: "no-cors",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ resort_id: id, status, item_tags: tags.join(","), memo: reportMemo, client_id: getClientId() })
+            body: JSON.stringify({ resort_id: id, status, item_tags: tags.join(","), memo: reportMemo, client_id: getClientId(), reporter_sns: snsId ? snsPlat + ":" + snsId : "", source_url: extUrl })
           });
         } catch (e) {}
       }
@@ -2785,7 +2866,126 @@
       setTimeout(() => toast.classList.remove("show"), 5000);
     };
 
+
+    // ===== v1.7 コミュニティ＆イベント =====
+    async function loadEvents() {
+      if (!GAS_WEBAPP_URL) return;
+      try {
+        const res = await fetch(GAS_WEBAPP_URL + "?action=events");
+        const data = await res.json();
+        if (!data || !data.ok || !Array.isArray(data.events)) return;
+        eventsByResort = {};
+        data.events.forEach(ev => { if (ev.resort_id && !eventsByResort[ev.resort_id]) eventsByResort[ev.resort_id] = ev; });
+        renderList();
+      } catch(e) {}
+    }
+    async function loadPastLogs(resortId) {
+      pastLogs = []; pastLogsShown = 5; pastLogsResortId = resortId;
+      const box = document.getElementById("pastLogs");
+      if (!GAS_WEBAPP_URL) { if (box) box.innerHTML = '<p class="report-note">ログを取得できませんでした</p>'; return; }
+      try {
+        const res = await fetch(GAS_WEBAPP_URL + "?action=logs&resort_id=" + encodeURIComponent(resortId));
+        const data = await res.json();
+        if (pastLogsResortId !== resortId) return;
+        pastLogs = (data && data.ok && Array.isArray(data.logs)) ? data.logs.slice(0, 30) : [];
+        renderPastLogs();
+      } catch(e) {
+        const b = document.getElementById("pastLogs");
+        if (b && pastLogsResortId === resortId) b.innerHTML = '<p class="report-note">ログを取得できませんでした</p>';
+      }
+    }
+    function rankBadge(count) {
+      if (count >= 5) return '<span class="rank-badge core">コアローカル</span>';
+      if (count >= 2) return '<span class="rank-badge local">ローカル</span>';
+      return '<span class="rank-badge">レポーター</span>';
+    }
+    function logItemHtml(log, counts, liked, pickup) {
+      const stMap = { OPEN: "パークあり", PARTIAL: "一部のみ", CLOSE: "パークなし" };
+      const d = new Date(log.timestamp);
+      const time = isNaN(d.getTime()) ? "" : d.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
+      let snsHtml = "";
+      const m = String(log.reporter_sns || "").match(/^(x|ig):([A-Za-z0-9_.\-]{1,30})$/);
+      if (m) {
+        const url = m[1] === "x" ? "https://x.com/" + m[2] : "https://www.instagram.com/" + m[2] + "/";
+        snsHtml = `<a class="log-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${m[1] === "x" ? "𝕏" : "IG"} @${escapeHtml(m[2])}</a>`;
+      }
+      const ext = /^https:\/\/(www\.|m\.)?(x\.com|twitter\.com|instagram\.com|tiktok\.com|youtube\.com|youtu\.be|threads\.net|threads\.com)\//i.test(String(log.source_url || ""))
+        ? `<a class="log-link" href="${escapeHtml(log.source_url)}" target="_blank" rel="noopener noreferrer">投稿を見る</a>` : "";
+      const isLiked = log.log_id && liked.includes(log.log_id);
+      return `<div class="log-item${pickup ? " pickup" : ""}">
+        ${pickup ? '<div style="font-weight:900;font-size:11px;">注目報告（直近72時間で最多イイネ）</div>' : ""}
+        <div><b>${escapeHtml(stMap[log.status] || log.status || "")}</b> <span style="color:var(--sub);font-size:11px;">${escapeHtml(time)}</span> ${rankBadge(counts[log.reporter_hash] || 1)}</div>
+        ${log.memo ? `<div>${escapeHtml(log.memo)}</div>` : ""}
+        <div style="margin-top:6px;">${snsHtml}${ext}${log.log_id ? `<button type="button" class="like-btn${isLiked ? " liked" : ""}" data-like-id="${escapeHtml(log.log_id)}" ${isLiked ? "disabled" : ""}>助かる！ <span data-like-count>${Number(log.likes) || 0}</span></button>` : ""}</div>
+      </div>`;
+    }
+    function renderPastLogs() {
+      const box = document.getElementById("pastLogs");
+      if (!box) return;
+      if (!pastLogs.length) { box.innerHTML = '<p class="report-note">まだ報告ログがありません</p>'; return; }
+      const counts = {};
+      pastLogs.forEach(l => { if (l.reporter_hash) counts[l.reporter_hash] = (counts[l.reporter_hash] || 0) + 1; });
+      const liked = storage.get("jibu_liked", []);
+      const cutoff = Date.now() - 72 * 3600000;
+      let pickup = null;
+      pastLogs.forEach(l => {
+        const t = new Date(l.timestamp).getTime();
+        if (t >= cutoff && (Number(l.likes) || 0) > 0 && (!pickup || (Number(l.likes) || 0) > (Number(pickup.likes) || 0))) pickup = l;
+      });
+      const rest = pastLogs.filter(l => l !== pickup);
+      let html = pickup ? logItemHtml(pickup, counts, liked, true) : "";
+      let lastDate = "";
+      rest.slice(0, pastLogsShown).forEach(l => {
+        const d = new Date(l.timestamp);
+        const dateStr = isNaN(d.getTime()) ? "" : `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
+        if (dateStr && dateStr !== lastDate) { html += `<div class="log-date">${escapeHtml(dateStr)}</div>`; lastDate = dateStr; }
+        html += logItemHtml(l, counts, liked, false);
+      });
+      if (rest.length > pastLogsShown) html += `<button type="button" class="more-logs-btn" data-more-logs="1">もっと見る（全${pastLogs.length}件）</button>`;
+      box.innerHTML = html;
+    }
+    async function likeLog(btn) {
+      const logId = btn.dataset.likeId;
+      const liked = storage.get("jibu_liked", []);
+      if (!logId || liked.includes(logId)) return;
+      liked.push(logId); storage.set("jibu_liked", liked.slice(-200));
+      btn.classList.add("liked"); btn.disabled = true;
+      const cnt = btn.querySelector("[data-like-count]");
+      if (cnt) cnt.textContent = String((Number(cnt.textContent) || 0) + 1);
+      const log = pastLogs.find(l => l.log_id === logId);
+      if (log) log.likes = (Number(log.likes) || 0) + 1;
+      try {
+        await fetch(GAS_WEBAPP_URL, { method: "POST", mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "like", log_id: logId, client_id: getClientId() }) });
+      } catch(e) {}
+    }
+    async function submitEventForm(resortId) {
+      const date = (document.getElementById("evDate") || {}).value || "";
+      const title = ((document.getElementById("evTitle") || {}).value || "").trim().slice(0, 40);
+      const url = ((document.getElementById("evUrl") || {}).value || "").trim().slice(0, 500);
+      if (!date || !title) { showToast("開催日とイベント名は必須です"); return; }
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const d = new Date(date + "T00:00:00");
+      if (isNaN(d.getTime()) || d < today || d > new Date(today.getTime() + 60 * 86400000)) {
+        showToast("開催日は今日から60日以内で入力してください"); return;
+      }
+      if (url && !/^https:\/\//i.test(url)) { showToast("詳細リンクは https のURLを入力してください"); return; }
+      gaEvent("submit_event", { resort_id: resortId });
+      try {
+        await fetch(GAS_WEBAPP_URL, { method: "POST", mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "event", resort_id: resortId, event_date: date, title, url, client_id: getClientId() }) });
+      } catch(e) {}
+      if (!eventsByResort[resortId] || date < eventsByResort[resortId].event_date) {
+        eventsByResort[resortId] = { resort_id: resortId, event_date: date, title, url };
+      }
+      showToast("イベントを登録しました");
+      renderList();
+    }
+
     loadData();
+    loadEvents();
   </script>
   <script>
     if ('serviceWorker' in navigator) {
