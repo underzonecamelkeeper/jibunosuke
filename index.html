@@ -404,6 +404,29 @@
     .share-row{text-align:center;margin:20px 0 4px}
     .share-btn{width:auto;display:inline-flex;padding:8px 16px;font-size:12px;background:transparent;color:var(--sub);border-color:var(--waitline);box-shadow:none}
     html[data-theme="dark"] .share-btn{background:transparent;color:var(--sub);border-color:var(--waitline)}
+    /* スマホUX仕上げ: 戻る制御・スクロールロック・イベント収納・画像プレビュー */
+    body.modal-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+    .handle-wrap{padding:4px 0 12px;margin:-8px 0 0;cursor:pointer;touch-action:none}
+    .handle-wrap .handle{margin:0 auto}
+    .sheet-head-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto}
+    .sheet-close{width:40px;height:40px;border-radius:3px;border:2px solid var(--line);background:var(--field);color:var(--ink);font-size:18px;font-weight:900;cursor:pointer;line-height:1}
+    .ev-toggle{width:100%;min-height:50px;padding:12px;border:2px solid var(--line);background:var(--field);color:var(--ink);font-weight:900;font-size:14px;cursor:pointer;border-radius:3px;margin:14px 0 6px;box-shadow:2px 2px 0 var(--shadow)}
+    .ev-form-wrap{display:none}
+    .ev-form-wrap.open{display:block}
+    /* X連携: 最新検索／写真つき報告（横並びコンパクト） */
+    .x-action-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 2px}
+    .x-action-btn{min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 4px;border:2px solid var(--line);border-radius:3px;background:var(--field);color:var(--ink);font-size:12px;font-weight:900;text-decoration:none;text-align:center;box-sizing:border-box;white-space:nowrap}
+    .x-action-btn:active{transform:translate(1px,1px)}
+    @media (max-width:360px){.x-action-btn{font-size:11px;padding:8px 2px;gap:3px}}
+    .img-preview{cursor:zoom-in}
+    .preview-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:70;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
+    .preview-modal.open{display:flex}
+    .preview-sheet{width:100%;max-width:720px;max-height:92vh;overflow-y:auto;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:4px;padding:12px;box-sizing:border-box}
+    .preview-img{width:100%;max-height:74vh;object-fit:contain;background:#111;border-radius:3px;display:block}
+    .preview-actions{display:flex;gap:8px;margin-top:10px}
+    .preview-actions a,.preview-actions button{flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);border-radius:3px;background:var(--field);color:var(--ink);font-weight:900;font-size:13px;text-decoration:none;cursor:pointer;padding:8px;box-sizing:border-box}
+    button:disabled{opacity:.65;cursor:not-allowed}
+    .mode-badge:disabled{opacity:.75}
   </style>
 </head>
 <body>
@@ -415,7 +438,7 @@
         <div class="subtitle">全国のパーク稼働・公式SNS・現地報告ポータル</div>
         <div id="liveCounter" class="live-counter" aria-live="polite"></div>
       </div>
-      <div class="top-actions"><button type="button" class="help-btn" onclick="document.getElementById('helpModal').classList.add('open')">？ 使い方</button><button type="button" id="themeBtn" class="theme-btn" aria-label="テーマ切替">DARK</button><button type="button" id="modeBadge" class="mode-badge">DEMO</button></div>
+      <div class="top-actions"><button type="button" class="help-btn" onclick="openHelp()">？ 使い方</button><button type="button" id="themeBtn" class="theme-btn" aria-label="テーマ切替">DARK</button><button type="button" id="modeBadge" class="mode-badge">DEMO</button></div>
     </div>
     <div class="search-row"><div class="search-box"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg><input id="searchInput" type="search" placeholder="ゲレンデ名で検索" autocomplete="off"><button type="button" class="search-clear" id="searchClear" aria-label="クリア">×</button></div></div>
     <div id="areaTabs" class="scroll-row"></div>
@@ -443,7 +466,7 @@
     <button type="button" data-bottom="park"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 19l6-10 4 6 3-4 5 8z"/></svg>パークあり</button>
   </nav>
 
-  <div id="helpModal" class="help-modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div id="helpModal" class="help-modal" onclick="if(event.target===this)closeHelp()">
     <div class="help-sheet">
       <h2>？ じぶのすけの使い方</h2>
       <ul style="padding-left:18px;margin:0;">
@@ -453,12 +476,22 @@
         <li><b>ピン留め（星）</b>：よく行くゲレンデは星マークで上に固定できます。</li>
       </ul>
       <div class="policy-note"><b>データの取得・掲載修正について</b><br>気象データはOpen-Meteo API、積雪・営業参考値は各スキー場公式サイトの公開情報（robots.txt準拠）およびユーザー投稿をもとに表示しています。掲載情報の修正・自動巡回の停止をご希望の施設関係者様は、運営連絡先（X: @jibnoshow）までDMにてご連絡ください。速やかに対応いたします。<br>※利用状況把握のためGoogleアナリティクスを使用しています（個人を特定する情報は収集しません）。</div>
-      <button type="button" class="help-close" onclick="document.getElementById('helpModal').classList.remove('open')">閉じる</button>
+      <button type="button" class="help-close" onclick="closeHelp()">閉じる</button>
     </div>
   </div>
 
   <div id="sheetOverlay" class="overlay">
     <div id="sheetBody" class="sheet"></div>
+  </div>
+
+  <div id="previewModal" class="preview-modal" onclick="if(event.target===this)closePreview()">
+    <div class="preview-sheet">
+      <img id="previewImg" class="preview-img" alt="レイアウト・現地写真プレビュー" />
+      <div class="preview-actions">
+        <a id="previewSource" href="#" target="_blank" rel="noopener noreferrer">元の投稿を見る</a>
+        <button type="button" onclick="closePreview()">× 閉じる</button>
+      </div>
+    </div>
   </div>
 
   <div id="toast" class="toast">
@@ -2494,14 +2527,14 @@
     const VALID_SORTS = ["default", "kicker", "snow", "near", "resort"];
     const initParams = new URLSearchParams(location.search);
     let currentArea = initParams.get("area") || storage.get("jibu_area", "すべて");
-    let currentChip = VALID_CHIPS.includes(initParams.get("status")) ? initParams.get("status")
-      : (VALID_CHIPS.includes(storage.get("jibu_chip", "ALL")) ? storage.get("jibu_chip", "ALL") : "ALL");
+    // 記憶するのはDARKモードとエリアのみ（絞り込み・並替は記憶しない。URL指定時のみ初期反映）
+    try { localStorage.removeItem("jibu_chip"); localStorage.removeItem("jibu_sort"); } catch(e) {}
+    let currentChip = VALID_CHIPS.includes(initParams.get("status")) ? initParams.get("status") : "ALL";
     let filterKicker = false;
     let filterJib = false;
     let filterImg = false;
     let filterFav = false;
-    let sortMode = VALID_SORTS.includes(initParams.get("sort")) ? initParams.get("sort")
-      : (VALID_SORTS.includes(storage.get("jibu_sort", "default")) ? storage.get("jibu_sort", "default") : "default");
+    let sortMode = VALID_SORTS.includes(initParams.get("sort")) ? initParams.get("sort") : "default";
     let pinnedIds = new Set(storage.get("jibu_pins", []));
     let reportTags = new Set();
     let eventsByResort = {};
@@ -2509,6 +2542,109 @@
     let pastLogsShown = 5;
     let pastLogsResortId = "";
     function gaEvent(name, params) { try { if (typeof gtag === "function") gtag("event", name, params || {}); } catch(e) {} }
+
+    // ===== 戻る操作制御（History API レイヤー管理）=====
+    // モーダル/ドロワー/サブ画面を開くたびに履歴を1段積み、戻る(popstate)で1段階ずつ閉じる。
+    // ルートでは誤終了防止のため「もう一度戻ると終了します」を挟む。
+    let layerStack = []; // {name, close}
+    let exitArmedAt = 0;
+    let exitingPage = false;
+    let scrollLockCount = 0;
+    let savedScrollY = 0;
+    let sheetInitialSnsId = "";
+    let sheetInitialSnsPlat = "x";
+    let sendingReport = false;
+    let sendingEvent = false;
+    let loadingData = false;
+    let pendingHistoryClose = false;
+    function lockScroll() {
+      if (scrollLockCount === 0) {
+        savedScrollY = window.scrollY || window.pageYOffset || 0;
+        document.body.style.top = (-savedScrollY) + "px";
+        document.body.classList.add("modal-lock");
+      }
+      scrollLockCount++;
+    }
+    function unlockScroll() {
+      if (scrollLockCount <= 0) return;
+      scrollLockCount--;
+      if (scrollLockCount === 0) {
+        document.body.classList.remove("modal-lock");
+        document.body.style.top = "";
+        window.scrollTo(0, savedScrollY);
+      }
+    }
+    function pushLayer(name, closeFn, url) {
+      if (layerStack.some(l => l.name === name)) return false;
+      exitingPage = false;
+      layerStack.push({ name, close: closeFn });
+      try { history.pushState({ jibuLayer: name, jibuDepth: layerStack.length }, "", url || (location.pathname + location.search)); } catch(e) {}
+      return true;
+    }
+    function hasLayer(name) { return layerStack.some(l => l.name === name); }
+    // 画面上の×・背景タップ等で閉じるときは履歴を戻して同期させる（popstate側で実際に閉じる）
+    function closeLayerByName(name, fallbackClose) {
+      if (pendingHistoryClose) return; // ×連打で履歴を余分に戻さない
+      const idx = layerStack.map(l => l.name).lastIndexOf(name);
+      if (idx < 0) { if (fallbackClose) fallbackClose(); return; }
+      pendingHistoryClose = true;
+      setTimeout(() => { pendingHistoryClose = false; }, 800);
+      const steps = layerStack.length - idx;
+      try { history.go(-steps); } catch(e) {
+        for (let i = 0; i < steps; i++) { const l = layerStack.pop(); if (l) l.close(); }
+      }
+    }
+    function rootBackGuard() {
+      const now = Date.now();
+      if (now - exitArmedAt < 2000) {
+        exitArmedAt = 0;
+        exitingPage = true;
+        setTimeout(() => { exitingPage = false; }, 600); // 離脱先が無い環境(PWA等)で次の戻るを飲まない
+        history.back(); // 2回目の戻るで実際に離脱
+        return;
+      }
+      exitArmedAt = now;
+      showToast("もう一度戻ると終了します", 2000);
+      try { history.pushState({ jibuRootGuard: true, jibuDepth: 0 }, "", location.pathname + location.search); } catch(e) {}
+    }
+    window.addEventListener("popstate", (e) => {
+      pendingHistoryClose = false;
+      if (exitingPage) { exitingPage = false; return; }
+      const st = e.state;
+      const depth = (st && typeof st.jibuDepth === "number") ? st.jibuDepth : -1;
+      if (layerStack.length) {
+        if (depth > layerStack.length) return; // 進む操作は無視
+        let n = depth >= 0 ? (layerStack.length - depth) : layerStack.length;
+        n = Math.max(1, Math.min(n, layerStack.length));
+        for (let i = 0; i < n; i++) { const l = layerStack.pop(); if (l) l.close(); }
+        if (depth < 0) rootBackGuard(); // ガードを飛び越えてルートへ戻った場合も誤終了防止
+        return;
+      }
+      if (depth > 0) return; // 進む操作でレイヤー履歴へ入った場合は無視
+      rootBackGuard();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && layerStack.length) { try { history.back(); } catch(err) {} }
+    });
+    // ルート誤終了防止のガード履歴を1段積む
+    try { history.pushState({ jibuRootGuard: true, jibuDepth: 0 }, "", location.pathname + location.search); } catch(e) {}
+    // URL指定で「パークあり/近い順」から開いた場合も、戻るでまず一覧へ戻れるよう1段積む
+    if (currentChip === "OPEN" || sortMode === "near") pushLayer("bottom", resetToList);
+    function fetchWithTimeout(url, opts, ms) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), ms || 10000);
+      return fetch(url, Object.assign({}, opts || {}, { signal: ctrl.signal }))
+        .finally(() => clearTimeout(timer));
+    }
+    function isSheetDirty() {
+      const v = id => ((document.getElementById(id) || {}).value || "").trim();
+      if (v("evTitle") || v("evUrl") || v("evDate") || v("extUrlInput")) return true;
+      if (v("snsIdInput") !== String(sheetInitialSnsId || "").trim()) return true;
+      const plat = document.querySelector("[data-sns-plat].on");
+      if (plat && plat.dataset.snsPlat !== sheetInitialSnsPlat) return true;
+      if (selectedReportStatus || reportTags.size) return true;
+      return false;
+    }
 
 
     function escapeHtml(s) {
@@ -2596,47 +2732,88 @@
       });
     }
 
-    function showToast(msg) {
+    let toastTimer = null;
+    function showToast(msg, ms) {
       const toast = document.getElementById("toast");
       document.getElementById("toastMsg").textContent = msg;
       document.getElementById("toastLink").style.display = "none";
       toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 3000);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), ms || 3000);
     }
-    function setBadge(mode) {
+    function fmtCacheTs(ts) {
+      if (!ts) return "";
+      const d = new Date(Number(ts));
+      if (isNaN(d.getTime())) return "";
+      const pad = n => String(n).padStart(2, "0");
+      return `${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+    function setBadge(mode, cacheTs) {
       const b = document.getElementById("modeBadge");
       const t = new Date().toLocaleTimeString("ja-JP", {hour:"2-digit", minute:"2-digit"});
-      b.innerHTML = icon("refresh", 11) + mode + " " + t;
+      if (mode === "キャッシュ") {
+        const c = fmtCacheTs(cacheTs);
+        b.innerHTML = icon("refresh", 11) + "キャッシュ" + (c ? " " + c + "時点" : "表示");
+        b.title = c ? `キャッシュ表示（${c}時点）タップで再取得` : "キャッシュ表示（タップで再取得）";
+      } else {
+        b.innerHTML = icon("refresh", 11) + mode + " " + t;
+        b.title = "タップで最新情報に更新";
+      }
       b.classList.toggle("cache", mode === "キャッシュ");
     }
-    async function loadData() {
+    async function loadData(manual) {
+      if (loadingData) return; // 弱電波での連打対策
+      loadingData = true;
+      const badge = document.getElementById("modeBadge");
       const listEl = document.getElementById("resortList");
       if (!resorts.length) listEl.innerHTML = Array.from({length:6}, () => '<div class="skeleton"></div>').join("");
-      document.getElementById("modeBadge").textContent = "更新中…";
-      if (SHEET_ID) {
-        try {
-          const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=tsv&gid=${SHEET_GID}`;
-          const res = await fetch(url);
-          const text = await res.text();
-          const lines = text.trim().split(/\r?\n/).slice(1).map(l => l.split("\t"));
-          resorts = parseRows(lines);
-          if (!resorts.length) throw new Error("empty sheet");
-          try { localStorage.setItem("jibu_cache_rows", JSON.stringify(lines)); } catch(e) {}
-          setBadge("LIVE");
-        } catch (e) {
-          let cached = null;
-          try { cached = JSON.parse(localStorage.getItem("jibu_cache_rows") || "null"); } catch(err) {}
-          if (cached && cached.length) { resorts = parseRows(cached); setBadge("キャッシュ"); }
-          else { resorts = parseRows(DEMO_ROWS); setBadge("DEMO"); }
+      badge.disabled = true;
+      badge.textContent = "更新中…";
+      try {
+        if (SHEET_ID) {
+          try {
+            const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=tsv&gid=${SHEET_GID}`;
+            const res = await fetchWithTimeout(url, {}, 10000);
+            if (!res.ok) throw new Error("sheet fetch " + res.status);
+            const text = await res.text();
+            const lines = text.trim().split(/\r?\n/).slice(1).map(l => l.split("\t"));
+            const parsed = parseRows(lines);
+            if (!parsed.length) throw new Error("empty sheet");
+            resorts = parsed;
+            try {
+              localStorage.setItem("jibu_cache_rows", JSON.stringify(lines));
+              localStorage.setItem("jibu_cache_ts", String(Date.now()));
+            } catch(e) {}
+            setBadge("LIVE");
+            if (manual) showToast("最新情報に更新しました");
+          } catch (e) {
+            let cached = null, cacheTs = null;
+            try {
+              cached = JSON.parse(localStorage.getItem("jibu_cache_rows") || "null");
+              cacheTs = localStorage.getItem("jibu_cache_ts");
+            } catch(err) {}
+            if (cached && cached.length) {
+              resorts = parseRows(cached);
+              setBadge("キャッシュ", cacheTs);
+              const c = fmtCacheTs(cacheTs);
+              showToast(c ? `通信できませんでした。キャッシュ表示（${c}時点）` : "通信できませんでした。キャッシュ表示中です");
+            } else {
+              resorts = parseRows(DEMO_ROWS); setBadge("DEMO");
+              showToast("通信できませんでした（デモ表示中）");
+            }
+          }
+        } else {
+          resorts = parseRows(DEMO_ROWS); setBadge("DEMO");
         }
-      } else {
-        resorts = parseRows(DEMO_ROWS); setBadge("DEMO");
+        renderControls();
+        renderList();
+        fetchWeatherBatch();
+        const qid = new URLSearchParams(location.search).get("resort");
+        if (qid && resorts.some(r => r.id === qid) && !document.getElementById("sheetOverlay").classList.contains("open")) openSheet(qid);
+      } finally {
+        loadingData = false;
+        badge.disabled = false;
       }
-      renderControls();
-      renderList();
-      fetchWeatherBatch();
-      const qid = new URLSearchParams(location.search).get("resort");
-      if (qid && resorts.some(r => r.id === qid)) openSheet(qid);
     }
 
     async function fetchWeatherBatch() {
@@ -2846,18 +3023,18 @@
       return "不明";
     }
 
-    // ①⑨ フィルター状態をlocalStorageへ保存し、URLパラメータへ同期（?resort= 等の既存パラメータは保持）
+    // 記憶するのはエリアのみ（DARKモードは別途）。絞り込み・並替は記憶せずURLにも残さない
+    // （件数が減って見える誤解を避けるため）。?resort= 等の既存パラメータは保持し、履歴stateも壊さない。
     function persistFilterState() {
       storage.set("jibu_area", currentArea);
-      storage.set("jibu_chip", currentChip);
-      storage.set("jibu_sort", sortMode);
+      try { localStorage.removeItem("jibu_chip"); localStorage.removeItem("jibu_sort"); } catch(e) {}
       try {
         const params = new URLSearchParams(location.search);
         if (currentArea && currentArea !== "すべて") params.set("area", currentArea); else params.delete("area");
-        if (currentChip && currentChip !== "ALL") params.set("status", currentChip); else params.delete("status");
-        if (sortMode && sortMode !== "default") params.set("sort", sortMode); else params.delete("sort");
+        params.delete("status");
+        params.delete("sort");
         const qs = params.toString();
-        history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+        history.replaceState(history.state, "", location.pathname + (qs ? "?" + qs : ""));
       } catch (e) {}
     }
     // ④ ヘッダーの「いま動いてる山」カウンター
@@ -2889,7 +3066,7 @@
     }
     function renderControls() {
       const areas = ["すべて", ...new Set(resorts.map(r => r.area))];
-      if (!areas.includes(currentArea)) { currentArea = "すべて"; if (initParams.get("area")) persistFilterState(); }
+      if (!areas.includes(currentArea)) { currentArea = "すべて"; persistFilterState(); }
       document.getElementById("areaTabs").innerHTML = areas.map(a =>
         `<button class="tab ${a === currentArea ? "active" : ""}" onclick="setArea('${a}')">${a === "すべて" ? "全国" : a}</button>`
       ).join("");
@@ -2922,11 +3099,11 @@
       if (t === "img") filterImg = !filterImg;
       renderControls(); renderList();
     };
-    function requestNearSort(onFail) {
-      if (userPos) { sortMode = "near"; persistFilterState(); renderControls(); renderList(); return; }
+    function requestNearSort(onFail, onSuccess) {
+      if (userPos) { sortMode = "near"; persistFilterState(); renderControls(); renderList(); if (onSuccess) onSuccess(); return; }
       if (!navigator.geolocation) { showToast("位置情報に対応していません"); if (onFail) onFail(); return; }
       navigator.geolocation.getCurrentPosition(
-        (pos) => { userPos = {lat: pos.coords.latitude, lon: pos.coords.longitude}; sortMode = "near"; persistFilterState(); renderControls(); renderList(); },
+        (pos) => { userPos = {lat: pos.coords.latitude, lon: pos.coords.longitude}; sortMode = "near"; persistFilterState(); renderControls(); renderList(); if (onSuccess) onSuccess(); },
         () => { showToast("位置情報が取得できませんでした"); if (onFail) onFail(); },
         {timeout: 8000}
       );
@@ -2936,33 +3113,51 @@
       if (v === "near" && !userPos) { requestNearSort(() => { e.target.value = sortMode; }); return; }
       sortMode = v; persistFilterState(); renderControls(); renderList();
     });
-    // ⑤ スマホ下部ボトムバー
+    // ⑤ スマホ下部ボトムバー（戻る操作でまず「一覧」へ戻るよう履歴を1段積む）
+    function resetToList() {
+      filterFav = false; currentChip = "ALL"; sortMode = "default";
+      persistFilterState(); renderControls(); renderList();
+    }
+    function bottomMode() {
+      if (filterFav) return "fav";
+      if (sortMode === "near") return "near";
+      if (currentChip === "OPEN") return "park";
+      return "list";
+    }
     document.getElementById("bottomBar").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-bottom]");
       if (!btn) return;
       const k = btn.dataset.bottom;
       if (k === "list") {
-        filterFav = false; currentChip = "ALL"; sortMode = "default";
-        persistFilterState(); renderControls(); renderList();
+        if (hasLayer("bottom")) closeLayerByName("bottom", resetToList);
+        else { resetToList(); window.scrollTo({top: 0, behavior: "smooth"}); }
+        return;
+      }
+      if (hasLayer("bottom") && bottomMode() === k) { // 同じモード再タップで一覧へ
+        closeLayerByName("bottom", resetToList);
+        return;
+      }
+      const enter = () => {
+        if (!hasLayer("bottom")) pushLayer("bottom", resetToList);
         window.scrollTo({top: 0, behavior: "smooth"});
-      } else if (k === "fav") {
-        filterFav = !filterFav;
-        if (filterFav && !pinnedIds.size) showToast("★でピン留めしたゲレンデがここに出ます");
-        renderControls(); renderList();
-        window.scrollTo({top: 0, behavior: "smooth"});
+      };
+      if (k === "fav") {
+        filterFav = true; currentChip = "ALL"; sortMode = "default";
+        if (!pinnedIds.size) showToast("★でピン留めしたゲレンデがここに出ます");
+        persistFilterState(); renderControls(); renderList(); enter();
       } else if (k === "near") {
-        filterFav = false;
-        if (sortMode === "near" && userPos) { sortMode = "default"; persistFilterState(); renderControls(); renderList(); }
-        else requestNearSort(() => renderControls());
+        filterFav = false; currentChip = "ALL";
+        requestNearSort(() => renderControls(), enter);
       } else if (k === "park") {
-        filterFav = false;
-        currentChip = currentChip === "OPEN" ? "ALL" : "OPEN";
-        persistFilterState(); renderControls(); renderList();
-        window.scrollTo({top: 0, behavior: "smooth"});
+        filterFav = false; currentChip = "OPEN"; sortMode = "default";
+        persistFilterState(); renderControls(); renderList(); enter();
       }
     });
+    function closeFilterDom() { document.getElementById("subControls").classList.remove("open"); }
     document.getElementById("filterToggle").addEventListener("click", () => {
-      document.getElementById("subControls").classList.toggle("open");
+      const el = document.getElementById("subControls");
+      if (el.classList.contains("open")) closeLayerByName("filter", closeFilterDom);
+      else { el.classList.add("open"); pushLayer("filter", closeFilterDom); }
     });
     const updateSearchClear = () => {
       document.getElementById("searchClear").classList.toggle("visible", !!document.getElementById("searchInput").value);
@@ -2993,7 +3188,7 @@
     document.getElementById("themeBtn").addEventListener("click", () => {
       applyTheme(document.documentElement.dataset.theme === "dark", true);
     });
-    document.getElementById("modeBadge").addEventListener("click", () => loadData());
+    document.getElementById("modeBadge").addEventListener("click", () => loadData(true));
 
     window.togglePin = (e, id) => {
       e.stopPropagation();
@@ -3122,7 +3317,7 @@
       let layoutCount = 0;
       try { const lp = JSON.parse(r.layoutJson || "null"); layoutCount = Array.isArray(lp) ? lp.length : (lp && Array.isArray(lp.items) ? lp.items.length : 0); } catch(e) {}
       const imgHtml = r.imageUrl
-        ? `<div class="section-label">${icon("camera",14)} Xから届いた最新レイアウト・現地写真</div><a href="${r.sourceUrl || r.imageUrl}" target="_blank" rel="noopener noreferrer"><img class="img-preview" src="${r.imageUrl}" alt="layout" /></a>`
+        ? `<div class="section-label">${icon("camera",14)} Xから届いた最新レイアウト・現地写真</div><img class="img-preview" src="${escapeHtml(r.imageUrl)}" alt="layout" data-preview-src="${escapeHtml(r.imageUrl)}" data-preview-source="${escapeHtml(r.sourceUrl || "")}" />`
         : "";
 
 
@@ -3155,8 +3350,17 @@
            <p class="report-note">※荒らし・誤報告防止のため、匿名報告は2人以上の一致で確定表示になります（1件目は「1件報告(未確定)」表示）。</p>
            </div>`;
 
+      const resortDirectUrl = (location.protocol === "http:" || location.protocol === "https:" ? location.origin + location.pathname : "https://underzonecamelkeeper.github.io/jibunosuke/") + "?resort=" + encodeURIComponent(r.id);
+      const xSearchUrl = "https://x.com/search?q=" + encodeURIComponent(r.name + " パーク") + "&f=live";
+      const xPhotoText = r.name + " パーク現地報告\n\n#じぶのすけ\n" + resortDirectUrl;
+      const xPhotoUrl = "https://x.com/intent/tweet?text=" + encodeURIComponent(xPhotoText);
+      const xActionHtml = `<div class="x-action-row">
+          <a class="x-action-btn" href="${escapeHtml(xSearchUrl)}" target="_blank" rel="noopener noreferrer" onclick="gaEvent('click_x_park_search',{resort_id:'${r.id}'})">𝕏で最新パークを検索</a>
+          <a class="x-action-btn" href="${escapeHtml(xPhotoUrl)}" target="_blank" rel="noopener noreferrer" onclick="gaEvent('click_x_photo_report',{resort_id:'${r.id}'})">${icon("camera",13)} 𝕏で写真つき報告</a>
+        </div>`;
+
       document.getElementById("sheetBody").innerHTML = `
-        <div class="handle" id="sheetHandle" onclick="closeSheet()"></div>
+        <div class="handle-wrap" id="sheetHandle" onclick="closeSheetGesture()" aria-label="下スワイプまたはタップで閉じる"><div class="handle"></div></div>
         <div class="sheet-head">
           <div>
             <div class="sheet-area">${escapeHtml(r.area)}</div>
@@ -3164,17 +3368,24 @@
             ${r.resortStatus !== "UNKNOWN" ? `<div style="margin-top:4px;"><span class="resort-badge ${r.resortStatus}">${r.resortStatus === "OPEN" ? "営業中" : r.resortStatus === "PARTIAL" ? "一部滑走" : "オープン前/休業"}</span> <span style="font-size:10px;color:var(--sub);">※自動取得・公式HP要確認</span></div>` : ""}
             <div class="sheet-fresh">${r.lastReportedAt ? `${icon("clock",12)} 最終目撃: ${r.lastReportedAt}（今日 ${r.todayCount}件）` : `<span style="color:var(--sub);">？</span> 72時間以内の目撃報告なし`}</div>
           </div>
-          <span class="badge ${r.status}" style="font-size:13px;padding:6px 10px;">${statusLabel(r.status)}</span>
+          <div class="sheet-head-right"><button type="button" class="sheet-close" onclick="closeSheet()" aria-label="閉じる">×</button><span class="badge ${r.status}" style="font-size:13px;padding:6px 10px;">${statusLabel(r.status)}</span></div>
         </div>
 
+        <div class="section-label">天気（今後24時間）</div>
         <div class="wx-strip">
           <span>${wx ? `${wx.icon} ${wx.temp}℃` : icon("cloud",15) + " 取得中"}</span>
           <span>${icon("snow",15)} <span class="snow-val">${snowDisp}</span></span>
           <span class="${windCls}">${icon("wind",15)} ${wx ? wx.wind + "m/s" : "-"}</span>
         </div>
 
+        <div class="hourly-summary" id="hourlySummary"></div>
+        <div class="hourly-wx" id="hourlyWx" data-resort-id="${escapeHtml(r.id)}"></div>
+
+
         <div class="section-label">最新のパーク情報</div>
         <div id="pastLogs"><p class="report-note">読み込み中…</p></div>
+
+        ${xActionHtml}
 
         ${reportSectionHtml}
 
@@ -3187,40 +3398,108 @@
         </div>
         ${igHtml}
 
-        <div class="hourly-summary" id="hourlySummary"></div>
-        <div class="hourly-wx" id="hourlyWx" data-resort-id="${escapeHtml(r.id)}"></div>
-
         ${imgHtml}
-        <div class="section-label">イベント登録（大会・セッション等）</div>
-        <div class="ev-form">
-          <input id="evDate" type="date" />
-          <input id="evTitle" type="text" maxlength="40" placeholder="イベント名（40字まで・必須）" />
-          <input id="evUrl" type="url" maxlength="500" placeholder="詳細リンク（任意・https）" />
-          <button type="button" class="more-logs-btn" data-ev-submit="${escapeHtml(r.id)}">イベントを登録する</button>
-          <p class="report-note">※開催日の翌日に自動で消えます。直近14日以内のイベントはカードに EVENT ステッカーが付きます。</p>
+        <button type="button" class="ev-toggle" id="evToggleBtn" data-ev-open="1">＋ イベントを登録</button>
+        <div class="ev-form-wrap" id="evFormWrap">
+          <div class="section-label">イベント登録（大会・セッション等）</div>
+          <div class="ev-form">
+            <input id="evDate" type="date" />
+            <input id="evTitle" type="text" maxlength="40" placeholder="イベント名（40字まで・必須）" />
+            <input id="evUrl" type="url" maxlength="500" placeholder="詳細リンク（任意・https）" />
+            <button type="button" class="more-logs-btn" data-ev-submit="${escapeHtml(r.id)}">イベントを登録する</button>
+            <button type="button" class="more-logs-btn" data-ev-close="1">閉じる</button>
+            <p class="report-note">※開催日の翌日に自動で消えます。直近14日以内のイベントはカードに EVENT ステッカーが付きます。</p>
+          </div>
         </div>
         <div class="share-row"><button type="button" class="share-btn" onclick="shareResort('${r.id}', '${escapeHtml(r.name)}')">${icon("share",13)} このゲレンデを共有</button></div>
 
       `;
-      document.getElementById("sheetOverlay").classList.add("open");
+      const overlayEl = document.getElementById("sheetOverlay");
+      const wasOpen = overlayEl.classList.contains("open");
+      overlayEl.classList.add("open");
+      document.getElementById("sheetBody").scrollTop = 0;
+      if (!wasOpen) {
+        lockScroll();
+        const params = new URLSearchParams(location.search);
+        params.set("resort", r.id);
+        pushLayer("detail", closeSheetDom, location.pathname + "?" + params.toString());
+      }
       gaEvent("open_resort", { resort_id: r.id });
       const savedSns = storage.get("jibu_sns", { platform: "x", id: "" });
       document.querySelectorAll("[data-sns-plat]").forEach(b => b.classList.toggle("on", b.dataset.snsPlat === savedSns.platform));
       const snsInput = document.getElementById("snsIdInput");
       if (snsInput) snsInput.value = savedSns.id || "";
+      sheetInitialSnsId = snsInput ? snsInput.value : "";
+      sheetInitialSnsPlat = savedSns.platform || "x";
       loadPastLogs(r.id);
       loadHourlyWeather(r);
     };
 
-    window.closeSheet = () => {
-      document.getElementById("sheetOverlay").classList.remove("open");
+    function closeSheetDom() {
+      const overlayEl = document.getElementById("sheetOverlay");
+      if (!overlayEl.classList.contains("open")) return;
+      overlayEl.classList.remove("open");
+      unlockScroll();
       const params = new URLSearchParams(location.search);
       if (params.get("resort")) {
         params.delete("resort");
         const qs = params.toString();
-        history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+        try { history.replaceState(history.state, "", location.pathname + (qs ? "?" + qs : "")); } catch(e) {}
       }
+    }
+    window.closeSheet = () => closeLayerByName("detail", closeSheetDom);
+    // 背景タップ・ハンドル・下スワイプ等のうっかり操作では、入力中なら閉じない
+    window.closeSheetGesture = () => {
+      if (isSheetDirty()) { showToast("入力中のため閉じませんでした（×で閉じられます）"); return; }
+      closeSheet();
     };
+    function closeHelpDom() {
+      const m = document.getElementById("helpModal");
+      if (!m.classList.contains("open")) return;
+      m.classList.remove("open");
+      unlockScroll();
+    }
+    window.openHelp = () => {
+      const m = document.getElementById("helpModal");
+      if (m.classList.contains("open")) return;
+      m.classList.add("open");
+      lockScroll();
+      pushLayer("help", closeHelpDom);
+    };
+    window.closeHelp = () => closeLayerByName("help", closeHelpDom);
+    function closePreviewDom() {
+      const m = document.getElementById("previewModal");
+      if (!m.classList.contains("open")) return;
+      m.classList.remove("open");
+      unlockScroll();
+    }
+    window.openPreview = (src, source) => {
+      const m = document.getElementById("previewModal");
+      if (m.classList.contains("open")) return;
+      document.getElementById("previewImg").src = src;
+      const a = document.getElementById("previewSource");
+      if (source) { a.href = source; a.style.display = ""; } else { a.removeAttribute("href"); a.style.display = "none"; }
+      m.classList.add("open");
+      lockScroll();
+      pushLayer("preview", closePreviewDom);
+    };
+    window.closePreview = () => closeLayerByName("preview", closePreviewDom);
+    function closeEventDom() {
+      const wrap = document.getElementById("evFormWrap");
+      if (wrap) wrap.classList.remove("open");
+      const t = document.getElementById("evToggleBtn");
+      if (t) t.style.display = "";
+    }
+    window.openEventForm = () => {
+      const wrap = document.getElementById("evFormWrap");
+      if (!wrap || wrap.classList.contains("open")) return;
+      wrap.classList.add("open");
+      const t = document.getElementById("evToggleBtn");
+      if (t) t.style.display = "none";
+      pushLayer("event", closeEventDom);
+      wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+    window.closeEventForm = () => closeLayerByName("event", closeEventDom);
     window.shareResort = async (id, name) => {
       const url = location.origin + location.pathname + "?resort=" + encodeURIComponent(id);
       if (navigator.share) { try { await navigator.share({title: name + " | じぶのすけ", url}); } catch(e) {} }
@@ -3246,12 +3525,12 @@
       overlay.addEventListener("touchend", () => {
         const sheet = overlay.querySelector(".sheet");
         if (sheet) sheet.style.transform = "";
-        if (startY !== null && dy > 80) closeSheet();
+        if (startY !== null && dy > 80) closeSheetGesture();
         startY = null; dy = 0;
       });
     })();
     document.getElementById("sheetOverlay").addEventListener("click", (e) => {
-      if (e.target.id === "sheetOverlay") closeSheet();
+      if (e.target.id === "sheetOverlay") closeSheetGesture();
     });
 
 
@@ -3289,8 +3568,12 @@
       const likeBtn = e.target.closest("[data-like-id]");
       if (likeBtn) { likeLog(likeBtn); return; }
       if (e.target.closest("[data-more-logs]")) { pastLogsShown = pastLogs.length; renderPastLogs(); return; }
+      if (e.target.closest("[data-ev-open]")) { openEventForm(); return; }
+      if (e.target.closest("[data-ev-close]")) { closeEventForm(); return; }
+      const prevImg = e.target.closest("[data-preview-src]");
+      if (prevImg) { openPreview(prevImg.dataset.previewSrc, prevImg.dataset.previewSource); return; }
       const evBtn = e.target.closest("[data-ev-submit]");
-      if (evBtn) { submitEventForm(evBtn.dataset.evSubmit); return; }
+      if (evBtn) { submitEventForm(evBtn, evBtn.dataset.evSubmit); return; }
       const submitBtn = e.target.closest("[data-submit-id]");
       if (submitBtn && !submitBtn.disabled && selectedReportStatus) {
         sendReport(submitBtn.dataset.submitId, selectedReportStatus);
@@ -3305,6 +3588,7 @@
     };
 
     window.sendReport = async (id, status) => {
+      if (sendingReport) return; // 弱電波での連打対策
       const r = resorts.find(x => x.id === id);
       if (!r) return;
       const tags = [...reportTags];
@@ -3312,9 +3596,33 @@
       const snsPlat = snsPlatEl ? snsPlatEl.dataset.snsPlat : "x";
       const snsIdRaw = (document.getElementById("snsIdInput") || {}).value || "";
       const snsId = snsIdRaw.trim().replace(/^@/, "").replace(/[^A-Za-z0-9_.\-]/g, "").slice(0, 30);
-      storage.set("jibu_sns", { platform: snsPlat, id: snsId });
       const extUrl = ((document.getElementById("extUrlInput") || {}).value || "").trim().slice(0, 500);
+      // GAS v1.6互換: item_tagsはkicker/jibのみ保存されるため、新タグはmemo欄でも送る
+      const memoLabels = [];
+      if (tags.includes("hike")) memoLabels.push("ハイク可");
+      if (tags.includes("maintenance")) memoLabels.push("整備・クローズ中");
+      const reportMemo = memoLabels.join(" / ");
+      const submitBtn = document.getElementById("submitReportBtn");
+      const origLabel = submitBtn ? submitBtn.textContent : "";
+      sendingReport = true;
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "送信中..."; }
+      try {
+        if (GAS_WEBAPP_URL) {
+          await fetchWithTimeout(GAS_WEBAPP_URL, {
+            method: "POST", mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ resort_id: id, status, item_tags: tags.join(","), memo: reportMemo, client_id: getClientId(), reporter_sns: snsId ? snsPlat + ":" + snsId : "", source_url: extUrl })
+          }, 12000);
+        }
+      } catch (e) {
+        sendingReport = false;
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origLabel; }
+        showToast("送信できませんでした。電波を確認して再度お試しください");
+        return;
+      }
+      sendingReport = false;
       gaEvent("submit_report", { resort_id: id, status });
+      storage.set("jibu_sns", { platform: snsPlat, id: snsId });
       markCooldown(id);
       if (r.status === "UNKNOWN") { r.status = "PENDING"; r.isOpen = false; r.isUnconfirmed = true; }
       else if (r.status === "PENDING") { r.status = status; r.isOpen = status === "OPEN" || status === "PARTIAL"; r.isUnconfirmed = false; }
@@ -3325,30 +3633,17 @@
       if (tags.includes("jib")) r.hasJib = true;
       if (tags.includes("hike")) r.hasHike = true;
       if (tags.includes("maintenance")) r.hasMaintenance = true;
-      // GAS v1.6互換: item_tagsはkicker/jibのみ保存されるため、新タグはmemo欄でも送る
-      const memoLabels = [];
-      if (tags.includes("hike")) memoLabels.push("ハイク可");
-      if (tags.includes("maintenance")) memoLabels.push("整備・クローズ中");
-      const reportMemo = memoLabels.join(" / ");
       if (reportMemo) r.memo = reportMemo;
       closeSheet();
       renderList();
-
-      if (GAS_WEBAPP_URL) {
-        try {
-          await fetch(GAS_WEBAPP_URL, {
-            method: "POST", mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ resort_id: id, status, item_tags: tags.join(","), memo: reportMemo, client_id: getClientId(), reporter_sns: snsId ? snsPlat + ":" + snsId : "", source_url: extUrl })
-          });
-        } catch (e) {}
-      }
-
       const toast = document.getElementById("toast");
       document.getElementById("toastMsg").textContent = `${r.name} の報告を受け付けました！（2人以上で確定反映）`;
-      document.getElementById("toastLink").href = `./layout-maker.html?resort=${encodeURIComponent(r.id)}`;
+      const link = document.getElementById("toastLink");
+      link.href = `./layout-maker.html?resort=${encodeURIComponent(r.id)}`;
+      link.style.display = "";
       toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 5000);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 5000);
     };
 
 
@@ -3445,7 +3740,8 @@
           body: JSON.stringify({ action: "like", log_id: logId, client_id: getClientId() }) });
       } catch(e) {}
     }
-    async function submitEventForm(resortId) {
+    async function submitEventForm(btn, resortId) {
+      if (sendingEvent) return; // 弱電波での連打対策
       const date = (document.getElementById("evDate") || {}).value || "";
       const title = ((document.getElementById("evTitle") || {}).value || "").trim().slice(0, 40);
       const url = ((document.getElementById("evUrl") || {}).value || "").trim().slice(0, 500);
@@ -3456,15 +3752,29 @@
         showToast("開催日は今日から60日以内で入力してください"); return;
       }
       if (url && !/^https:\/\//i.test(url)) { showToast("詳細リンクは https のURLを入力してください"); return; }
-      gaEvent("submit_event", { resort_id: resortId });
+      const origLabel = btn ? btn.textContent : "";
+      sendingEvent = true;
+      if (btn) { btn.disabled = true; btn.textContent = "送信中..."; }
       try {
-        await fetch(GAS_WEBAPP_URL, { method: "POST", mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "event", resort_id: resortId, event_date: date, title, url, client_id: getClientId() }) });
-      } catch(e) {}
+        if (GAS_WEBAPP_URL) {
+          await fetchWithTimeout(GAS_WEBAPP_URL, { method: "POST", mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "event", resort_id: resortId, event_date: date, title, url, client_id: getClientId() }) }, 12000);
+        }
+      } catch(e) {
+        sendingEvent = false;
+        if (btn) { btn.disabled = false; btn.textContent = origLabel; }
+        showToast("送信できませんでした。電波を確認して再度お試しください");
+        return;
+      }
+      sendingEvent = false;
+      gaEvent("submit_event", { resort_id: resortId });
       if (!eventsByResort[resortId] || date < eventsByResort[resortId].event_date) {
         eventsByResort[resortId] = { resort_id: resortId, event_date: date, title, url };
       }
+      ["evDate", "evTitle", "evUrl"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+      if (btn) { btn.disabled = false; btn.textContent = origLabel; }
+      closeEventForm();
       showToast("イベントを登録しました");
       renderList();
     }
@@ -3475,7 +3785,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').then((reg) => { if (reg) reg.update().catch(() => {}); }).catch(() => {});
       });
     }
   </script>
