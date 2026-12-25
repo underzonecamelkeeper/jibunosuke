@@ -443,6 +443,37 @@
     .preview-actions{display:flex;gap:8px;margin-top:10px}
     .preview-actions a,.preview-actions button{flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);border-radius:3px;background:var(--field);color:var(--ink);font-weight:900;font-size:13px;text-decoration:none;cursor:pointer;padding:8px;box-sizing:border-box}
     button:disabled{opacity:.65;cursor:not-allowed}
+    /* 今日のしょーもない一言（レストハウス黒板風）＋フッター投げ銭 */
+    .board-band{width:100%;min-height:50px;padding:12px;border:3px solid #0B120E;background:#1e3028;color:#F5F1E3;font-weight:900;font-size:14px;cursor:pointer;border-radius:3px;margin:14px 0 6px;box-shadow:2px 2px 0 var(--shadow);text-align:center}
+    .board-band:active{transform:translate(1px,1px)}
+    .board-wrap{display:none;border:4px solid #0B120E;background:#1e3028;color:#F5F1E3;border-radius:3px;padding:12px;margin:6px 0 10px;box-shadow:inset 0 0 24px rgba(0,0,0,.35)}
+    html[data-theme="dark"] .board-wrap{background:#1f2428;border-color:#000000}
+    html[data-theme="dark"] .board-band{background:#1f2428;border-color:#000000}
+    .board-wrap.open{display:block}
+    .board-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:900;font-size:14px;letter-spacing:.04em;border-bottom:1.5px dashed rgba(245,241,227,.55);padding-bottom:8px;margin-bottom:4px}
+    .board-close{flex:0 0 auto;min-height:36px;padding:6px 10px;border:1.5px dashed rgba(245,241,227,.7);background:transparent;color:#F5F1E3;font-weight:900;font-size:12px;cursor:pointer;border-radius:3px}
+    .board-item{padding:9px 2px;border-bottom:1px dashed rgba(245,241,227,.45)}
+    .board-item:last-of-type{border-bottom:none}
+    .board-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;font-size:11px;font-weight:900;color:#FDE68A}
+    .board-body{font-size:14px;line-height:1.55;margin-top:3px;word-break:break-word;white-space:pre-wrap}
+    .board-actions{display:flex;justify-content:flex-end;margin-top:5px}
+    .board-like{min-height:34px;padding:5px 12px;border:1.5px solid rgba(245,241,227,.75);background:transparent;color:#F5F1E3;font-weight:900;font-size:12px;cursor:pointer;border-radius:999px}
+    .board-like.liked{background:#FDE68A;color:#1e3028;border-color:#FDE68A}
+    .board-empty{font-size:13px;line-height:1.6;color:rgba(245,241,227,.85);margin:10px 2px}
+    .board-form{margin-top:12px;border-top:1.5px dashed rgba(245,241,227,.55);padding-top:10px}
+    .board-alias-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:900;color:#FDE68A;margin-bottom:7px}
+    .board-alias-row b{color:#FDE68A}
+    .board-reroll{flex:0 0 auto;min-height:36px;padding:6px 12px;border:1.5px solid rgba(253,230,138,.8);background:transparent;color:#FDE68A;font-weight:900;font-size:12px;cursor:pointer;border-radius:3px}
+    .board-input{width:100%;box-sizing:border-box;padding:10px;border:2px solid rgba(245,241,227,.65);background:rgba(0,0,0,.22);color:#F5F1E3;font-size:15px;line-height:1.5;border-radius:3px;resize:vertical;font-family:inherit}
+    .board-input::placeholder{color:rgba(245,241,227,.5)}
+    .board-form-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+    .board-count{font-size:11px;font-weight:900;color:rgba(245,241,227,.75)}
+    .board-submit{min-height:44px;padding:9px 18px;border:2px solid #FDE68A;background:#FDE68A;color:#1e3028;font-weight:900;font-size:13px;cursor:pointer;border-radius:3px}
+    .board-note{font-size:11px;line-height:1.6;color:rgba(245,241,227,.7);margin:8px 0 0}
+    .tip-box{text-align:center;margin-top:16px;padding-top:14px;border-top:1.5px dashed var(--waitline)}
+    .tip-note{font-size:11px;color:var(--sub);margin:0 0 8px}
+    .tip-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:9px 16px;border:2px solid var(--line);border-radius:3px;background:var(--field);color:var(--ink);font-size:12.5px;font-weight:900;text-decoration:none;box-sizing:border-box}
+    .tip-btn:active{transform:translate(1px,1px)}
     .mode-badge:disabled{opacity:.75}
   </style>
 </head>
@@ -473,7 +504,7 @@
   </header>
 
   <main id="resortList"></main>
-  <footer class="site-footer"><div class="disclaimer" style="padding:0 0 8px;">※営業状態・積雪は自動取得のため、運休やクローズ等を拾いきれない場合があります。出発前に必ず公式HP・SNSをご確認ください。</div><div class="policy-note"><b>データの取得・掲載修正について</b><br>気象データはOpen-Meteo API、積雪・営業参考値は各スキー場公式サイトの公開情報（robots.txt準拠）およびユーザー投稿をもとに表示しています。掲載情報の修正・自動巡回の停止をご希望の施設関係者様は、運営連絡先（X: @jibnoshow）までDMにてご連絡ください。速やかに対応いたします。<br>※利用状況把握のためGoogleアナリティクスを使用しています（個人を特定する情報は収集しません）。</div></footer>
+  <footer class="site-footer"><div class="disclaimer" style="padding:0 0 8px;">※営業状態・積雪は自動取得のため、運休やクローズ等を拾いきれない場合があります。出発前に必ず公式HP・SNSをご確認ください。</div><div class="policy-note"><b>データの取得・掲載修正について</b><br>気象データはOpen-Meteo API、積雪・営業参考値は各スキー場公式サイトの公開情報（robots.txt準拠）およびユーザー投稿をもとに表示しています。掲載情報の修正・自動巡回の停止をご希望の施設関係者様は、運営連絡先（X: @jibnoshow）までDMにてご連絡ください。速やかに対応いたします。<br>「今日のしょーもない一言」への投稿は運営用シートに保存され、不適切な投稿は運営が削除する場合があります。※利用状況把握のためGoogleアナリティクスを使用しています（個人を特定する情報は収集しません）。</div><div class="tip-box" id="tipBox"></div></footer>
 
   
   <nav class="bottom-bar" id="bottomBar" aria-label="クイック切替">
@@ -492,7 +523,7 @@
         <li><b>レイアウトメーカー</b>：詳細画面からパーク配置図を作ってXへ投稿できます（#じぶのすけ）。</li>
         <li><b>ピン留め（星）</b>：よく行くゲレンデは星マークで上に固定できます。</li>
       </ul>
-      <div class="policy-note"><b>データの取得・掲載修正について</b><br>気象データはOpen-Meteo API、積雪・営業参考値は各スキー場公式サイトの公開情報（robots.txt準拠）およびユーザー投稿をもとに表示しています。掲載情報の修正・自動巡回の停止をご希望の施設関係者様は、運営連絡先（X: @jibnoshow）までDMにてご連絡ください。速やかに対応いたします。<br>※利用状況把握のためGoogleアナリティクスを使用しています（個人を特定する情報は収集しません）。</div>
+      <div class="policy-note"><b>データの取得・掲載修正について</b><br>気象データはOpen-Meteo API、積雪・営業参考値は各スキー場公式サイトの公開情報（robots.txt準拠）およびユーザー投稿をもとに表示しています。掲載情報の修正・自動巡回の停止をご希望の施設関係者様は、運営連絡先（X: @jibnoshow）までDMにてご連絡ください。速やかに対応いたします。<br>「今日のしょーもない一言」への投稿は運営用シートに保存され、不適切な投稿は運営が削除する場合があります。※利用状況把握のためGoogleアナリティクスを使用しています（個人を特定する情報は収集しません）。</div>
       <button type="button" class="help-close" onclick="closeHelp()">閉じる</button>
     </div>
   </div>
@@ -523,6 +554,7 @@
     const SHEET_ID = "1Rk8VFAMRFwgforujxbBYeh4CYswvqFrSa-CTe1R2Cg8";        // 例: "1AbCdEfGhIjKlMnOpQrStUvWxYz..."
     const SHEET_GID = "2087826718";      // 『ゲレンデ一覧』タブのgid
     const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzuAd5V8bMwU4E0OUu59uQT8fU0MRqgp6RN73K4iNX5rinO791EgU0IHQh19lgxcoWrhA/exec";  // デプロイしたウェブアプリURL
+    const TIP_URL = "https://chekirakuda.booth.pm/items/9412548";  // 投げ銭リンク（差し替えはここだけ。空文字にするとフッターのボタン非表示）
 
         const DEMO_ROWS = [
       [
@@ -2558,6 +2590,7 @@
     let pastLogs = [];
     let pastLogsShown = 5;
     let pastLogsResortId = "";
+    let boardCounts = {}; // ゲレンデID→今日のしょーもない一言 件数（logs応答に同梱）
     function gaEvent(name, params) { try { if (typeof gtag === "function") gtag("event", name, params || {}); } catch(e) {} }
 
     // ===== 戻る操作制御（History API レイヤー管理）=====
@@ -2655,7 +2688,7 @@
     }
     function isSheetDirty() {
       const v = id => ((document.getElementById(id) || {}).value || "").trim();
-      if (v("evTitle") || v("evUrl") || v("evDate") || v("extUrlInput")) return true;
+      if (v("evTitle") || v("evUrl") || v("evDate") || v("extUrlInput") || v("boardInput")) return true;
       if (v("snsIdInput") !== String(sheetInitialSnsId || "").trim()) return true;
       const plat = document.querySelector("[data-sns-plat].on");
       if (plat && plat.dataset.snsPlat !== sheetInitialSnsPlat) return true;
@@ -3515,6 +3548,17 @@
             <p class="report-note">※開催日の翌日に自動で消えます。直近14日以内のイベントはカードに EVENT ステッカーが付きます。</p>
           </div>
         </div>
+        <button type="button" class="board-band" id="boardBand" data-board-open="${escapeHtml(r.id)}">${escapeHtml(boardBandLabel(r.id))}</button>
+        <div class="board-wrap" id="boardWrap">
+          <div class="board-head"><span>今日のしょーもない一言</span><button type="button" class="board-close" data-board-close="1">閉じる ▾</button></div>
+          <div id="boardList"><p class="board-empty">読み込み中…</p></div>
+          <div class="board-form">
+            <div class="board-alias-row"><span>仮名：<b id="boardAlias"></b></span><button type="button" class="board-reroll" data-board-alias="1">引き直す</button></div>
+            <textarea id="boardInput" class="board-input" aria-label="今日のしょーもない一言を入力（80文字まで）" maxlength="80" rows="2" placeholder=""></textarea>
+            <div class="board-form-row"><span class="board-count" id="boardCount">あと80字</span><button type="button" class="board-submit" id="boardSubmitBtn" data-board-submit="${escapeHtml(r.id)}">黒板に書く</button></div>
+            <p class="board-note">URL・個人情報は書けません。荒らし防止のため、書き込みは1分に1回までです。</p>
+          </div>
+        </div>
         <div class="share-row"><button type="button" class="share-btn" onclick="shareResort('${r.id}', '${escapeHtml(r.name)}')">${icon("share",13)} このゲレンデを共有</button></div>
 
       `;
@@ -3672,6 +3716,18 @@
       const likeBtn = e.target.closest("[data-like-id]");
       if (likeBtn) { likeLog(likeBtn); return; }
       if (e.target.closest("[data-more-logs]")) { pastLogsShown = pastLogs.length; renderPastLogs(); return; }
+      if (e.target.closest("[data-board-open]")) { openBoard(e.target.closest("[data-board-open]").dataset.boardOpen); return; }
+      if (e.target.closest("[data-board-close]")) { closeBoard(); return; }
+      if (e.target.closest("[data-board-alias]")) {
+        boardAlias = pickBoardAlias(boardAlias);
+        const aliasEl = document.getElementById("boardAlias");
+        if (aliasEl) aliasEl.textContent = boardAlias;
+        return;
+      }
+      const boardLikeBtn = e.target.closest("[data-board-like]");
+      if (boardLikeBtn) { likeBoard(boardLikeBtn); return; }
+      const boardSubmitBtn = e.target.closest("[data-board-submit]");
+      if (boardSubmitBtn) { submitBoard(boardSubmitBtn, boardSubmitBtn.dataset.boardSubmit); return; }
       if (e.target.closest("[data-ev-open]")) { openEventForm(); return; }
       if (e.target.closest("[data-ev-close]")) { closeEventForm(); return; }
       const prevImg = e.target.closest("[data-preview-src]");
@@ -3682,6 +3738,12 @@
       if (submitBtn && !submitBtn.disabled && selectedReportStatus) {
         sendReport(submitBtn.dataset.submitId, selectedReportStatus);
       }
+    });
+
+    document.getElementById("sheetBody").addEventListener("input", (e) => {
+      if (e.target.id !== "boardInput") return;
+      const cnt = document.getElementById("boardCount");
+      if (cnt) cnt.textContent = "あと" + Math.max(0, 80 - e.target.value.length) + "字";
     });
 
     window.toggleReportTag = (t) => {
@@ -3751,6 +3813,168 @@
     };
 
 
+    // ===== 今日のしょーもない一言（黒板ボード）＋フッター投げ銭 =====
+    const BOARD_ALIASES = ["名無しのカツカレー勢","ワックス忘れた人","ケツ割った勢","第2リフトの亡霊","エッジ錆びてる人","ゴーグル曇り太郎","靴下片方ない","ハイクで脚終了","午後から本気出す","板まだ車の中","リフト券どこいった","雪山カレー評論家","圧雪バーン信者","午前券で満足勢","温泉しか考えてない","グローブ片方ない","インナー着すぎた人","リフトで寝そう","帰りの高速が本番","キッカー見学専門","ジブに擦られてる","パウダー探検隊","休憩所の主","膝が笑ってる人"];
+    const BOARD_PLACEHOLDERS = ["今日のカレー妙にうまい","1発目のBOXで盛大に捲られた","第2リフト長すぎて脚死んだ","帰りの温泉しか考えてない","圧雪が気持ちよすぎる","ゴーグルがずっと曇ってる","リフト券、無事だった","ハイク3本で脚が終了した","今日の雪、思ったよりいい","休憩所の席が空いてない","帰りの高速が本当の本番","板のワックス、たぶん切れてる"];
+    let boardAlias = "";
+    let boardResortId = "";
+    let sendingBoard = false;
+    function boardBandLabel(resortId) {
+      const c = boardCounts[resortId];
+      if (typeof c === "number") return c > 0 ? `今日のしょーもない一言（${c}件） ▸` : "今日のしょーもない一言に一番乗りする ▸";
+      return "今日のしょーもない一言 ▸";
+    }
+    function updateBoardBand() {
+      const band = document.getElementById("boardBand");
+      if (band && band.dataset.boardOpen) band.textContent = boardBandLabel(band.dataset.boardOpen);
+    }
+    function pickBoardAlias(exclude) {
+      let next = BOARD_ALIASES[Math.floor(Math.random() * BOARD_ALIASES.length)];
+      let guard = 0;
+      while (next === exclude && guard++ < 10) next = BOARD_ALIASES[Math.floor(Math.random() * BOARD_ALIASES.length)];
+      return next;
+    }
+    function closeBoardDom() {
+      const wrap = document.getElementById("boardWrap");
+      if (wrap) wrap.classList.remove("open");
+      const band = document.getElementById("boardBand");
+      if (band) band.style.display = "";
+      updateBoardBand();
+    }
+    window.openBoard = (resortId) => {
+      const wrap = document.getElementById("boardWrap");
+      if (!wrap || wrap.classList.contains("open")) return;
+      boardResortId = resortId;
+      boardAlias = pickBoardAlias(boardAlias);
+      const aliasEl = document.getElementById("boardAlias");
+      if (aliasEl) aliasEl.textContent = boardAlias;
+      const input = document.getElementById("boardInput");
+      if (input) input.placeholder = BOARD_PLACEHOLDERS[Math.floor(Math.random() * BOARD_PLACEHOLDERS.length)];
+      wrap.classList.add("open");
+      const band = document.getElementById("boardBand");
+      if (band) band.style.display = "none";
+      pushLayer("board", closeBoardDom);
+      gaEvent("open_board", { resort_id: resortId });
+      loadBoard(resortId);
+      wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+    window.closeBoard = () => closeLayerByName("board", closeBoardDom);
+    function boardItemHtml(c) {
+      const liked = storage.get("jibu_board_liked", []);
+      const isLiked = c.comment_id && liked.includes(c.comment_id);
+      const d = new Date(c.timestamp);
+      const time = isNaN(d.getTime()) ? "" : d.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tokyo" });
+      return `<div class="board-item">
+        <div class="board-meta"><span>${escapeHtml(c.alias || "名無し")}</span><span>${escapeHtml(time)}</span></div>
+        <div class="board-body">${escapeHtml(c.body || "")}</div>
+        <div class="board-actions"><button type="button" class="board-like${isLiked ? " liked" : ""}" data-board-like="${escapeHtml(c.comment_id || "")}" ${isLiked || !c.comment_id ? "disabled" : ""}>それな <span data-board-like-count>${Number(c.likes) || 0}</span></button></div>
+      </div>`;
+    }
+    function renderBoard(comments, count) {
+      const list = document.getElementById("boardList");
+      if (!list) return;
+      if (!comments.length) {
+        list.innerHTML = '<p class="board-empty">まだ誰も書いてません。一番乗りでどうぞ。</p>';
+        return;
+      }
+      list.innerHTML = comments.map(boardItemHtml).join("")
+        + (count > comments.length ? `<p class="board-empty">ほか${count - comments.length}件（最新${comments.length}件を表示中）</p>` : "");
+    }
+    async function loadBoard(resortId) {
+      const list = document.getElementById("boardList");
+      if (list) list.innerHTML = '<p class="board-empty">黒板を読み込み中…</p>';
+      if (!GAS_WEBAPP_URL) { if (list) list.innerHTML = '<p class="board-empty">読み込めませんでした</p>'; return null; }
+      try {
+        const res = await fetchWithTimeout(GAS_WEBAPP_URL + "?action=board&resort_id=" + encodeURIComponent(resortId), {}, 12000);
+        const data = await res.json();
+        if (!data || !data.ok || !Array.isArray(data.comments)) throw new Error("bad_board");
+        if (boardResortId !== resortId) return data;
+        boardCounts[resortId] = Number(data.count) || 0;
+        renderBoard(data.comments.slice(0, 20), boardCounts[resortId]);
+        return data;
+      } catch (e) {
+        if (list && boardResortId === resortId) list.innerHTML = '<p class="board-empty">読み込めませんでした。電波を確認して、閉じて開き直してください。</p>';
+        return null;
+      }
+    }
+    function boardBodyProblem(text) {
+      if (!text) return "一言を入力してください";
+      if (text.length > 80) return "80文字以内で入力してください";
+      if (/https?:\/\/|www\.|[A-Za-z0-9-]+\.(com|net|org|jp|io|co|me|tv|info|biz|xyz|site|online|link|app|dev)\b/i.test(text)
+        || /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/.test(text)
+        || /\d{2,4}[- ]\d{2,4}[- ]\d{3,4}/.test(text)) return "URL・メール・電話番号は書けません";
+      const squashed = text.replace(/[\s　・.,、。!！?？\-ー~〜]/g, "");
+      if (["死ね","殺す","殺してやる","自殺しろ","レイプ","強姦","援交","売春","覚醒剤"].some(w => squashed.includes(w))) return "その表現は書き込めません";
+      return "";
+    }
+    async function submitBoard(btn, resortId) {
+      if (sendingBoard) return;
+      const input = document.getElementById("boardInput");
+      const text = ((input || {}).value || "").replace(/\s+/g, " ").trim().slice(0, 80);
+      const problem = boardBodyProblem(text);
+      if (problem) { showToast(problem); return; }
+      const commentId = "bd" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      const origLabel = btn ? btn.textContent : "";
+      sendingBoard = true;
+      if (btn) { btn.disabled = true; btn.textContent = "書き込み中..."; }
+      if (input) input.disabled = true;
+      try {
+        await fetchWithTimeout(GAS_WEBAPP_URL, {
+          method: "POST", mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "board", comment_id: commentId, resort_id: resortId, alias: boardAlias, body: text, client_id: getClientId() })
+        }, 12000);
+      } catch (e) {
+        sendingBoard = false;
+        if (btn) { btn.disabled = false; btn.textContent = origLabel; }
+        if (input) input.disabled = false;
+        showToast("送信できませんでした。電波を確認して再度お試しください");
+        return;
+      }
+      // no-corsで応答本文が読めないため、再取得して自分の投稿が載ったか確認する
+      await new Promise(r => setTimeout(r, 700));
+      const data = await loadBoard(resortId);
+      sendingBoard = false;
+      if (btn) { btn.disabled = false; btn.textContent = origLabel; }
+      if (input) input.disabled = false;
+      if (data && data.comments.some(c => c.comment_id === commentId)) {
+        if (input) input.value = "";
+        const cnt = document.getElementById("boardCount");
+        if (cnt) cnt.textContent = "あと80字";
+        boardAlias = pickBoardAlias(boardAlias);
+        const aliasEl = document.getElementById("boardAlias");
+        if (aliasEl) aliasEl.textContent = boardAlias;
+        gaEvent("submit_board", { resort_id: resortId });
+        showToast("黒板に書きました");
+      } else if (data) {
+        showToast("書き込めませんでした（連投制限・NG判定の可能性があります）");
+      } else {
+        showToast("送信しました。表示は開き直すと確認できます");
+        if (input) input.value = "";
+      }
+    }
+    async function likeBoard(btn) {
+      const commentId = btn.dataset.boardLike;
+      const liked = storage.get("jibu_board_liked", []);
+      if (!commentId || liked.includes(commentId)) return;
+      liked.push(commentId); storage.set("jibu_board_liked", liked.slice(-200));
+      btn.classList.add("liked"); btn.disabled = true;
+      const cnt = btn.querySelector("[data-board-like-count]");
+      if (cnt) cnt.textContent = String((Number(cnt.textContent) || 0) + 1);
+      try {
+        await fetch(GAS_WEBAPP_URL, { method: "POST", mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "board_like", comment_id: commentId, client_id: getClientId() }) });
+      } catch (e) {}
+    }
+    function renderTipBox() {
+      const box = document.getElementById("tipBox");
+      if (!box) return;
+      if (!/^https:\/\//i.test(TIP_URL)) { box.innerHTML = ""; return; }
+      box.innerHTML = `<p class="tip-note">個人開発・広告なしで運営中</p>`
+        + `<a class="tip-btn" href="${escapeHtml(TIP_URL)}" target="_blank" rel="noopener noreferrer" onclick="gaEvent('click_tip',{})">開発者のワックス代をカンパする</a>`;
+    }
+
     // ===== v1.7 コミュニティ＆イベント =====
     async function loadEvents() {
       if (!GAS_WEBAPP_URL) return;
@@ -3772,6 +3996,7 @@
         const data = await res.json();
         if (pastLogsResortId !== resortId) return;
         pastLogs = (data && data.ok && Array.isArray(data.logs)) ? data.logs.slice(0, 30) : [];
+        if (data && typeof data.board_count === "number") { boardCounts[resortId] = data.board_count; updateBoardBand(); }
         renderPastLogs();
       } catch(e) {
         const b = document.getElementById("pastLogs");
@@ -3883,6 +4108,7 @@
       renderList();
     }
 
+    renderTipBox();
     loadData();
     loadEvents();
   </script>
