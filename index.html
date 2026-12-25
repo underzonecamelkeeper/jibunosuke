@@ -265,6 +265,23 @@
     .submit-report-btn:disabled { background:var(--wait); color:var(--sub); border-color:var(--waitline); box-shadow:none; cursor:not-allowed; }
     .report-note { font-size:11px; color:var(--sub); margin:8px 0 0; line-height:1.5; }
     .share-btn { width:100%; margin-top:10px; padding:12px; border-radius:3px; border:1.5px solid var(--line); background:var(--field); color:var(--ink); font-weight:900; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px; }
+    /* パーク配置図プレビュー（layout_json v3＋旧形式フォールバック） */
+    .layout-preview { border:2px solid var(--line); border-radius:4px; background:var(--field); box-shadow:3px 3px 0 var(--shadow); padding:8px; margin-top:6px; }
+    .lp-head { display:flex; justify-content:space-between; font-size:10.5px; font-weight:900; letter-spacing:.1em; color:var(--sub); padding:0 2px 6px; }
+    .lp-lanes { display:grid; gap:5px; margin-bottom:5px; }
+    .lp-lane { text-align:center; font-size:11px; font-weight:900; padding:2px; border:1.5px solid var(--line); border-radius:2px; background:var(--card); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-height:20px; }
+    .lp-lane:empty { border-color:transparent; background:transparent; }
+    .lp-grid { display:grid; gap:5px; }
+    .lp-cell { min-height:52px; border:1.5px dashed var(--waitline); border-radius:3px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; padding:8px 2px 3px; text-align:center; font-size:11px; font-weight:900; line-height:1.25; color:var(--sub); overflow:hidden; position:relative; }
+    .lp-cell.filled { border:2px solid var(--line); border-top-width:7px; background:var(--card); color:var(--ink); box-shadow:2px 2px 0 var(--shadow); }
+    .lp-cell.k-kicker { border-top-color:var(--green); }
+    .lp-cell.k-box,.lp-cell.k-rail,.lp-cell.k-tube { border-top-color:var(--yellow); }
+    .lp-cell.k-other { border-top-color:#A78BFA; }
+    .lp-cell.k-arrow { border-top-color:var(--snow); background:var(--wait); }
+    .lp-cell.k-hike { border-top-color:#FB923C; }
+    .lp-cell .lp-sym { font-size:14px; line-height:1.1; }
+    .lp-cell .lp-meta { font-size:9.5px; color:var(--sub); font-weight:800; word-break:break-all; }
+    .lp-cell .lp-chain { position:absolute; top:1px; right:3px; font-size:9px; font-weight:900; background:var(--sel-bg); color:var(--sel-fg); border-radius:2px; padding:0 4px; }
     .img-preview { width:100%; border-radius:3px; border:1.5px solid var(--line); margin-top:6px; max-height:220px; object-fit:cover; }
     .toast {
       position:fixed; bottom:18px; left:50%; transform:translateX(-50%); z-index:80;
@@ -3298,6 +3315,92 @@
         + `<div class="request-row">${requestLinkHtml()}</div>`;
     }
 
+    /* layout_json を配置図グリッドとして描く。v3はそのまま、旧v1/v2は座標を量子化。
+       壊れたJSON・未知の値は空文字を返し、モーダル表示を落とさない */
+    function layoutPreviewHtml(r) {
+      try {
+        if (!r.layoutJson) return "";
+        const parsed = JSON.parse(r.layoutJson);
+        if (!parsed) return "";
+        const KINDS = ["kicker","box","rail","tube","other","arrow"];
+        const SYM = { kicker:"▲", box:"▬", rail:"━", tube:"●━", other:"〜", arrow:"↓" };
+        const clean = (raw) => {
+          if (!raw || typeof raw !== "object") return null;
+          const kind = KINDS.includes(raw.kind) ? raw.kind : "other";
+          return {
+            kind,
+            shape: String(raw.shape || "").slice(0, 20),
+            name: String(raw.name || (kind === "arrow" ? "動線" : "アイテム")).slice(0, 20),
+            size: String(raw.size || "").slice(0, 12),
+            scale: ["S","M","L"].includes(raw.scale) ? raw.scale : "M",
+            dir: ["left","right"].includes(raw.dir) ? raw.dir : "",
+            chain: Math.max(1, Math.min(9, Number(raw.chain) || 1)),
+            memo: String(raw.memo || "").slice(0, 24)
+          };
+        };
+        let cols = 3, rows = 5, labels = ["","",""], cells = {};
+        if (parsed.v === 3 && Array.isArray(parsed.cells)) {
+          cols = Math.max(1, Math.min(4, Number(parsed.cols) || 3));
+          rows = Math.max(1, Math.min(10, Number(parsed.rows) || 5));
+          labels = Array.from({ length: cols }, (_, i) => String((parsed.laneLabels || [])[i] || "").slice(0, 8));
+          parsed.cells.slice(0, 40).forEach(raw => {
+            if (!raw) return;
+            const rr = Number(raw.r), cc = Number(raw.c);
+            if (!(rr >= 0 && rr < rows && cc >= 0 && cc < cols)) return;
+            const k = rr + "," + cc;
+            if (cells[k]) return;
+            const it = clean(raw); if (it) cells[k] = it;
+          });
+        } else {
+          const rawItems = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : null);
+          if (!rawItems || !rawItems.length) return "";
+          cols = [1,2,3].includes(Number(parsed.lanes)) ? Number(parsed.lanes) : 3;
+          labels = Array.from({ length: cols }, () => "");
+          const placed = rawItems.slice(0, 40).map(raw => {
+            const it = clean(raw); if (!it) return null;
+            const x = Number(raw.x), y = Number(raw.y);
+            return {
+              r: isFinite(y) ? Math.max(0, Math.min(9, Math.floor((y - 250) / 92))) : 0,
+              c: isFinite(x) ? Math.max(0, Math.min(cols - 1, Math.floor((x - 60) / 960 * cols))) : 0,
+              it
+            };
+          }).filter(Boolean);
+          if (!placed.length) return "";
+          rows = Math.max(5, Math.min(10, Math.max(...placed.map(p => p.r)) + 1));
+          placed.forEach(p => {
+            let rr = p.r, cc = p.c, guard = 0;
+            while (cells[rr + "," + cc] && guard++ < 40) { cc++; if (cc >= cols) { cc = 0; rr++; } if (rr >= 10) { rr = 9; cc = cols - 1; break; } }
+            if (!cells[rr + "," + cc]) cells[rr + "," + cc] = p.it;
+          });
+        }
+        const count = Object.keys(cells).length;
+        if (!count) return "";
+        let kCnt = 0, jCnt = 0;
+        Object.values(cells).forEach(it => { if (it.kind === "kicker") kCnt++; if (["box","rail","tube"].includes(it.kind)) jCnt++; });
+        const laneHtml = labels.some(Boolean)
+          ? `<div class="lp-lanes" style="grid-template-columns:repeat(${cols},1fr)">${labels.map(l => `<div class="lp-lane">${escapeHtml(l)}</div>`).join("")}</div>`
+          : "";
+        let gridHtml = "";
+        for (let rr = 0; rr < rows; rr++) for (let cc = 0; cc < cols; cc++) {
+          const it = cells[rr + "," + cc];
+          if (!it) { gridHtml += `<div class="lp-cell"></div>`; continue; }
+          const cls = it.shape === "hike" ? "k-hike" : "k-" + it.kind;
+          const sym = it.shape === "hip" ? "◠" : it.shape === "wave" ? "〜" : it.shape === "bank" ? "◢"
+            : it.shape === "hike" ? "⇧" : it.shape === "arrow_merge" ? "↘↓" : it.shape === "arrow_split" ? "↓↙↘" : SYM[it.kind];
+          const meta = [it.size, it.scale !== "M" ? it.scale : "", it.dir === "left" ? "↙" : it.dir === "right" ? "↘" : ""].filter(Boolean).join(" ");
+          gridHtml += `<div class="lp-cell filled ${cls}">`
+            + (it.chain > 1 ? `<span class="lp-chain">×${it.chain}</span>` : "")
+            + `<span class="lp-sym">${escapeHtml(sym)}</span><span>${escapeHtml(it.name)}</span>`
+            + (meta ? `<span class="lp-meta">${escapeHtml(meta)}</span>` : "")
+            + (it.memo ? `<span class="lp-meta">${escapeHtml(it.memo)}</span>` : "")
+            + `</div>`;
+        }
+        return `<div class="section-label">${icon("layout",14)} パーク配置図（現地報告・${count}点）</div>`
+          + `<div class="layout-preview"><div class="lp-head"><span>START ↓</span><span>キッカー×${kCnt} ジブ×${jCnt}</span><span>GOAL</span></div>`
+          + laneHtml
+          + `<div class="lp-grid" style="grid-template-columns:repeat(${cols},1fr)">${gridHtml}</div></div>`;
+      } catch (e) { return ""; }
+    }
     window.openSheet = (id) => {
       const r = resorts.find(x => x.id === id);
       if (!r) return;
@@ -3315,7 +3418,7 @@
         ? `<a class="link-btn oig" href="${escapeHtml(r.officialIgUrl)}" target="_blank" rel="noopener noreferrer" aria-label="公式Instagram"><span>${icon("camera",14)} IG</span></a>`
         : `<div class="link-btn disabled" title="公式IG 未登録"><span>${icon("camera",14)} IG</span></div>`;
       let layoutCount = 0;
-      try { const lp = JSON.parse(r.layoutJson || "null"); layoutCount = Array.isArray(lp) ? lp.length : (lp && Array.isArray(lp.items) ? lp.items.length : 0); } catch(e) {}
+      try { const lp = JSON.parse(r.layoutJson || "null"); layoutCount = Array.isArray(lp) ? lp.length : (lp && Array.isArray(lp.cells) ? lp.cells.length : (lp && Array.isArray(lp.items) ? lp.items.length : 0)); } catch(e) {}
       const imgHtml = r.imageUrl
         ? `<div class="section-label">${icon("camera",14)} Xから届いた最新レイアウト・現地写真</div><img class="img-preview" src="${escapeHtml(r.imageUrl)}" alt="layout" data-preview-src="${escapeHtml(r.imageUrl)}" data-preview-source="${escapeHtml(r.sourceUrl || "")}" />`
         : "";
@@ -3396,6 +3499,7 @@
           ${officialIgHtml}
           <a class="link-btn maker" href="./layout-maker.html?resort=${encodeURIComponent(r.id)}${layoutCount ? "&remix=1" : ""}" title="配置図を作る${layoutCount ? `（前回${layoutCount}点）` : ""}"><span>${icon("layout",14)} 配置図</span></a>
         </div>
+        ${layoutPreviewHtml(r)}
         ${igHtml}
 
         ${imgHtml}

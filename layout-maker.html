@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>じぶのすけ レイアウトメーカー</title>
-  <meta name="description" content="スノーパークのレイアウト図を作ってXへ投稿。じぶのすけ（治部少輔）のレイアウトメーカー。" />
-  <meta property="og:title" content="じぶのすけ レイアウトメーカー" />
-  <meta property="og:description" content="スノーパークのレイアウト図を作ってXへ投稿。そこにパークはあるんか？" />
+  <title>じぶのすけ パーク配置図メーカー</title>
+  <meta name="description" content="スノーパークの配置図をタップだけで作って保存・Xへ投稿。じぶのすけ（治部少輔）の配置図メーカー。" />
+  <meta property="og:title" content="じぶのすけ パーク配置図メーカー" />
+  <meta property="og:description" content="3レーン×5ヒット目のスロットにタップで置くだけ。そこにパークはあるんか？" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://underzonecamelkeeper.github.io/jibunosuke/layout-maker.html" />
   <meta property="og:image" content="https://underzonecamelkeeper.github.io/jibunosuke/ogp.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="じぶのすけ レイアウトメーカー" />
-  <meta name="twitter:description" content="スノーパークのレイアウト図を作ってXへ投稿。そこにパークはあるんか？" />
+  <meta name="twitter:title" content="じぶのすけ パーク配置図メーカー" />
+  <meta name="twitter:description" content="スノーパークの配置図をタップだけで作って保存・Xへ投稿。" />
   <meta name="twitter:image" content="https://underzonecamelkeeper.github.io/jibunosuke/ogp.jpg" />
   <link rel="manifest" href="./manifest.json" />
   <script>
@@ -34,60 +34,127 @@
     }catch(e){}
   })();
   </script>
-
-  <meta name="theme-color" content="#0b0c10" />
+  <script>try{document.documentElement.dataset.theme=(localStorage.getItem("jibu_theme")==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+  <meta name="theme-color" content="#DFDCD4" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="じぶのすけ" />
-
   <style>
-    :root { --bg:#0b0c10; --card:#161820; --border:#2a2e3d; --text:#f3f4f6; --cyan:#00f0ff; --green:#00ff88; --muted:#9ca3af; }
-    * { box-sizing: border-box; }
-    body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif; padding-bottom:32px; }
-    header { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:var(--card); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:20; }
-    .back { color:var(--cyan); text-decoration:none; font-weight:800; font-size:13px; }
-    .linked-badge { font-size:10px; background:rgba(0,255,136,.15); color:var(--green); padding:3px 8px; border-radius:99px; display:none; font-weight:800; }
-    .wrap { max-width:540px; margin:0 auto; padding:12px; display:flex; flex-direction:column; gap:10px; }
-    .row { display:flex; gap:8px; }
-    select, input { width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:14px; font-weight:700; }
-    .palette { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
-    .p-btn { padding:9px 6px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:11px; font-weight:800; cursor:pointer; }
-    canvas { width:100%; aspect-ratio:4/5; background:#0f172a; border-radius:14px; border:1px solid var(--border); touch-action:none; display:block; }
-    .actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-    .btn { padding:13px; border-radius:12px; border:none; font-weight:900; font-size:14px; cursor:pointer; }
-    .btn-save { background:var(--green); color:#041d11; }
-    .btn-x { background:#000; color:#fff; border:1px solid #374151; }
-    .btn-sub { background:var(--card); color:var(--muted); border:1px solid var(--border); padding:9px; border-radius:10px; font-weight:800; font-size:12px; cursor:pointer; }
-    .modal { position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; }
-    .modal.open { display:flex; }
-    .modal-box { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; max-width:420px; width:100%; text-align:center; }
-    .modal-box img { width:100%; border-radius:10px; margin:10px 0; }
-  
-    .toolbar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
-    .toolbar .lbl { font-size:11px; color:var(--muted); font-weight:800; }
-    .chip { padding:7px 10px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--muted); font-size:11px; font-weight:800; cursor:pointer; }
-    .chip.on { border-color:var(--cyan); color:var(--cyan); }
-    .inspector { display:none; flex-direction:column; gap:8px; background:var(--card); border:1px solid var(--cyan); border-radius:14px; padding:10px; }
-    .inspector.open { display:flex; }
-    .inspector .ttl { font-size:12px; font-weight:900; color:var(--cyan); }
-    .chips { display:flex; gap:5px; flex-wrap:wrap; }
-    .btn-save2 { background:var(--cyan); color:#05131a; }
+    :root, html[data-theme="light"]{
+      --bg:#DAD6CC; --card:rgba(255,255,255,.92); --field:rgba(255,255,255,.85); --wait:rgba(242,240,235,.8);
+      --ink:#111111; --sub:#4B5563; --line:#111111; --waitline:#B8B2A6; --shadow:#111111;
+      --sel-bg:#111111; --sel-fg:#FFFFFF; --green:#22C55E; --yellow:#FACC15; --red:#DC2626; --snow:#0284C7;
+      --header-bg:rgba(223,220,212,.92); --slope:#F7F5EF; --cell-empty:rgba(255,255,255,.55);
+    }
+    html[data-theme="dark"]{
+      --bg:#0C1220; --card:rgba(38,44,58,.92); --field:rgba(38,44,58,.85); --wait:rgba(28,33,45,.75);
+      --ink:#F5F3EE; --sub:#A8ADB8; --line:#E5E2DA; --waitline:#3D4452; --shadow:#000000;
+      --sel-bg:#E5E2DA; --sel-fg:#111111; --snow:#38BDF8;
+      --header-bg:rgba(9,14,23,.92); --slope:#141B2C; --cell-empty:rgba(255,255,255,.04);
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+    html,body{max-width:100%;overflow-x:hidden;}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;padding-bottom:120px;}
+    body.panel-open{padding-bottom:340px;}
+    button{font-family:inherit;cursor:pointer;}
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--snow);outline-offset:1px;}
+    header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--header-bg);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:2px solid var(--line);}
+    .back{color:var(--ink);text-decoration:none;font-weight:900;font-size:13px;border:1.5px solid var(--line);background:var(--field);border-radius:3px;padding:7px 10px;box-shadow:2px 2px 0 var(--shadow);white-space:nowrap;}
+    .head-title{font-weight:900;font-size:15px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .linked-badge{font-size:10px;background:var(--green);color:#111;padding:3px 8px;border-radius:2px;border:1.5px solid var(--line);display:none;font-weight:900;white-space:nowrap;}
+    .theme-btn{font-size:13px;font-weight:900;padding:6px 9px;border-radius:3px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);box-shadow:2px 2px 0 var(--shadow);}
+    .wrap{max-width:560px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:10px;}
+    .row{display:flex;gap:8px;}
+    select,input[type="text"]{width:100%;padding:11px;border-radius:3px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font-size:14px;font-weight:700;box-shadow:2px 2px 0 var(--shadow);}
+    .mode-row{display:flex;gap:8px;align-items:stretch;}
+    .mode-btn{flex:1;padding:11px 8px;border-radius:3px;border:2px solid var(--line);background:var(--field);color:var(--ink);font-size:14px;font-weight:900;box-shadow:2px 2px 0 var(--shadow);}
+    .mode-btn.on{background:var(--sel-bg);color:var(--sel-fg);}
+    .mode-note{font-size:11px;color:var(--sub);font-weight:700;line-height:1.5;}
+    .detail-box{display:none;flex-direction:column;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:4px;padding:10px;box-shadow:3px 3px 0 var(--shadow);}
+    .detail-box.open{display:flex;}
+    .detail-box .lbl{font-size:11px;font-weight:900;letter-spacing:.06em;color:var(--sub);}
+    .chips{display:flex;gap:6px;flex-wrap:wrap;}
+    .chip{padding:8px 12px;border-radius:3px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font-size:12px;font-weight:900;min-height:40px;}
+    .chip.on{background:var(--sel-bg);color:var(--sel-fg);}
+    .lane-inputs{display:grid;gap:6px;}
+    .lane-inputs input{padding:9px;font-size:13px;text-align:center;box-shadow:none;}
+    /* グリッド */
+    .board{background:var(--slope);border:2px solid var(--line);border-radius:4px;box-shadow:3px 3px 0 var(--shadow);padding:8px;}
+    .start-goal{display:flex;justify-content:space-between;font-size:11px;font-weight:900;letter-spacing:.12em;padding:2px 4px;color:var(--sub);}
+    .lane-heads{display:grid;gap:6px;margin:4px 0 6px 28px;}
+    .lane-head{text-align:center;font-size:12px;font-weight:900;padding:3px 2px;border:1.5px solid var(--line);border-radius:2px;background:var(--field);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:24px;}
+    .lane-head:empty{border-color:transparent;background:transparent;}
+    .grid{display:grid;gap:6px;}
+    .row-num{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:var(--sub);font-variant-numeric:tabular-nums;}
+    .cell{position:relative;min-height:76px;border-radius:3px;border:1.5px dashed var(--waitline);background:var(--cell-empty);color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:14px 3px 5px;font-size:12px;font-weight:900;line-height:1.25;text-align:center;overflow:hidden;}
+    .cell .plus{font-size:22px;line-height:1;font-weight:900;}
+    .cell.filled{border:2px solid var(--line);background:var(--card);color:var(--ink);box-shadow:2px 2px 0 var(--shadow);border-top-width:8px;}
+    .cell.filled.k-kicker{border-top-color:var(--green);}
+    .cell.filled.k-box,.cell.filled.k-rail,.cell.filled.k-tube{border-top-color:var(--yellow);}
+    .cell.filled.k-other{border-top-color:#A78BFA;}
+    .cell.filled.k-arrow{border-top-color:var(--snow);background:var(--wait);}
+    .cell.filled.k-hike{border-top-color:#FB923C;background:repeating-linear-gradient(45deg,var(--card),var(--card) 8px,var(--wait) 8px,var(--wait) 16px);}
+    .cell.sel{outline:3px solid var(--snow);outline-offset:1px;}
+    .cell .sym{font-size:17px;line-height:1.1;}
+    .cell .nm{font-size:12.5px;word-break:break-all;}
+    .cell .meta{font-size:10.5px;color:var(--sub);font-weight:800;word-break:break-all;}
+    .cell .chain{position:absolute;top:2px;right:4px;font-size:10px;font-weight:900;background:var(--sel-bg);color:var(--sel-fg);border-radius:2px;padding:1px 5px;}
+    .cell .dir{position:absolute;top:2px;left:5px;font-size:12px;font-weight:900;color:var(--snow);}
+    .add-row{width:100%;padding:13px;border-radius:3px;border:2px dashed var(--line);background:transparent;color:var(--ink);font-size:14px;font-weight:900;}
+    .add-row:disabled{opacity:.4;}
+    .tool-row{display:flex;gap:8px;}
+    .btn-sub{flex:1;padding:11px 6px;border-radius:3px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font-weight:900;font-size:12.5px;box-shadow:2px 2px 0 var(--shadow);min-height:44px;}
+    .btn-sub:disabled{opacity:.4;box-shadow:none;}
+    .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+    .btn{padding:14px 8px;border-radius:3px;border:2px solid var(--line);font-weight:900;font-size:14px;box-shadow:3px 3px 0 var(--shadow);min-height:52px;}
+    .btn-save{background:var(--green);color:#111;}
+    .btn-png{background:var(--field);color:var(--ink);}
+    .btn-x{background:#000;color:#fff;grid-column:1/-1;}
+    /* ボトムシート／操作バー */
+    .panel{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card);border-top:2px solid var(--line);box-shadow:0 -3px 0 var(--shadow);padding:10px 12px calc(12px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .18s ease;max-height:62vh;overflow-y:auto;}
+    .panel.open{transform:translateY(0);}
+    .panel-inner{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px;}
+    .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+    .panel-ttl{font-size:13px;font-weight:900;}
+    .panel-close{border:1.5px solid var(--line);background:var(--field);color:var(--ink);border-radius:3px;font-size:15px;font-weight:900;padding:5px 12px;min-height:40px;}
+    .palette{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
+    .p-btn{padding:11px 2px;border-radius:3px;border:2px solid var(--line);background:var(--field);color:var(--ink);font-size:12px;font-weight:900;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:2px 2px 0 var(--shadow);}
+    .p-btn .sym{font-size:17px;line-height:1;}
+    .p-btn:active{transform:translate(1px,1px);box-shadow:none;}
+    .bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+    .bar .lbl{font-size:11px;font-weight:900;color:var(--sub);}
+    .bar-btn{min-width:44px;min-height:44px;padding:8px 10px;border-radius:3px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font-size:14px;font-weight:900;}
+    .bar-btn.on{background:var(--sel-bg);color:var(--sel-fg);}
+    .bar-btn.danger{background:var(--red);color:#fff;}
+    .bar-btn:disabled{opacity:.35;}
+    .detail-fields{display:none;flex-direction:column;gap:8px;border-top:1.5px dashed var(--waitline);padding-top:8px;}
+    .detail-fields.open{display:flex;}
+    .detail-fields input{box-shadow:none;padding:9px;font-size:13px;}
+    .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:11px 16px;border-radius:3px;font-size:13px;font-weight:800;z-index:99;box-shadow:3px 3px 0 rgba(0,0,0,.35);display:none;max-width:92vw;text-align:center;}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:80;}
+    .modal.open{display:flex;}
+    .modal-box{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:4px;padding:14px;max-width:420px;width:100%;text-align:center;box-shadow:4px 4px 0 var(--shadow);max-height:92vh;overflow-y:auto;}
+    .modal-box img{width:100%;border-radius:3px;margin:10px 0;border:1.5px solid var(--line);}
+    canvas#exportCanvas{display:none;}
   </style>
 </head>
 <body>
   <header>
-    <a class="back" id="backLink" href="./index.html">← じぶのすけに戻る</a>
-  <script>(function(){var id=new URLSearchParams(location.search).get("resort");if(id)document.getElementById("backLink").href="./index.html?resort="+encodeURIComponent(id);})();</script>
-    <span id="linkedBadge" class="linked-badge">🔗 本体から連携済</span>
+    <a class="back" id="backLink" href="./index.html">← 戻る</a>
+    <script>(function(){var id=new URLSearchParams(location.search).get("resort");if(id)document.getElementById("backLink").href="./index.html?resort="+encodeURIComponent(id);})();</script>
+    <span class="head-title">パーク配置図メーカー</span>
+    <span id="linkedBadge" class="linked-badge">本体から連携済</span>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="ライト／ダーク切替">◐</button>
   </header>
 
   <div class="wrap">
     <div class="row">
-      <select id="presetSelect">
+      <select id="presetSelect" aria-label="ゲレンデを選択">
         <option value="">ゲレンデを選択</option>
+
         <option value="白馬47">白馬47（白馬・信越）</option>
         <option value="白馬五竜">白馬五竜（白馬・信越）</option>
         <option value="白馬岩岳">白馬岩岳（白馬・信越）</option>
@@ -168,317 +235,711 @@
       </select>
     </div>
     <div class="row">
-      <input id="resortInput" type="text" placeholder="ゲレンデ名（自由入力可）" value="白馬47" />
+      <input id="resortInput" type="text" maxlength="40" placeholder="ゲレンデ名（自由入力可）" value="白馬47" aria-label="ゲレンデ名" />
     </div>
 
-    <div class="palette" id="palette"></div>
-    <div class="toolbar"><span class="lbl">レーン</span><span id="laneChips"></span>
-      <select id="templateSelect" style="flex:1;min-width:150px;padding:8px;">
-        <option value="">定番テンプレ…</option>
-        <option value="straight">直線1レーン（流し系）</option>
-        <option value="two">2レーン（左ジブ／右キッカー）</option>
-        <option value="jib3">ジブ3連＋キッカー</option>
-      </select>
+    <div class="mode-row" role="group" aria-label="編集モード切替">
+      <button type="button" class="mode-btn on" id="modeSimple">簡易モード</button>
+      <button type="button" class="mode-btn" id="modeDetail">詳細モード</button>
     </div>
-    <div class="row">
-      <button class="btn-sub" style="flex:1" onclick="undo()">↩ 戻す</button>
-      <button class="btn-sub" id="remixBtn" style="flex:1;display:none" onclick="loadRemix()">📂 前回の配置を読み込む</button>
-      <button class="btn-sub" style="flex:1" onclick="clearItems()">🗑️ 全消去</button>
-    </div>
-    <div class="inspector" id="inspector"></div>
+    <div class="mode-note" id="modeNote">空きマス（＋）をタップして置くだけ。配置済みマスをタップすると入替・削除ができます。</div>
 
-    <canvas id="board" width="1080" height="1350"></canvas>
+    <div class="detail-box" id="detailBox">
+      <div>
+        <div class="lbl">レーン数（列）</div>
+        <div class="chips" id="colChips"></div>
+      </div>
+      <div>
+        <div class="lbl">レーン見出し（例：ジブ／メイン／ハイク）</div>
+        <div class="lane-inputs" id="laneInputs"></div>
+      </div>
+      <div class="mode-note">合流・分岐の矢印とハイク帯は、空きマスをタップした選択シートの下段から置けます。アイテムの詳細（形状・サイズ・向き・連続・メモ）は配置済みマスをタップしてください。</div>
+    </div>
+
+    <div class="board" id="board">
+      <div class="start-goal"><span>START ↓</span><span id="countLabel"></span></div>
+      <div class="lane-heads" id="laneHeads"></div>
+      <div class="grid" id="grid"></div>
+      <div class="start-goal"><span>GOAL</span><span>↓ 滑走方向</span></div>
+    </div>
+    <button type="button" class="add-row" id="addRowBtn">＋ 行を追加（ヒット目を増やす）</button>
+
+    <div class="tool-row">
+      <button type="button" class="btn-sub" id="undoBtn">↩ 1つ戻す</button>
+      <button type="button" class="btn-sub" id="remixBtn" style="display:none">前回の配置を読む</button>
+      <button type="button" class="btn-sub" id="clearBtn">全消去</button>
+    </div>
 
     <div class="actions">
-      <button class="btn btn-save2" onclick="saveLayout()">💾 配置を保存・共有</button>
-      <button class="btn btn-save" onclick="exportPng()">📥 PNG保存・確認</button>
-      <button class="btn btn-x" onclick="shareToX()">𝕏 #じぶのすけ で投稿</button>
+      <button type="button" class="btn btn-save" id="saveBtn">配置を保存・共有</button>
+      <button type="button" class="btn btn-png" id="pngBtn">PNG保存・確認</button>
+      <button type="button" class="btn btn-x" id="xBtn">𝕏 #じぶのすけ で投稿</button>
     </div>
   </div>
 
-  <div id="previewModal" class="modal" onclick="if(event.target.id==='previewModal')this.classList.remove('open')">
+  <div class="panel" id="panel" aria-hidden="true">
+    <div class="panel-inner" id="panelInner"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <div id="previewModal" class="modal">
     <div class="modal-box">
-      <div style="font-weight:800;font-size:13px;color:var(--cyan);">スマホは画像を長押しして保存できます</div>
-      <img id="previewImg" alt="park layout" />
-      <button class="btn btn-x" style="width:100%" onclick="shareToX()">𝕏 この内容で投稿画面を開く</button>
+      <div style="font-weight:900;font-size:13px;">スマホは画像を長押しして保存できます</div>
+      <img id="previewImg" alt="パーク配置図" />
+      <button type="button" class="btn btn-x" id="modalXBtn" style="width:100%">𝕏 この内容で投稿画面を開く</button>
+      <button type="button" class="btn-sub" id="modalCloseBtn" style="width:100%;margin-top:8px;">閉じる</button>
     </div>
   </div>
+  <canvas id="exportCanvas" width="1080" height="1350"></canvas>
 
   <script>
-    const SHEET_ID = "1Rk8VFAMRFwgforujxbBYeh4CYswvqFrSa-CTe1R2Cg8";
-    const SHEET_GID = "2087826718";
-    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzuAd5V8bMwU4E0OUu59uQT8fU0MRqgp6RN73K4iNX5rinO791EgU0IHQh19lgxcoWrhA/exec";
-    const PALETTE = [
-      { kind:"kicker", label:"🚀 キッカー", name:"キッカー", shape:"straight", color:"#00ff88" },
-      { kind:"box", label:"🛹 BOX", name:"BOX", shape:"flat", color:"#00f0ff" },
-      { kind:"rail", label:"⚡ レール", name:"レール", shape:"flat", color:"#ffcc00" },
-      { kind:"tube", label:"🛢️ 塩ビ", name:"塩ビ", shape:"flat", color:"#fb923c" },
-      { kind:"other", label:"✨ その他", name:"ウェーブ", shape:"other", color:"#a78bfa" },
-      { kind:"arrow", label:"➡️ 動線矢印", name:"動線", shape:"arrow_straight", color:"#94a3b8" }
+    "use strict";
+    var SHEET_ID = "1Rk8VFAMRFwgforujxbBYeh4CYswvqFrSa-CTe1R2Cg8";
+    var SHEET_GID = "2087826718";
+    var GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzuAd5V8bMwU4E0OUu59uQT8fU0MRqgp6RN73K4iNX5rinO791EgU0IHQh19lgxcoWrhA/exec";
+    var MAX_ROWS = 10, MAX_COLS = 4;
+
+    /* アイテム定義。kind/shapeは保存形式(layout_json v3)のホワイトリストと一致させる */
+    var PALETTE = [
+      { key:"kicker", kind:"kicker", shape:"straight", name:"キッカー", sym:"▲" },
+      { key:"hip",    kind:"kicker", shape:"hip",      name:"ヒップ",   sym:"◠" },
+      { key:"box",    kind:"box",    shape:"flat",     name:"BOX",      sym:"▬" },
+      { key:"rail",   kind:"rail",   shape:"flat",     name:"レール",   sym:"━" },
+      { key:"tube",   kind:"tube",   shape:"flat",     name:"塩ビ",     sym:"●━" },
+      { key:"wave",   kind:"other",  shape:"wave",     name:"ウェーブ", sym:"〜" },
+      { key:"bank",   kind:"other",  shape:"bank",     name:"バンク",   sym:"◢" },
+      { key:"wall",   kind:"other",  shape:"other",    name:"ウォール", sym:"▮" }
     ];
-    const SHAPES = {
+    var PALETTE_DETAIL = [
+      { key:"merge", kind:"arrow", shape:"arrow_merge", name:"合流",   sym:"↘↓" },
+      { key:"split", kind:"arrow", shape:"arrow_split", name:"分岐",   sym:"↓↙↘" },
+      { key:"hike",  kind:"other", shape:"hike",        name:"ハイク帯", sym:"⇧" },
+      { key:"arrow", kind:"arrow", shape:"arrow_straight", name:"動線", sym:"↓" }
+    ];
+    var SHAPES = {
       kicker:[["straight","ストレート"],["hip","ヒップ"],["spine","スパイン"],["stepup","ステップアップ"]],
       box:[["flat","フラット"],["down","ダウン"],["up","アップ"],["flatdown","フラットダウン"],["kink","キンク"],["rainbow","レインボー"],["curve","Cカーブ"],["wide","ワイド"]],
-      arrow:[["arrow_straight","直進"],["arrow_left","左カーブ"],["arrow_right","右カーブ"],["arrow_split","左右分岐"]],
-      other:[["other","その他"]]
+      arrow:[["arrow_straight","直進"],["arrow_left","左へ"],["arrow_right","右へ"],["arrow_merge","合流"],["arrow_split","分岐"]],
+      other:[["wave","ウェーブ"],["bank","バンク"],["hike","ハイク帯"],["other","その他"]]
     };
     SHAPES.rail = SHAPES.box; SHAPES.tube = SHAPES.box;
-    const canvas = document.getElementById("board");
-    const ctx = canvas.getContext("2d");
-    const presetSelect = document.getElementById("presetSelect");
-    const resortInput = document.getElementById("resortInput");
-    let items = [], lanes = 1, selIdx = -1, dragIdx = -1, history = [];
-    let resortId = "", sheetRows = null, remixLayout = "";
-    const params = new URLSearchParams(location.search);
-    const paramResort = params.get("resort") || "";
+    var DIRS = [["","中央 ↓"],["left","左寄せ ↙"],["right","右寄せ ↘"]];
 
-    function snapshot() { history.push(JSON.stringify({lanes, items})); if (history.length > 20) history.shift(); }
-    window.undo = () => { const s = history.pop(); if (!s) return; const o = JSON.parse(s); lanes = o.lanes; items = o.items; selIdx = -1; renderInspector(); renderLanes(); draw(); };
-    window.clearItems = () => { if (!items.length) return; snapshot(); items = []; selIdx = -1; renderInspector(); draw(); };
+    /* 状態は単一グリッド。簡易/詳細は表示・操作の解放範囲だけが違い、データは共通 */
+    var S = { cols:3, rows:5, laneLabels:["","",""], cells:{} };
+    var detail = false, sel = null, sheetTarget = null, historyStack = [], dirty = false;
+    var resortId = "", sheetRows = null, remixLayout = "";
+    var params = new URLSearchParams(location.search);
+    var paramResort = params.get("resort") || "";
 
-    presetSelect.addEventListener("change", () => {
-      if (presetSelect.value) { resortInput.value = presetSelect.value; resortId = findIdByName(presetSelect.value); updateRemixBtn(); draw(); }
-    });
-    resortInput.addEventListener("input", draw);
+    var $ = function(id){ return document.getElementById(id); };
+    var presetSelect = $("presetSelect"), resortInput = $("resortInput");
 
-    document.getElementById("palette").innerHTML = PALETTE.map((d,i) =>
-      `<button class="p-btn" onclick="addItem(${i})">${d.label}</button>`).join("");
-    window.addItem = (i) => {
+    function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+    function key(r,c){ return r + "," + c; }
+    function cellAt(r,c){ return S.cells[key(r,c)] || null; }
+    function itemCount(){ return Object.keys(S.cells).length; }
+    function symOf(it){
+      var all = PALETTE.concat(PALETTE_DETAIL);
+      for (var i=0;i<all.length;i++) if (all[i].kind===it.kind && all[i].shape===it.shape) return all[i].sym;
+      return it.kind==="kicker" ? "▲" : it.kind==="arrow" ? "↓" : it.kind==="other" ? "〜" : "▬";
+    }
+    function toast(msg){
+      var t = $("toast"); t.textContent = msg; t.style.display = "block";
+      clearTimeout(t._timer); t._timer = setTimeout(function(){ t.style.display="none"; }, 3200);
+    }
+    function gaEvent(name, p){ try{ if (window.gtag && !window.__jibuNotrack) gtag("event", name, p || {}); }catch(e){} }
+
+    /* ---------- 履歴・下書き ---------- */
+    function snapshot(){
+      historyStack.push(JSON.stringify(S));
+      if (historyStack.length > 30) historyStack.shift();
+      updateUndoBtn();
+    }
+    function updateUndoBtn(){ $("undoBtn").disabled = !historyStack.length; }
+    function markDirty(){
+      dirty = true;
+      try{ localStorage.setItem(draftKey(), JSON.stringify({ S:S, name:resortInput.value, at:Date.now() })); }catch(e){}
+    }
+    function draftKey(){ return "jibu_layout_draft_" + (paramResort || resortId || "free"); }
+    function clearDraft(){ try{ localStorage.removeItem(draftKey()); }catch(e){} }
+
+    /* ---------- 描画 ---------- */
+    function render(){
+      var heads = $("laneHeads");
+      heads.style.gridTemplateColumns = "repeat(" + S.cols + ",1fr)";
+      heads.innerHTML = S.laneLabels.slice(0,S.cols).map(function(l){ return '<div class="lane-head">' + esc(l) + "</div>"; }).join("");
+      var grid = $("grid");
+      grid.style.gridTemplateColumns = "22px repeat(" + S.cols + ",1fr)";
+      var html = "";
+      for (var r=0;r<S.rows;r++){
+        html += '<div class="row-num">' + (r+1) + "</div>";
+        for (var c=0;c<S.cols;c++){
+          var it = cellAt(r,c);
+          if (!it){
+            html += '<button type="button" class="cell" data-r="'+r+'" data-c="'+c+'" aria-label="'+(r+1)+'ヒット目 '+(c+1)+'レーン 空きマス"><span class="plus">＋</span></button>';
+          } else {
+            var cls = it.shape==="hike" ? "k-hike" : "k-"+it.kind;
+            var meta = [it.size, it.scale && it.scale!=="M" ? it.scale : ""].filter(Boolean).join(" ");
+            html += '<button type="button" class="cell filled '+cls+(sel&&sel.r===r&&sel.c===c?" sel":"")+'" data-r="'+r+'" data-c="'+c+'" aria-label="'+esc(it.name)+'">'
+              + (it.dir ? '<span class="dir">'+(it.dir==="left"?"↙":"↘")+"</span>" : "")
+              + (it.chain && it.chain>1 ? '<span class="chain">×'+it.chain+"</span>" : "")
+              + '<span class="sym">'+esc(symOf(it))+"</span>"
+              + '<span class="nm">'+esc(it.name)+"</span>"
+              + (meta ? '<span class="meta">'+esc(meta)+"</span>" : "")
+              + (it.memo ? '<span class="meta">'+esc(it.memo)+"</span>" : "")
+              + "</button>";
+          }
+        }
+      }
+      grid.innerHTML = html;
+      var k = 0, j = 0;
+      Object.keys(S.cells).forEach(function(kk){ var it=S.cells[kk]; if(it.kind==="kicker")k++; if(["box","rail","tube"].indexOf(it.kind)>=0)j++; });
+      $("countLabel").textContent = itemCount() ? ("キッカー×"+k+" ジブ×"+j) : "";
+      $("addRowBtn").disabled = S.rows >= MAX_ROWS;
+      $("addRowBtn").textContent = S.rows >= MAX_ROWS ? "行は最大"+MAX_ROWS+"行まで" : "＋ 行を追加（現在 "+S.rows+" 行）";
+      renderDetailBox();
+    }
+    function renderDetailBox(){
+      $("detailBox").className = "detail-box" + (detail ? " open" : "");
+      $("modeSimple").className = "mode-btn" + (detail ? "" : " on");
+      $("modeDetail").className = "mode-btn" + (detail ? " on" : "");
+      $("modeNote").textContent = detail
+        ? "詳細モード：列数・レーン見出し・合流/分岐/ハイク帯・アイテム詳細を設定できます。配置はそのまま引き継がれます。"
+        : "空きマス（＋）をタップして置くだけ。配置済みマスをタップすると入替・削除ができます。";
+      if (!detail) return;
+      $("colChips").innerHTML = [1,2,3,4].map(function(n){
+        return '<button type="button" class="chip'+(S.cols===n?" on":"")+'" data-cols="'+n+'">'+n+"列</button>";
+      }).join("");
+      var li = $("laneInputs");
+      li.style.gridTemplateColumns = "repeat(" + S.cols + ",1fr)";
+      li.innerHTML = S.laneLabels.slice(0,S.cols).map(function(l,i){
+        return '<input type="text" maxlength="8" data-lane="'+i+'" value="'+esc(l)+'" placeholder="'+(i+1)+'レーン" aria-label="'+(i+1)+'レーン見出し">';
+      }).join("");
+    }
+
+    /* ---------- ボトムパネル ---------- */
+    function openPanel(html){
+      $("panelInner").innerHTML = html;
+      $("panel").className = "panel open";
+      $("panel").setAttribute("aria-hidden","false");
+      document.body.classList.add("panel-open");
+    }
+    function closePanel(){
+      $("panel").className = "panel";
+      $("panel").setAttribute("aria-hidden","true");
+      document.body.classList.remove("panel-open");
+      sel = null; sheetTarget = null;
+      render();
+    }
+    function panelOpen(){ return $("panel").classList.contains("open"); }
+
+    function openPalette(r,c){
+      sheetTarget = { r:r, c:c }; sel = null; render();
+      var btns = PALETTE.map(function(d,i){
+        return '<button type="button" class="p-btn" data-place="'+i+'"><span class="sym">'+esc(d.sym)+"</span>"+esc(d.name)+"</button>";
+      }).join("");
+      var extra = detail ? '<div class="panel-ttl" style="font-size:11px;color:var(--sub);">詳細アイテム（合流・分岐・ハイク）</div><div class="palette">'
+        + PALETTE_DETAIL.map(function(d,i){
+            return '<button type="button" class="p-btn" data-place-detail="'+i+'"><span class="sym">'+esc(d.sym)+"</span>"+esc(d.name)+"</button>";
+          }).join("") + "</div>" : "";
+      openPanel(
+        '<div class="panel-head"><span class="panel-ttl">'+(r+1)+"ヒット目・"+(c+1)+'レーンに置く</span>'
+        + '<button type="button" class="panel-close" data-close="1">×</button></div>'
+        + '<div class="palette">' + btns + "</div>" + extra
+      );
+    }
+    function place(d){
+      if (!sheetTarget) return;
       snapshot();
-      const d = PALETTE[i];
-      items.push({ kind:d.kind, name:d.name, shape:d.shape, size:"", scale:"M", angle:0, flip:false,
-        x: 540 + (Math.random()*160-80), y: 420 + (items.length * 85) % 620 });
-      selIdx = items.length - 1; renderInspector(); draw();
-    };
-
-    function renderLanes() {
-      document.getElementById("laneChips").innerHTML = [0,1,2,3].map(n =>
-        `<button class="chip ${lanes===n?"on":""}" onclick="setLanes(${n})">${n===0?"OFF":n}</button>`).join(" ");
+      S.cells[key(sheetTarget.r, sheetTarget.c)] = { kind:d.kind, shape:d.shape, name:d.name, size:"", scale:"M", dir:"", chain:1, memo:"" };
+      var placed = { r:sheetTarget.r, c:sheetTarget.c };
+      markDirty(); closePanel();
+      toast(d.name + " を置きました");
+      gaEvent("layout_place", { kind:d.kind });
+      return placed;
     }
-    window.setLanes = (n) => { snapshot(); lanes = n; renderLanes(); draw(); };
-    renderLanes();
 
-    document.getElementById("templateSelect").addEventListener("change", (e) => {
-      const v = e.target.value; e.target.value = "";
-      if (!v) return;
-      if (items.length && !confirm("現在の配置をテンプレで置き換えますか？")) return;
-      snapshot();
-      const mk = (kind,name,shape,x,y,size) => ({kind,name,shape,size:size||"",scale:"M",angle:0,flip:false,x,y});
-      if (v === "straight") { lanes = 1; items = [mk("tube","塩ビ","flat",540,420), mk("box","BOX","flat",540,640), mk("kicker","キッカー","straight",540,880,"6m")]; }
-      if (v === "two") { lanes = 2; items = [mk("arrow","動線","arrow_split",540,340), mk("box","BOX","flat",300,580), mk("rail","レール","down",300,820), mk("kicker","キッカー","straight",780,580,"5m"), mk("kicker","キッカー","straight",780,860,"8m")]; }
-      if (v === "jib3") { lanes = 1; items = [mk("tube","塩ビ","flat",540,380), mk("box","BOX","flat",540,560), mk("rail","レール","flatdown",540,740), mk("kicker","キッカー","straight",540,960,"8m")]; }
-      selIdx = -1; renderLanes(); renderInspector(); draw();
-    });
-
-    function esc(s){ return String(s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-    function renderInspector() {
-      const el = document.getElementById("inspector");
-      const it = items[selIdx];
-      if (!it) { el.className = "inspector"; el.innerHTML = ""; return; }
-      el.className = "inspector open";
-      const shapeChips = (SHAPES[it.kind] || SHAPES.other).map(([v,l]) =>
-        `<button class="chip ${it.shape===v?"on":""}" onclick="setField('shape','${v}')">${l}</button>`).join("");
-      const otherChips = it.kind === "other" ? ["ウェーブ","ウォール","バンク","スパイン"].map(n =>
-        `<button class="chip" onclick="setField('name','${n}')">${n}</button>`).join("") : "";
-      el.innerHTML = `
-        <div class="ttl">選択中: ${esc(it.name)}</div>
-        <div class="chips">${shapeChips}</div>
-        ${otherChips ? `<div class="chips">${otherChips}</div>` : ""}
-        <div class="row">
-          <input id="inspName" maxlength="28" value="${esc(it.name)}" placeholder="名称">
-          <input id="inspSize" maxlength="16" value="${esc(it.size)}" placeholder="サイズ 例:8m">
-        </div>
-        <div class="chips">${["3m","5m","8m","10m+"].map(s=>`<button class="chip" onclick="setField('size','${s}')">${s}</button>`).join("")}
-          ${["S","M","L"].map(s=>`<button class="chip ${it.scale===s?"on":""}" onclick="setField('scale','${s}')">${s}</button>`).join("")}</div>
-        <div class="chips">
-          <button class="chip" onclick="rotate(-15)">↺ -15°</button>
-          <button class="chip" onclick="rotate(15)">↻ +15°</button>
-          <button class="chip" onclick="setField('angle',0)">0°</button>
-          <button class="chip ${it.flip?"on":""}" onclick="toggleFlip()">⇄ 左右反転</button>
-          <button class="chip" onclick="duplicate()">📋 複製</button>
-          <button class="chip" onclick="removeItem()">🗑️ 削除</button>
-        </div>`;
-      document.getElementById("inspName").addEventListener("change", e => setField("name", e.target.value.slice(0,28)));
-      document.getElementById("inspSize").addEventListener("change", e => setField("size", e.target.value.slice(0,16)));
-    }
-    window.setField = (k,v) => { if (!items[selIdx]) return; snapshot(); items[selIdx][k] = v; renderInspector(); draw(); };
-    window.rotate = (d) => { if (!items[selIdx]) return; snapshot(); const it = items[selIdx]; it.angle = ((it.angle + d + 180) % 360 + 360) % 360 - 180; draw(); };
-    window.toggleFlip = () => { if (!items[selIdx]) return; snapshot(); items[selIdx].flip = !items[selIdx].flip; renderInspector(); draw(); };
-    window.duplicate = () => { const it = items[selIdx]; if (!it) return; snapshot(); items.push({...it, x:Math.min(950,it.x+60), y:Math.min(1120,it.y+60)}); selIdx = items.length-1; renderInspector(); draw(); };
-    window.removeItem = () => { if (selIdx<0) return; snapshot(); items.splice(selIdx,1); selIdx=-1; renderInspector(); draw(); };
-
-    function getPos(e) {
-      const rect = canvas.getBoundingClientRect();
-      const pt = e.touches ? e.touches[0] : e;
-      return { x:(pt.clientX-rect.left)*(canvas.width/rect.width), y:(pt.clientY-rect.top)*(canvas.height/rect.height) };
-    }
-    canvas.addEventListener("pointerdown", (e) => {
-      const p = getPos(e); dragIdx = -1;
-      for (let i = items.length-1; i >= 0; i--) {
-        if (Math.hypot(items[i].x-p.x, items[i].y-p.y) < 110) { dragIdx = i; selIdx = i; snapshot(); break; }
+    function openBar(r,c){
+      sel = { r:r, c:c }; sheetTarget = null; render();
+      var it = cellAt(r,c); if (!it){ closePanel(); return; }
+      var scaleBtns = ["S","M","L"].map(function(s){
+        return '<button type="button" class="bar-btn'+(it.scale===s?" on":"")+'" data-scale="'+s+'">'+s+"</button>";
+      }).join("");
+      var moveBtns = [["up","↑"],["down","↓"],["left","←"],["right","→"]].map(function(m){
+        var nr = r + (m[0]==="up"?-1:m[0]==="down"?1:0), nc = c + (m[0]==="left"?-1:m[0]==="right"?1:0);
+        var dis = (nr<0||nr>=S.rows||nc<0||nc>=S.cols) ? " disabled" : "";
+        return '<button type="button" class="bar-btn" data-move="'+m[0]+'" aria-label="'+m[0]+'へ入替"'+dis+">"+m[1]+"</button>";
+      }).join("");
+      var detailHtml = "";
+      if (detail){
+        var shapeChips = (SHAPES[it.kind] || SHAPES.other).map(function(s){
+          return '<button type="button" class="chip'+(it.shape===s[0]?" on":"")+'" data-shape="'+s[0]+'">'+esc(s[1])+"</button>";
+        }).join("");
+        var dirChips = DIRS.map(function(d){
+          return '<button type="button" class="chip'+((it.dir||"")===d[0]?" on":"")+'" data-dir="'+d[0]+'">'+esc(d[1])+"</button>";
+        }).join("");
+        detailHtml = '<div class="detail-fields open">'
+          + '<div class="chips">' + shapeChips + "</div>"
+          + '<div class="row"><input type="text" id="fName" maxlength="20" value="'+esc(it.name)+'" placeholder="名称" aria-label="名称">'
+          + '<input type="text" id="fSize" maxlength="12" value="'+esc(it.size)+'" placeholder="サイズ 例:8m" aria-label="サイズ詳細"></div>'
+          + '<div class="chips">' + ["3m","5m","8m","10m+"].map(function(s){ return '<button type="button" class="chip" data-size="'+s+'">'+s+"</button>"; }).join("") + "</div>"
+          + '<div class="bar"><span class="lbl">向き</span>' + dirChips + "</div>"
+          + '<div class="bar"><span class="lbl">連続ヒット</span>'
+          + '<button type="button" class="bar-btn" data-chain="-1">−</button><span style="font-weight:900;min-width:34px;text-align:center;">×'+(it.chain||1)+'</span>'
+          + '<button type="button" class="bar-btn" data-chain="1">＋</button></div>'
+          + '<input type="text" id="fMemo" maxlength="24" value="'+esc(it.memo)+'" placeholder="短いメモ（例:着地フラット）" aria-label="メモ">'
+          + "</div>";
       }
-      if (dragIdx < 0) selIdx = -1;
-      renderInspector(); draw();
-    });
-    canvas.addEventListener("pointermove", (e) => {
-      if (dragIdx < 0) return;
-      const p = getPos(e);
-      items[dragIdx].x = Math.max(110, Math.min(970, p.x));
-      items[dragIdx].y = Math.max(250, Math.min(1140, p.y));
-      draw();
-    });
-    window.addEventListener("pointerup", () => { dragIdx = -1; });
-
-    function colorOf(kind){ const d = PALETTE.find(x=>x.kind===kind); return d ? d.color : "#a78bfa"; }
-    function drawItem(it, selected) {
-      const s = it.scale === "S" ? 0.75 : it.scale === "L" ? 1.3 : 1;
-      ctx.save();
-      ctx.translate(it.x, it.y);
-      ctx.rotate(it.angle * Math.PI / 180);
-      if (it.flip) ctx.scale(-1, 1);
-      ctx.strokeStyle = colorOf(it.kind); ctx.fillStyle = "rgba(22,24,32,0.92)"; ctx.lineWidth = selected ? 8 : 5;
-      const w = 250*s, hh = 80*s;
-      ctx.beginPath();
-      if (it.kind === "arrow") {
-        ctx.moveTo(0, -70*s);
-        if (it.shape === "arrow_left") ctx.quadraticCurveTo(-70*s, 0, -40*s, 70*s);
-        else if (it.shape === "arrow_right") ctx.quadraticCurveTo(70*s, 0, 40*s, 70*s);
-        else if (it.shape === "arrow_split") { ctx.moveTo(0,-70*s); ctx.quadraticCurveTo(-60*s,10*s,-70*s,70*s); ctx.moveTo(0,-70*s); ctx.quadraticCurveTo(60*s,10*s,70*s,70*s); }
-        else ctx.lineTo(0, 70*s);
-        ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(-16*s, 48*s); ctx.lineTo(0, 76*s); ctx.lineTo(16*s, 48*s); ctx.stroke();
-      } else if (it.kind === "kicker") {
-        ctx.moveTo(-w/2, hh/2);
-        if (it.shape === "hip") ctx.quadraticCurveTo(0, -hh, w/2, hh/2);
-        else if (it.shape === "spine") { ctx.lineTo(0, -hh/2); ctx.lineTo(w/2, hh/2); }
-        else if (it.shape === "stepup") { ctx.lineTo(-w/6, -hh/4); ctx.lineTo(w/6, -hh/4); ctx.lineTo(w/2, hh/2); }
-        else ctx.quadraticCurveTo(w/6, hh/2, w/2, -hh/2);
-        ctx.lineTo(w/2, hh/2); ctx.closePath(); ctx.fill(); ctx.stroke();
-      } else {
-        const lift = it.shape === "down" ? 26 : it.shape === "up" ? -26 : 0;
-        ctx.moveTo(-w/2, -hh/4 - lift);
-        if (it.shape === "rainbow") ctx.quadraticCurveTo(0, -hh, w/2, -hh/4);
-        else if (it.shape === "kink") { ctx.lineTo(0, -hh/4); ctx.lineTo(w/2, -hh/4 + 30); }
-        else if (it.shape === "flatdown") { ctx.lineTo(0, -hh/4); ctx.lineTo(w/2, -hh/4 + 34); }
-        else if (it.shape === "curve") ctx.quadraticCurveTo(0, hh/2, w/2, -hh/4);
-        else ctx.lineTo(w/2, -hh/4 + lift);
-        ctx.lineTo(w/2, hh/2); ctx.lineTo(-w/2, hh/2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      openPanel(
+        '<div class="panel-head"><span class="panel-ttl">'+esc(symOf(it))+" "+esc(it.name)+"（"+(r+1)+"ヒット目・"+(c+1)+'レーン）</span>'
+        + '<button type="button" class="panel-close" data-close="1">×</button></div>'
+        + '<div class="bar"><span class="lbl">サイズ</span>' + scaleBtns
+        + '<span class="lbl">入替</span>' + moveBtns
+        + '<button type="button" class="bar-btn danger" data-del="1">削除</button></div>'
+        + detailHtml
+      );
+      if (detail){
+        var bind = function(id, field, max){
+          var el = $(id); if (!el) return;
+          el.addEventListener("change", function(){
+            if (!sel) return; snapshot();
+            var cur = cellAt(sel.r, sel.c); if (!cur) return;
+            cur[field] = el.value.slice(0, max); markDirty(); render();
+          });
+        };
+        bind("fName","name",20); bind("fSize","size",12); bind("fMemo","memo",24);
       }
-      ctx.restore();
-      ctx.fillStyle = "#fff"; ctx.font = "bold 30px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(it.name + (it.size ? " " + it.size : ""), it.x, it.y + 68*s);
-      ctx.textAlign = "left";
     }
-    function draw() {
-      ctx.fillStyle = "#0b1120"; ctx.fillRect(0,0,1080,1350);
-      ctx.strokeStyle = "rgba(255,255,255,0.06)"; ctx.lineWidth = 2;
-      for (let y = 260; y <= 1160; y += 100) { ctx.beginPath(); ctx.moveTo(60,y); ctx.lineTo(1020,y); ctx.stroke(); }
-      if (lanes > 0) {
-        ctx.strokeStyle = "rgba(0,240,255,0.35)"; ctx.setLineDash([14,12]); ctx.lineWidth = 3;
-        for (let i = 1; i < lanes; i++) { const x = 60 + 960*i/lanes; ctx.beginPath(); ctx.moveTo(x,250); ctx.lineTo(x,1170); ctx.stroke(); }
-        ctx.setLineDash([]);
-        ctx.fillStyle = "rgba(0,240,255,0.8)"; ctx.font = "bold 26px sans-serif";
-        ctx.fillText("START ↓", 60, 282); ctx.fillText("GOAL", 60, 1158);
-      }
-      const kCnt = items.filter(i=>i.kind==="kicker").length;
-      const jCnt = items.filter(i=>["box","rail","tube"].includes(i.kind)).length;
-      const today = new Date().toLocaleDateString("ja-JP");
-      ctx.fillStyle = "#00f0ff"; ctx.font = "bold 30px sans-serif";
-      ctx.fillText(`PARK LAYOUT  |  ${today}`, 60, 88);
-      ctx.fillStyle = "#fff"; ctx.font = "900 56px sans-serif";
-      ctx.fillText(resortInput.value || "ゲレンデ名", 60, 160);
-      ctx.fillStyle = "#00ff88"; ctx.font = "bold 30px sans-serif";
-      ctx.fillText(`🚀 KICKER x${kCnt}   🛹 JIB x${jCnt}`, 60, 218);
-      items.forEach((it,i) => drawItem(it, i === selIdx));
-      ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.font = "bold 30px sans-serif";
-      ctx.fillText(`${resortInput.value || "ゲレンデ"}  ${today}  #じぶのすけ`, 60, 1265);
-    }
+    function refreshBar(){ if (sel) openBar(sel.r, sel.c); }
 
-    function findIdByName(name){ if (!sheetRows) return ""; const r = sheetRows.find(x=>x[2]===name); return r ? r[0] : ""; }
-    function updateRemixBtn() {
-      remixLayout = "";
-      if (sheetRows && resortId) { const r = sheetRows.find(x=>x[0]===resortId); if (r) remixLayout = r[15] || ""; }
-      document.getElementById("remixBtn").style.display = remixLayout ? "" : "none";
-    }
-    window.loadRemix = () => {
-      if (!remixLayout) return;
-      try {
-        const parsed = JSON.parse(remixLayout);
-        const raw = Array.isArray(parsed) ? parsed : (parsed.items || []);
+    /* ---------- 操作 ---------- */
+    $("grid").addEventListener("click", function(e){
+      var btn = e.target.closest(".cell"); if (!btn) return;
+      var r = Number(btn.dataset.r), c = Number(btn.dataset.c);
+      if (cellAt(r,c)) openBar(r,c); else openPalette(r,c);
+    });
+    $("panelInner").addEventListener("click", function(e){
+      var t = e.target.closest("button"); if (!t) return;
+      if (t.dataset.close){ closePanel(); return; }
+      if (t.dataset.place != null){ place(PALETTE[Number(t.dataset.place)]); return; }
+      if (t.dataset.placeDetail != null){ place(PALETTE_DETAIL[Number(t.dataset.placeDetail)]); return; }
+      if (!sel) return;
+      var it = cellAt(sel.r, sel.c); if (!it) return;
+      if (t.dataset.scale){ snapshot(); it.scale = t.dataset.scale; markDirty(); render(); refreshBar(); return; }
+      if (t.dataset.move){
+        var dr = t.dataset.move==="up"?-1:t.dataset.move==="down"?1:0;
+        var dc = t.dataset.move==="left"?-1:t.dataset.move==="right"?1:0;
+        var nr = sel.r+dr, nc = sel.c+dc;
+        if (nr<0||nr>=S.rows||nc<0||nc>=S.cols) return;
         snapshot();
-        lanes = Array.isArray(parsed) ? 1 : ([0,1,2,3].includes(parsed.lanes) ? parsed.lanes : 1);
-        items = raw.map(it => {
-          const kind = ["kicker","box","rail","tube","other","arrow"].includes(it.kind) ? it.kind : "other";
-          const d = PALETTE.find(x=>x.kind===kind);
-          return { kind, name:String(it.name||d.name).slice(0,28), shape:it.shape||d.shape,
-            size:String(it.size||"").slice(0,16), scale:["S","M","L"].includes(it.scale)?it.scale:"M",
-            angle:Number(it.angle)||0, flip:Boolean(it.flip),
-            x:Math.max(110,Math.min(970,Number(it.x)||540)), y:Math.max(250,Math.min(1140,Number(it.y)||600)) };
-        }).slice(0,40);
-        selIdx = -1; renderLanes(); renderInspector(); draw();
-      } catch(e) { alert("前回配置を読み込めませんでした"); }
-    };
-    async function loadSheet() {
-      try {
-        const res = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=tsv&gid=${SHEET_GID}`);
-        const text = await res.text();
-        sheetRows = text.trim().split(/\r?\n/).slice(1).map(l=>l.split("\t"));
-        const byId = sheetRows.find(r=>r[0]===paramResort);
-        const byName = sheetRows.find(r=>r[2]===paramResort);
-        const row = byId || byName;
-        if (row) { resortId = row[0]; resortInput.value = row[2]; presetSelect.value = row[2]; }
-        else if (paramResort) { resortInput.value = paramResort; presetSelect.value = paramResort; }
-        if (paramResort) document.getElementById("linkedBadge").style.display = "inline-block";
-        updateRemixBtn();
-        if (params.get("remix") === "1" && remixLayout) loadRemix();
-        draw();
-      } catch(e) { /* オフライン時は手動のみ */ }
-    }
-    if (paramResort) { resortInput.value = paramResort; presetSelect.value = paramResort; document.getElementById("linkedBadge").style.display = "inline-block"; }
-    loadSheet();
+        var other = cellAt(nr,nc);
+        S.cells[key(nr,nc)] = it;
+        if (other) S.cells[key(sel.r,sel.c)] = other; else delete S.cells[key(sel.r,sel.c)];
+        sel = { r:nr, c:nc }; markDirty(); render(); refreshBar(); return;
+      }
+      if (t.dataset.del){ snapshot(); delete S.cells[key(sel.r,sel.c)]; markDirty(); closePanel(); toast("削除しました（1つ戻すで復元できます）"); return; }
+      if (t.dataset.shape){ snapshot(); it.shape = t.dataset.shape; markDirty(); render(); refreshBar(); return; }
+      if (t.dataset.dir != null){ snapshot(); it.dir = t.dataset.dir; markDirty(); render(); refreshBar(); return; }
+      if (t.dataset.size){ snapshot(); it.size = t.dataset.size; markDirty(); render(); refreshBar(); return; }
+      if (t.dataset.chain){
+        snapshot();
+        it.chain = Math.max(1, Math.min(9, (it.chain||1) + Number(t.dataset.chain)));
+        markDirty(); render(); refreshBar(); return;
+      }
+    });
 
-    function clientId() {
-      try {
-        let id = localStorage.getItem("jibu_cid");
-        if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : "cid"+Date.now()); localStorage.setItem("jibu_cid", id); }
-        return id;
-      } catch(e) { return "cid"+Date.now(); }
+    $("modeSimple").addEventListener("click", function(){ detail = false; closePanel(); render(); });
+    $("modeDetail").addEventListener("click", function(){ detail = true; closePanel(); render(); toast("詳細モードON：列数・見出し・詳細設定が使えます"); });
+    $("addRowBtn").addEventListener("click", function(){
+      if (S.rows >= MAX_ROWS) return;
+      snapshot(); S.rows++; markDirty(); render();
+    });
+    $("undoBtn").addEventListener("click", function(){
+      var s = historyStack.pop(); if (!s) return;
+      try{ S = normalizeState(JSON.parse(s)); }catch(e){ return; }
+      sel = null; sheetTarget = null; closePanel(); markDirty(); render(); updateUndoBtn();
+    });
+    $("clearBtn").addEventListener("click", function(){
+      if (!itemCount()){ clearDraft(); toast("配置は空です"); return; }
+      if (!confirm("配置をすべて消去しますか？（1つ戻すで復元できます）")) return;
+      snapshot(); S.cells = {}; markDirty(); closePanel(); render();
+    });
+    $("detailBox").addEventListener("click", function(e){
+      var t = e.target.closest("[data-cols]"); if (!t) return;
+      setCols(Number(t.dataset.cols));
+    });
+    $("detailBox").addEventListener("change", function(e){
+      var t = e.target.closest("[data-lane]"); if (!t) return;
+      snapshot();
+      S.laneLabels[Number(t.dataset.lane)] = t.value.slice(0,8);
+      markDirty(); render();
+    });
+    function setCols(n){
+      if (n === S.cols || n < 1 || n > MAX_COLS) return;
+      var next = JSON.parse(JSON.stringify(S));
+      var overflow = [];
+      Object.keys(next.cells).forEach(function(kk){
+        var p = kk.split(","), r = Number(p[0]), c = Number(p[1]);
+        if (c >= n){ overflow.push(next.cells[kk]); delete next.cells[kk]; }
+      });
+      next.cols = n;
+      next.laneLabels = next.laneLabels.slice(0,n);
+      while (next.laneLabels.length < n) next.laneLabels.push("");
+      /* はみ出したアイテムは空きマスへ退避（消さない）。入らなければ行を足す */
+      for (var i=0;i<overflow.length;i++){
+        var placed = false;
+        for (var r=0;r<next.rows && !placed;r++)
+          for (var c=0;c<n && !placed;c++)
+            if (!next.cells[key(r,c)]){ next.cells[key(r,c)] = overflow[i]; placed = true; }
+        if (!placed && next.rows < MAX_ROWS){ next.rows++; next.cells[key(next.rows-1,0)] = overflow[i]; placed = true; }
+        if (!placed){ toast("空きマスが足りないため列数を減らせません"); return; }
+      }
+      snapshot(); S = next; markDirty(); closePanel(); render();
     }
-    window.saveLayout = async () => {
-      if (!items.length) { alert("アイテムを配置してください"); return; }
+
+    /* ---------- 保存形式 v3（単一形式）＋旧GAS互換 ---------- */
+    function serialize(){
+      var cells = [], items = [];
+      Object.keys(S.cells).sort().forEach(function(kk){
+        var p = kk.split(","), r = Number(p[0]), c = Number(p[1]), it = S.cells[kk];
+        var cell = { r:r, c:c, kind:it.kind, shape:it.shape, name:it.name, scale:it.scale || "M" };
+        if (it.size) cell.size = it.size;
+        if (it.dir) cell.dir = it.dir;
+        if (it.chain && it.chain > 1) cell.chain = it.chain;
+        if (it.memo) cell.memo = it.memo;
+        cells.push(cell);
+        /* 旧形式(v2)しか知らない保存先でも位置が残るよう座標も併記する */
+        items.push({ kind:it.kind, shape:it.shape, name:it.name, size:it.size || "", scale:it.scale || "M",
+          angle: it.dir==="left" ? -20 : it.dir==="right" ? 20 : 0, flip: it.dir==="left",
+          x: Math.round(60 + 960*(c+0.5)/S.cols), y: Math.round(250 + 92*(r+0.5)) });
+      });
+      return { v:3, cols:S.cols, rows:S.rows, laneLabels:S.laneLabels.slice(0,S.cols),
+               lanes: Math.min(S.cols,3), cells:cells, items:items };
+    }
+    function sanitizeItem(raw){
+      if (!raw || typeof raw !== "object") return null;
+      var kinds = ["kicker","box","rail","tube","other","arrow"];
+      var kind = kinds.indexOf(raw.kind) >= 0 ? raw.kind : "other";
+      var shapes = (SHAPES[kind] || []).map(function(s){ return s[0]; });
+      var shape = shapes.indexOf(raw.shape) >= 0 ? raw.shape
+        : kind==="kicker" ? "straight" : kind==="arrow" ? "arrow_straight" : kind==="other" ? "other" : "flat";
+      return {
+        kind:kind, shape:shape,
+        name:String(raw.name || (kind==="arrow" ? "動線" : "アイテム")).slice(0,20),
+        size:String(raw.size || "").slice(0,12),
+        scale:["S","M","L"].indexOf(raw.scale) >= 0 ? raw.scale : "M",
+        dir:["left","right"].indexOf(raw.dir) >= 0 ? raw.dir : "",
+        chain:Math.max(1, Math.min(9, Number(raw.chain) || 1)),
+        memo:String(raw.memo || "").slice(0,24)
+      };
+    }
+    function normalizeState(o){
+      var st = { cols:3, rows:5, laneLabels:["","",""], cells:{} };
+      if (!o || typeof o !== "object") return st;
+      st.cols = Math.max(1, Math.min(MAX_COLS, Number(o.cols) || 3));
+      st.rows = Math.max(1, Math.min(MAX_ROWS, Number(o.rows) || 5));
+      st.laneLabels = [];
+      for (var i=0;i<st.cols;i++) st.laneLabels.push(String((o.laneLabels||[])[i] || "").slice(0,8));
+      var cells = o.cells && typeof o.cells === "object" && !Array.isArray(o.cells) ? o.cells : {};
+      Object.keys(cells).slice(0,40).forEach(function(kk){
+        var p = kk.split(","), r = Number(p[0]), c = Number(p[1]);
+        if (!(r>=0 && r<st.rows && c>=0 && c<st.cols)) return;
+        var it = sanitizeItem(cells[kk]); if (it) st.cells[key(r,c)] = it;
+      });
+      return st;
+    }
+    /* 旧形式(v1配列 / v2 {lanes,items:[{x,y}]})をグリッドへ量子化して読む。壊れたJSONでも落ちない */
+    function parseLayout(json){
+      var parsed;
+      try{ parsed = JSON.parse(json); }catch(e){ return null; }
+      if (!parsed) return null;
+      if (parsed.v === 3 && Array.isArray(parsed.cells)){
+        var st = { cols:Math.max(1,Math.min(MAX_COLS,Number(parsed.cols)||3)),
+                   rows:Math.max(1,Math.min(MAX_ROWS,Number(parsed.rows)||5)),
+                   laneLabels:[], cells:{} };
+        for (var i=0;i<st.cols;i++) st.laneLabels.push(String((parsed.laneLabels||[])[i]||"").slice(0,8));
+        parsed.cells.slice(0,40).forEach(function(raw){
+          if (!raw) return;
+          var r = Number(raw.r), c = Number(raw.c);
+          if (!(r>=0 && r<st.rows && c>=0 && c<st.cols)) return;
+          if (st.cells[key(r,c)]) return;
+          var it = sanitizeItem(raw); if (it) st.cells[key(r,c)] = it;
+        });
+        return Object.keys(st.cells).length ? st : null;
+      }
+      var rawItems = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : null);
+      if (!rawItems || !rawItems.length) return null;
+      var cols = [1,2,3].indexOf(Number(parsed.lanes)) >= 0 ? Number(parsed.lanes) : 3;
+      var placed = rawItems.slice(0,40).map(function(raw){
+        var it = sanitizeItem(raw); if (!it) return null;
+        var x = Number(raw.x), y = Number(raw.y);
+        var c = isFinite(x) ? Math.max(0, Math.min(cols-1, Math.floor((x-60)/960*cols))) : 0;
+        var r = isFinite(y) ? Math.max(0, Math.min(MAX_ROWS-1, Math.floor((y-250)/92))) : 0;
+        return { r:r, c:c, it:it };
+      }).filter(Boolean);
+      if (!placed.length) return null;
+      var rows = Math.max(5, Math.min(MAX_ROWS, Math.max.apply(null, placed.map(function(p){ return p.r; })) + 1));
+      var st2 = { cols:cols, rows:rows, laneLabels:[], cells:{} };
+      for (var j=0;j<cols;j++) st2.laneLabels.push("");
+      placed.forEach(function(p){
+        var r = p.r, c = p.c, guard = 0;
+        while (st2.cells[key(r,c)] && guard++ < MAX_ROWS*MAX_COLS){
+          c++; if (c >= cols){ c = 0; r++; }
+          if (r >= MAX_ROWS){ r = MAX_ROWS-1; c = cols-1; break; }
+        }
+        if (!st2.cells[key(r,c)]) st2.cells[key(r,c)] = p.it;
+      });
+      return st2;
+    }
+
+    /* ---------- ゲレンデ連携 ---------- */
+    function findIdByName(name){
+      if (!sheetRows) return "";
+      for (var i=0;i<sheetRows.length;i++) if (sheetRows[i][2] === name) return sheetRows[i][0];
+      return "";
+    }
+    function updateRemixBtn(){
+      remixLayout = "";
+      if (sheetRows && resortId){
+        for (var i=0;i<sheetRows.length;i++) if (sheetRows[i][0] === resortId){ remixLayout = sheetRows[i][15] || ""; break; }
+      }
+      $("remixBtn").style.display = remixLayout ? "" : "none";
+    }
+    $("remixBtn").addEventListener("click", function(){
+      var st = parseLayout(remixLayout);
+      if (!st){ toast("前回配置を読み込めませんでした"); return; }
+      if (itemCount() && !confirm("現在の配置を前回の配置で置き換えますか？")) return;
+      snapshot(); S = st; markDirty(); closePanel(); render();
+      toast("前回の配置を読み込みました");
+    });
+    presetSelect.addEventListener("change", function(){
+      if (!presetSelect.value) return;
+      resortInput.value = presetSelect.value;
+      resortId = findIdByName(presetSelect.value);
+      updateRemixBtn();
+    });
+    resortInput.addEventListener("input", function(){ if (dirty) markDirty(); });
+
+    function loadSheet(){
+      fetch("https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/export?format=tsv&gid=" + SHEET_GID)
+        .then(function(res){ return res.text(); })
+        .then(function(text){
+          sheetRows = text.trim().split(/\r?\n/).slice(1).map(function(l){ return l.split("\t"); })
+            .filter(function(r){ return r[0] && r[2]; });
+          /* 一覧はシートから作る（ゲレンデ追加に自動追随） */
+          var cur = resortInput.value;
+          presetSelect.innerHTML = '<option value="">ゲレンデを選択</option>' + sheetRows.map(function(r){
+            return '<option value="'+esc(r[2])+'">'+esc(r[2])+(r[1] ? "（"+esc(r[1])+"）" : "")+"</option>";
+          }).join("");
+          var row = null;
+          sheetRows.forEach(function(r){ if (r[0] === paramResort || r[2] === paramResort) row = r; });
+          if (row){ resortId = row[0]; resortInput.value = row[2]; presetSelect.value = row[2]; }
+          else { presetSelect.value = cur; resortId = findIdByName(resortInput.value); }
+          if (paramResort) $("linkedBadge").style.display = "inline-block";
+          updateRemixBtn();
+          if (params.get("remix") === "1" && remixLayout && !itemCount()){
+            var st = parseLayout(remixLayout);
+            if (st){ S = st; render(); }
+          }
+        })
+        .catch(function(){ /* オフライン時は手動入力のみ */ });
+    }
+
+    /* ---------- 保存・書き出し・共有 ---------- */
+    function clientId(){
+      try{
+        var id = localStorage.getItem("jibu_cid");
+        if (!id){ id = (crypto.randomUUID ? crypto.randomUUID() : "cid"+Date.now()); localStorage.setItem("jibu_cid", id); }
+        return id;
+      }catch(e){ return "cid"+Date.now(); }
+    }
+    $("saveBtn").addEventListener("click", function(){
+      if (!itemCount()){ toast("アイテムを配置してください"); return; }
       if (!resortId) resortId = findIdByName(resortInput.value);
-      if (!resortId) { alert("ゲレンデを選択してください（保存には一覧からの選択が必要です）"); return; }
-      const payload = { resort_id: resortId, status: "OPEN", client_id: clientId(),
-        layout_json: JSON.stringify({ v:2, lanes, items }) };
-      try {
-        await fetch(GAS_WEBAPP_URL, { method:"POST", mode:"no-cors",
-          headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
-        alert("配置を保存しました（反映まで少し時間がかかる場合があります）");
-      } catch(e) { alert("保存に失敗しました。通信環境を確認してください"); }
-    };
-    window.exportPng = () => {
-      draw();
-      const url = canvas.toDataURL("image/png");
-      document.getElementById("previewImg").src = url;
-      document.getElementById("previewModal").classList.add("open");
-      const a = document.createElement("a");
-      a.href = url; a.download = `jibunosuke_${resortInput.value || "park"}.png`; a.click();
-    };
-    window.shareToX = () => {
-      const name = (resortInput.value || "ゲレンデ").replace(/\s+/g, "");
-      const kCnt = items.filter(i=>i.kind==="kicker").length;
-      const jCnt = items.filter(i=>["box","rail","tube"].includes(i.kind)).length;
-      const id = resortId || paramResort;
-      const directUrl = id ? `https://underzonecamelkeeper.github.io/jibunosuke/?resort=${encodeURIComponent(id)}` : "https://underzonecamelkeeper.github.io/jibunosuke/";
-      const text = `本日のパークレイアウト！\nキッカーx${kCnt} / ジブx${jCnt}\n${directUrl}\n#じぶのすけ #${name} #スノボ`;
-      window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank");
-    };
-    draw();
+      if (!resortId){ toast("保存にはゲレンデ一覧からの選択が必要です"); return; }
+      var payload = { resort_id:resortId, status:"OPEN", client_id:clientId(),
+                      layout_json: JSON.stringify(serialize()) };
+      $("saveBtn").disabled = true;
+      fetch(GAS_WEBAPP_URL, { method:"POST", mode:"no-cors",
+        headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(payload) })
+        .then(function(){
+          dirty = false; clearDraft();
+          toast("配置を保存しました（本体への反映まで少し時間がかかる場合があります）");
+          gaEvent("layout_save", { resort_id:resortId, items:itemCount() });
+        })
+        .catch(function(){ toast("保存に失敗しました。通信環境を確認してください"); })
+        .then(function(){ $("saveBtn").disabled = false; });
+    });
+
+    function fitFont(ctx, text, maxW, startPx, weight){
+      var px = startPx;
+      ctx.font = (weight||"900") + " " + px + "px sans-serif";
+      while (ctx.measureText(text).width > maxW && px > 14){
+        px -= 2; ctx.font = (weight||"900") + " " + px + "px sans-serif";
+      }
+      return px;
+    }
+    function drawExport(){
+      var canvas = $("exportCanvas"), ctx = canvas.getContext("2d");
+      var W = 1080, H = 1350;
+      ctx.fillStyle = "#EDE9DF"; ctx.fillRect(0,0,W,H);
+      ctx.strokeStyle = "#111"; ctx.lineWidth = 6; ctx.strokeRect(18,18,W-36,H-36);
+      var today = new Date().toLocaleDateString("ja-JP");
+      ctx.fillStyle = "#111"; ctx.textAlign = "left";
+      ctx.font = "900 30px sans-serif";
+      ctx.fillText("PARK LAYOUT | " + today, 56, 84);
+      var name = resortInput.value || "ゲレンデ名";
+      fitFont(ctx, name, W-112, 64);
+      ctx.fillText(name, 56, 152);
+      var k=0,j=0;
+      Object.keys(S.cells).forEach(function(kk){ var it=S.cells[kk]; if(it.kind==="kicker")k++; if(["box","rail","tube"].indexOf(it.kind)>=0)j++; });
+      ctx.font = "800 30px sans-serif";
+      ctx.fillText("キッカー×"+k+"　ジブ×"+j+"　全"+itemCount()+"点", 56, 200);
+      /* 斜面エリア */
+      var ax=56, ay=228, aw=W-112, ah=H-228-96;
+      ctx.fillStyle = "#F7F5EF"; ctx.fillRect(ax,ay,aw,ah);
+      ctx.strokeStyle = "#111"; ctx.lineWidth = 4; ctx.strokeRect(ax,ay,aw,ah);
+      ctx.strokeStyle = "rgba(120,113,100,.25)"; ctx.lineWidth = 2;
+      for (var i=1;i<8;i++){
+        ctx.beginPath();
+        ctx.moveTo(ax, ay + ah*i/8);
+        ctx.bezierCurveTo(ax+aw*.3, ay+ah*i/8-26, ax+aw*.7, ay+ah*i/8+26, ax+aw, ay+ah*i/8-10);
+        ctx.stroke();
+      }
+      var labelH = S.laneLabels.some(Boolean) ? 44 : 8;
+      var headH = 40 + labelH;
+      var cellW = aw / S.cols, cellH = (ah - headH - 40) / S.rows;
+      ctx.fillStyle = "#4B5563"; ctx.font = "900 26px sans-serif";
+      ctx.fillText("START ↓", ax+14, ay+34);
+      ctx.textAlign = "right"; ctx.fillText("GOAL", ax+aw-14, ay+ah-14); ctx.textAlign = "left";
+      for (var c=0;c<S.cols;c++){
+        var lx = ax + cellW*c;
+        if (c>0){
+          ctx.strokeStyle = "rgba(17,17,17,.35)"; ctx.setLineDash([10,8]); ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(lx, ay+headH); ctx.lineTo(lx, ay+ah-40); ctx.stroke(); ctx.setLineDash([]);
+        }
+        if (S.laneLabels[c]){
+          ctx.fillStyle = "#111";
+          fitFont(ctx, S.laneLabels[c], cellW-16, 28);
+          ctx.textAlign = "center";
+          ctx.fillText(S.laneLabels[c], lx+cellW/2, ay+40+30);
+          ctx.textAlign = "left";
+        }
+      }
+      var band = { kicker:"#22C55E", box:"#FACC15", rail:"#FACC15", tube:"#FACC15", other:"#A78BFA", arrow:"#0284C7" };
+      for (var r=0;r<S.rows;r++) for (var cc=0;cc<S.cols;cc++){
+        var x = ax + cellW*cc + 8, y = ay + headH + cellH*r + 6, w = cellW-16, h = cellH-12;
+        var it = cellAt(r,cc);
+        if (!it){
+          ctx.strokeStyle = "rgba(17,17,17,.18)"; ctx.setLineDash([6,6]); ctx.lineWidth = 2;
+          ctx.strokeRect(x,y,w,h); ctx.setLineDash([]);
+          continue;
+        }
+        ctx.fillStyle = it.shape==="hike" ? "#FFF3E0" : "#FFFFFF";
+        ctx.fillRect(x,y,w,h);
+        ctx.strokeStyle = "#111"; ctx.lineWidth = 3; ctx.strokeRect(x,y,w,h);
+        ctx.fillStyle = it.shape==="hike" ? "#FB923C" : (band[it.kind] || "#A78BFA");
+        ctx.fillRect(x,y,w,14);
+        ctx.fillStyle = "#111"; ctx.textAlign = "center";
+        var lines = [symOf(it) + " " + it.name];
+        var meta = [it.size, it.scale!=="M" ? it.scale : "", it.chain>1 ? "×"+it.chain : "", it.dir==="left"?"↙":it.dir==="right"?"↘":""].filter(Boolean).join(" ");
+        if (meta) lines.push(meta);
+        if (it.memo) lines.push(it.memo);
+        var lh = Math.min(38, (h-22) / lines.length);
+        lines.forEach(function(line, idx){
+          fitFont(ctx, line, w-14, idx===0 ? 34 : 26, idx===0 ? "900" : "800");
+          ctx.fillText(line, x+w/2, y+14+lh*(idx+0.78));
+        });
+        ctx.textAlign = "left";
+      }
+      ctx.fillStyle = "#111"; ctx.font = "900 30px sans-serif";
+      ctx.fillText(name + "　" + today + "　#じぶのすけ", 56, H-48);
+      return canvas;
+    }
+    $("pngBtn").addEventListener("click", function(){
+      if (!itemCount()){ toast("アイテムを配置してください"); return; }
+      var url = drawExport().toDataURL("image/png");
+      $("previewImg").src = url;
+      $("previewModal").classList.add("open");
+      var a = document.createElement("a");
+      a.href = url; a.download = "jibunosuke_" + (resortInput.value || "park") + ".png"; a.click();
+      gaEvent("layout_png", { items:itemCount() });
+    });
+    function shareToX(){
+      var name = (resortInput.value || "ゲレンデ").replace(/\s+/g,"");
+      var k=0,j=0;
+      Object.keys(S.cells).forEach(function(kk){ var it=S.cells[kk]; if(it.kind==="kicker")k++; if(["box","rail","tube"].indexOf(it.kind)>=0)j++; });
+      var id = resortId || paramResort;
+      var directUrl = id ? "https://underzonecamelkeeper.github.io/jibunosuke/?resort=" + encodeURIComponent(id)
+                         : "https://underzonecamelkeeper.github.io/jibunosuke/";
+      var text = "本日のパークレイアウト！\nキッカー×"+k+" / ジブ×"+j+"\n" + directUrl + "\n#じぶのすけ #"+name+" #スノボ";
+      window.open("https://x.com/intent/tweet?text=" + encodeURIComponent(text), "_blank");
+    }
+    $("xBtn").addEventListener("click", shareToX);
+    $("modalXBtn").addEventListener("click", shareToX);
+    $("modalCloseBtn").addEventListener("click", function(){ $("previewModal").classList.remove("open"); });
+    $("previewModal").addEventListener("click", function(e){ if (e.target.id === "previewModal") this.classList.remove("open"); });
+
+    /* ---------- テーマ ---------- */
+    $("themeBtn").addEventListener("click", function(){
+      var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try{ localStorage.setItem("jibu_theme", next); }catch(e){}
+    });
+
+    /* ---------- 戻る操作で意図せず離脱しない ---------- */
+    var allowLeave = false;
+    try{ history.pushState({ jibuLayoutGuard:true }, "", location.href); }catch(e){}
+    window.addEventListener("popstate", function(){
+      if (allowLeave) return;
+      if ($("previewModal").classList.contains("open")){
+        $("previewModal").classList.remove("open");
+        try{ history.pushState({ jibuLayoutGuard:true }, "", location.href); }catch(e){}
+        return;
+      }
+      if (panelOpen()){
+        closePanel();
+        try{ history.pushState({ jibuLayoutGuard:true }, "", location.href); }catch(e){}
+        return;
+      }
+      if (dirty && itemCount()){
+        if (confirm("配置が未保存です。このまま戻りますか？（下書きはこの端末に残ります）")){
+          allowLeave = true; history.back();
+        } else {
+          try{ history.pushState({ jibuLayoutGuard:true }, "", location.href); }catch(e){}
+        }
+        return;
+      }
+      allowLeave = true; history.back();
+    });
+    window.addEventListener("beforeunload", function(e){
+      if (dirty && itemCount()){ e.preventDefault(); e.returnValue = ""; }
+    });
+
+    /* ---------- 初期化 ---------- */
+    if (paramResort){
+      resortInput.value = paramResort;
+      presetSelect.value = paramResort;
+      $("linkedBadge").style.display = "inline-block";
+    }
+    try{
+      var draft = JSON.parse(localStorage.getItem(draftKey()) || "null");
+      if (draft && draft.S && params.get("remix") !== "1"){
+        var restored = normalizeState(draft.S);
+        if (Object.keys(restored.cells).length){
+          S = restored; dirty = true;
+          if (draft.name && !paramResort) resortInput.value = draft.name;
+          setTimeout(function(){ toast("前回の下書きを復元しました（全消去で破棄できます）"); }, 400);
+        }
+      }
+    }catch(e){}
+    render(); updateUndoBtn(); loadSheet();
   </script>
   <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+    if ("serviceWorker" in navigator){
+      window.addEventListener("load", function(){
+        navigator.serviceWorker.register("./sw.js").then(function(reg){ reg.update(); }).catch(function(){});
       });
     }
   </script>
