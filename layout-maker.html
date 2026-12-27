@@ -4,18 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>じぶのすけ パーク配置図メーカー</title>
-  <meta name="description" content="スノーパークの配置図をタップだけで作って保存・Xへ投稿。じぶのすけ（治部少輔）の配置図メーカー。" />
+  <meta name="description" content="スノーパークの配置図をタップだけで作って保存・Xへ投稿。じぶのすけ（スノーパーク速報）の配置図メーカー。" />
+  <link rel="canonical" href="https://jibunosuke.com/layout-maker.html" />
   <meta property="og:title" content="じぶのすけ パーク配置図メーカー" />
   <meta property="og:description" content="3レーン×5ヒット目のスロットにタップで置くだけ。そこにパークはあるんか？" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://underzonecamelkeeper.github.io/jibunosuke/layout-maker.html" />
-  <meta property="og:image" content="https://underzonecamelkeeper.github.io/jibunosuke/ogp.jpg" />
+  <meta property="og:url" content="https://jibunosuke.com/layout-maker.html" />
+  <meta property="og:image" content="https://jibunosuke.com/ogp.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="じぶのすけ パーク配置図メーカー" />
   <meta name="twitter:description" content="スノーパークの配置図をタップだけで作って保存・Xへ投稿。" />
-  <meta name="twitter:image" content="https://underzonecamelkeeper.github.io/jibunosuke/ogp.jpg" />
+  <meta name="twitter:image" content="https://jibunosuke.com/ogp.jpg" />
   <link rel="manifest" href="./manifest.json" />
   <script>
   (function(){
@@ -89,20 +90,16 @@
     .lane-head:empty{border-color:transparent;background:transparent;}
     .grid{display:grid;gap:6px;}
     .row-num{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:var(--sub);font-variant-numeric:tabular-nums;}
-    .cell{position:relative;min-height:76px;border-radius:3px;border:1.5px dashed var(--waitline);background:var(--cell-empty);color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:14px 3px 5px;font-size:12px;font-weight:900;line-height:1.25;text-align:center;overflow:hidden;}
+    .cell{position:relative;min-height:100px;border-radius:3px;border:1.5px dashed var(--waitline);background:var(--cell-empty);color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;font-size:12px;font-weight:900;line-height:1.25;text-align:center;overflow:hidden;}
     .cell .plus{font-size:22px;line-height:1;font-weight:900;}
-    .cell.filled{border:2px solid var(--line);background:var(--card);color:var(--ink);box-shadow:2px 2px 0 var(--shadow);border-top-width:8px;}
-    .cell.filled.k-kicker{border-top-color:var(--green);}
-    .cell.filled.k-box,.cell.filled.k-rail,.cell.filled.k-tube{border-top-color:var(--yellow);}
-    .cell.filled.k-other{border-top-color:#A78BFA;}
-    .cell.filled.k-arrow{border-top-color:var(--snow);background:var(--wait);}
-    .cell.filled.k-hike{border-top-color:#FB923C;background:repeating-linear-gradient(45deg,var(--card),var(--card) 8px,var(--wait) 8px,var(--wait) 16px);}
+    .cell.filled{border:2px solid var(--line);border-top:8px solid var(--accent,#A78BFA);background:var(--card);color:var(--ink);box-shadow:2px 2px 0 var(--shadow);}
+    .cell.filled.k-hike{background:repeating-linear-gradient(45deg,var(--card),var(--card) 8px,var(--wait) 8px,var(--wait) 16px);}
     .cell.sel{outline:3px solid var(--snow);outline-offset:1px;}
-    .cell .sym{font-size:17px;line-height:1.1;}
-    .cell .nm{font-size:12.5px;word-break:break-all;}
+    .cell .picto{width:90%;max-width:96px;height:46px;display:block;}
+    .cell .nm{font-size:13px;font-weight:900;word-break:break-all;}
     .cell .meta{font-size:10.5px;color:var(--sub);font-weight:800;word-break:break-all;}
-    .cell .chain{position:absolute;top:2px;right:4px;font-size:10px;font-weight:900;background:var(--sel-bg);color:var(--sel-fg);border-radius:2px;padding:1px 5px;}
-    .cell .dir{position:absolute;top:2px;left:5px;font-size:12px;font-weight:900;color:var(--snow);}
+    .badges{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;}
+    .badge{font-size:10.5px;font-weight:900;padding:0 8px;border-radius:999px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--accent,#999) 30%,#fff);color:#111;line-height:1.6;}
     .add-row{width:100%;padding:13px;border-radius:3px;border:2px dashed var(--line);background:transparent;color:var(--ink);font-size:14px;font-weight:900;}
     .add-row:disabled{opacity:.4;}
     .tool-row{display:flex;gap:8px;}
@@ -121,8 +118,8 @@
     .panel-ttl{font-size:13px;font-weight:900;}
     .panel-close{border:1.5px solid var(--line);background:var(--field);color:var(--ink);border-radius:3px;font-size:15px;font-weight:900;padding:5px 12px;min-height:40px;}
     .palette{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
-    .p-btn{padding:11px 2px;border-radius:3px;border:2px solid var(--line);background:var(--field);color:var(--ink);font-size:12px;font-weight:900;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:2px 2px 0 var(--shadow);}
-    .p-btn .sym{font-size:17px;line-height:1;}
+    .p-btn{padding:8px 2px;border-radius:3px;border:2px solid var(--line);border-top:6px solid var(--accent,#A78BFA);background:var(--field);color:var(--ink);font-size:12px;font-weight:900;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:2px 2px 0 var(--shadow);}
+    .p-btn .picto{width:92%;max-width:76px;height:38px;display:block;}
     .p-btn:active{transform:translate(1px,1px);box-shadow:none;}
     .bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
     .bar .lbl{font-size:11px;font-weight:900;color:var(--sub);}
@@ -301,20 +298,20 @@
 
     /* アイテム定義。kind/shapeは保存形式(layout_json v3)のホワイトリストと一致させる */
     var PALETTE = [
-      { key:"kicker", kind:"kicker", shape:"straight", name:"キッカー", sym:"▲" },
-      { key:"hip",    kind:"kicker", shape:"hip",      name:"ヒップ",   sym:"◠" },
-      { key:"box",    kind:"box",    shape:"flat",     name:"BOX",      sym:"▬" },
-      { key:"rail",   kind:"rail",   shape:"flat",     name:"レール",   sym:"━" },
-      { key:"tube",   kind:"tube",   shape:"flat",     name:"塩ビ",     sym:"●━" },
-      { key:"wave",   kind:"other",  shape:"wave",     name:"ウェーブ", sym:"〜" },
-      { key:"bank",   kind:"other",  shape:"bank",     name:"バンク",   sym:"◢" },
-      { key:"wall",   kind:"other",  shape:"other",    name:"ウォール", sym:"▮" }
+      { key:"kicker", kind:"kicker", shape:"straight", name:"キッカー" },
+      { key:"hip",    kind:"kicker", shape:"hip",      name:"ヒップ" },
+      { key:"box",    kind:"box",    shape:"flat",     name:"BOX" },
+      { key:"rail",   kind:"rail",   shape:"flat",     name:"レール" },
+      { key:"tube",   kind:"tube",   shape:"flat",     name:"塩ビ" },
+      { key:"wave",   kind:"other",  shape:"wave",     name:"ウェーブ" },
+      { key:"bank",   kind:"other",  shape:"bank",     name:"バンク" },
+      { key:"wall",   kind:"other",  shape:"other",    name:"ウォール" }
     ];
     var PALETTE_DETAIL = [
-      { key:"merge", kind:"arrow", shape:"arrow_merge", name:"合流",   sym:"↘↓" },
-      { key:"split", kind:"arrow", shape:"arrow_split", name:"分岐",   sym:"↓↙↘" },
-      { key:"hike",  kind:"other", shape:"hike",        name:"ハイク帯", sym:"⇧" },
-      { key:"arrow", kind:"arrow", shape:"arrow_straight", name:"動線", sym:"↓" }
+      { key:"merge", kind:"arrow", shape:"arrow_merge", name:"合流" },
+      { key:"split", kind:"arrow", shape:"arrow_split", name:"分岐" },
+      { key:"hike",  kind:"other", shape:"hike",        name:"ハイク帯" },
+      { key:"arrow", kind:"arrow", shape:"arrow_straight", name:"動線" }
     ];
     var SHAPES = {
       kicker:[["straight","ストレート"],["hip","ヒップ"],["spine","スパイン"],["stepup","ステップアップ"]],
@@ -339,10 +336,105 @@
     function key(r,c){ return r + "," + c; }
     function cellAt(r,c){ return S.cells[key(r,c)] || null; }
     function itemCount(){ return Object.keys(S.cells).length; }
-    function symOf(it){
-      var all = PALETTE.concat(PALETTE_DETAIL);
-      for (var i=0;i<all.length;i++) if (all[i].kind===it.kind && all[i].shape===it.shape) return all[i].sym;
-      return it.kind==="kicker" ? "▲" : it.kind==="arrow" ? "↓" : it.kind==="other" ? "〜" : "▬";
+    /* ---------- アイテム・ピクトグラム（横から見た断面シルエット） ---------- */
+    function pictoColor(it){
+      if (it.shape === "rainbow") return "#EC4899";
+      if (it.kind === "kicker") return it.shape === "spine" ? "#0D9488" : it.shape === "hip" ? "#65A30D" : "#16A34A";
+      if (it.kind === "box") return "#CA8A04";
+      if (it.kind === "rail") return "#EA580C";
+      if (it.kind === "tube") return "#C2410C";
+      if (it.shape === "wave" || it.shape === "bank") return "#2563EB";
+      if (it.shape === "hike") return "#F97316";
+      if (it.kind === "arrow") return "#0284C7";
+      return "#9333EA";
+    }
+    var DEFAULT_NAMES = ["キッカー","ヒップ","BOX","レール","塩ビ","ウェーブ","バンク","ウォール","合流","分岐","ハイク帯","動線",""];
+    function displayName(it){
+      if (DEFAULT_NAMES.indexOf(it.name || "") < 0) return it.name;
+      if (it.kind === "kicker")
+        return it.shape === "spine" ? "スパイン" : it.shape === "hip" ? "ヒップ"
+             : it.shape === "stepup" ? "ステップアップ" : "キッカー";
+      if (it.kind === "box" || it.kind === "rail" || it.kind === "tube"){
+        var base = it.kind === "box" ? "BOX" : it.kind === "rail" ? "レール" : "塩ビ";
+        if (it.shape === "rainbow") return it.kind === "box" ? "レインボーBOX" : "レインボー";
+        var pre = { down:"ダウン", up:"アップ", flatdown:"フラットダウン", kink:"キンク", curve:"Cカーブ", wide:"ワイド" }[it.shape] || "";
+        return pre + base;
+      }
+      if (it.kind === "arrow")
+        return it.shape === "arrow_merge" ? "合流" : it.shape === "arrow_split" ? "分岐"
+             : it.shape === "arrow_left" ? "左へ" : it.shape === "arrow_right" ? "右へ" : "動線";
+      return it.shape === "wave" ? "ウェーブ" : it.shape === "bank" ? "バンク"
+           : it.shape === "hike" ? "ハイク帯" : (it.name || "ウォール");
+    }
+    function pictoSvg(it, cls){
+      var c = pictoColor(it);
+      var ground = '<path d="M3 36.5 H61" stroke="#9AA3AD" stroke-width="2.5" stroke-linecap="round" fill="none"/>';
+      var main = function(d, w, extra){
+        return '<path d="' + d + '" stroke="' + c + '" stroke-width="' + (w || 5) + '" stroke-linecap="round" stroke-linejoin="round" fill="none"' + (extra || "") + '/>';
+      };
+      var fillShape = function(d){
+        return '<path d="' + d + '" fill="' + c + '" fill-opacity="0.20" stroke="' + c + '" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>';
+      };
+      var arrow = function(d){ return main(d, 3.5); };
+      var body = "";
+      if (it.shape === "rainbow"){
+        body = '<path d="M10 36 A22 22 0 0 1 54 36" stroke="' + c + '" stroke-width="5.5" stroke-linecap="round" fill="none"/>'
+             + '<path d="M16 36 A16 16 0 0 1 48 36" stroke="#F59E0B" stroke-width="2.5" fill="none"/>'
+             + '<path d="M22 36 A10 10 0 0 1 42 36" stroke="#22C55E" stroke-width="2.5" fill="none"/>'
+             + main("M16 36 V21 M48 36 V21", 3.5);
+      } else if (it.kind === "kicker" && it.shape === "spine"){
+        body = fillShape("M7 36 Q22 36 28 19 Q32 10 36 19 Q42 36 57 36 Z")
+             + arrow("M32 16 V5 M26.5 10 L32 3.5 L37.5 10");
+      } else if (it.kind === "kicker" && it.shape === "hip"){
+        body = fillShape("M5 36 H29 Q47 36 52 19 Q54 11 61 9 L61 36 Z")
+             + arrow("M41 28 L54 15 M47 14.5 H54.5 V22");
+      } else if (it.kind === "kicker" && it.shape === "stepup"){
+        body = fillShape("M5 36 H19 L33 17 H49 V36 Z")
+             + main("M49 23 L61 36", 3.5, ' stroke-dasharray="5 4"');
+      } else if (it.kind === "kicker"){
+        body = fillShape("M5 36 H25 L40 16 Q43 9 52 8 L52 36 Z")
+             + main("M52 16 L62 36", 3.5, ' stroke-dasharray="5 4"');
+      } else if (it.kind === "box"){
+        var d = it.shape === "down" ? "M9 13 L55 25 V34 H9 Z"
+              : it.shape === "up" ? "M9 25 L55 13 V34 H9 Z"
+              : it.shape === "flatdown" ? "M9 13 H31 L55 26 V34 H9 Z"
+              : it.shape === "kink" ? "M9 12 H29 L37 22 H55 V34 H9 Z"
+              : it.shape === "curve" ? "M8 31 Q32 10 56 31 L56 36 L8 36 Z"
+              : it.shape === "wide" ? "M5 18 H59 V33 H5 Z"
+              : "M10 15 H54 V33 H10 Z";
+        body = fillShape(d) + main("M5 36.5 H59", 4);
+      } else if (it.kind === "rail" || it.kind === "tube"){
+        var w = it.kind === "tube" ? 9 : 5;
+        var pipe = it.shape === "down" ? "M7 11 L57 27"
+                 : it.shape === "up" ? "M7 27 L57 11"
+                 : it.shape === "flatdown" ? "M7 13 H31 L57 28"
+                 : it.shape === "kink" ? "M7 11 H29 L37 21 H57"
+                 : it.shape === "curve" ? "M8 30 Q32 9 56 30"
+                 : "M7 17 H57";
+        var posts = it.shape === "down" ? "M18 14.5 V36 M46 23.5 V36"
+                  : it.shape === "up" ? "M18 23.5 V36 M46 14.5 V36"
+                  : it.shape === "flatdown" ? "M16 13 V36 M47 22.5 V36"
+                  : it.shape === "kink" ? "M16 11 V36 M48 21 V36"
+                  : it.shape === "curve" ? "M15 23 V36 M49 23 V36"
+                  : "M18 17 V36 M46 17 V36";
+        body = main(pipe, w) + main(posts, 3.5);
+      } else if (it.shape === "wave"){
+        body = main("M2 27 Q9.5 12 17 27 T32 27 T47 27 T62 27", 5.5);
+      } else if (it.shape === "bank"){
+        body = fillShape("M5 36 H33 Q52 36 54 18 V8 L61 8 L61 36 Z");
+      } else if (it.shape === "hike"){
+        body = main("M7 36 H21 V28 H35 V20 H49 V12", 5)
+             + arrow("M57 31 V13 M51.5 18.5 L57 12 L62.5 18.5");
+      } else if (it.kind === "arrow"){
+        body = it.shape === "arrow_merge" ? main("M14 5 L30 24 M50 5 L34 24 M32 22 V33 M24 26 L32 34 L40 26", 4.5)
+             : it.shape === "arrow_split" ? main("M32 4 V16 M30 18 L15 31 M34 18 L49 31 M8 25 L14 33 L22 30 M42 30 L50 33 L56 25", 4.5)
+             : it.shape === "arrow_left" ? main("M44 5 Q44 26 22 29 M30 21 L20 29.5 L29 36", 4.5)
+             : it.shape === "arrow_right" ? main("M20 5 Q20 26 42 29 M34 21 L44 29.5 L35 36", 4.5)
+             : main("M32 4 V31 M23 22 L32 32 L41 22", 5);
+      } else {
+        body = fillShape("M11 36 H41 V7 H48 V36 Z") + main("M41 21 L57 36", 3.5);
+      }
+      return '<svg class="' + (cls || "picto") + '" viewBox="0 0 64 40" aria-hidden="true" focusable="false">' + ground + body + '</svg>';
     }
     function toast(msg){
       var t = $("toast"); t.textContent = msg; t.style.display = "block";
@@ -379,14 +471,14 @@
           if (!it){
             html += '<button type="button" class="cell" data-r="'+r+'" data-c="'+c+'" aria-label="'+(r+1)+'ヒット目 '+(c+1)+'レーン 空きマス"><span class="plus">＋</span></button>';
           } else {
-            var cls = it.shape==="hike" ? "k-hike" : "k-"+it.kind;
-            var meta = [it.size, it.scale && it.scale!=="M" ? it.scale : ""].filter(Boolean).join(" ");
-            html += '<button type="button" class="cell filled '+cls+(sel&&sel.r===r&&sel.c===c?" sel":"")+'" data-r="'+r+'" data-c="'+c+'" aria-label="'+esc(it.name)+'">'
-              + (it.dir ? '<span class="dir">'+(it.dir==="left"?"↙":"↘")+"</span>" : "")
-              + (it.chain && it.chain>1 ? '<span class="chain">×'+it.chain+"</span>" : "")
-              + '<span class="sym">'+esc(symOf(it))+"</span>"
-              + '<span class="nm">'+esc(it.name)+"</span>"
-              + (meta ? '<span class="meta">'+esc(meta)+"</span>" : "")
+            var cls = it.shape==="hike" ? " k-hike" : "";
+            var badges = [it.size, it.scale && it.scale!=="M" ? it.scale : "",
+                          it.chain && it.chain>1 ? "×"+it.chain : "",
+                          it.dir==="left" ? "↙" : it.dir==="right" ? "↘" : ""].filter(Boolean);
+            html += '<button type="button" class="cell filled'+cls+(sel&&sel.r===r&&sel.c===c?" sel":"")+'" style="--accent:'+pictoColor(it)+'" data-r="'+r+'" data-c="'+c+'" aria-label="'+esc(displayName(it))+'">'
+              + pictoSvg(it)
+              + '<span class="nm">'+esc(displayName(it))+"</span>"
+              + (badges.length ? '<span class="badges">'+badges.map(function(b){ return '<span class="badge">'+esc(b)+"</span>"; }).join("")+"</span>" : "")
               + (it.memo ? '<span class="meta">'+esc(it.memo)+"</span>" : "")
               + "</button>";
           }
@@ -437,11 +529,11 @@
     function openPalette(r,c){
       sheetTarget = { r:r, c:c }; sel = null; render();
       var btns = PALETTE.map(function(d,i){
-        return '<button type="button" class="p-btn" data-place="'+i+'"><span class="sym">'+esc(d.sym)+"</span>"+esc(d.name)+"</button>";
+        return '<button type="button" class="p-btn" style="--accent:'+pictoColor(d)+'" data-place="'+i+'">'+pictoSvg(d)+esc(displayName(d))+"</button>";
       }).join("");
       var extra = detail ? '<div class="panel-ttl" style="font-size:11px;color:var(--sub);">詳細アイテム（合流・分岐・ハイク）</div><div class="palette">'
         + PALETTE_DETAIL.map(function(d,i){
-            return '<button type="button" class="p-btn" data-place-detail="'+i+'"><span class="sym">'+esc(d.sym)+"</span>"+esc(d.name)+"</button>";
+            return '<button type="button" class="p-btn" style="--accent:'+pictoColor(d)+'" data-place-detail="'+i+'">'+pictoSvg(d)+esc(displayName(d))+"</button>";
           }).join("") + "</div>" : "";
       openPanel(
         '<div class="panel-head"><span class="panel-ttl">'+(r+1)+"ヒット目・"+(c+1)+'レーンに置く</span>'
@@ -492,7 +584,7 @@
           + "</div>";
       }
       openPanel(
-        '<div class="panel-head"><span class="panel-ttl">'+esc(symOf(it))+" "+esc(it.name)+"（"+(r+1)+"ヒット目・"+(c+1)+'レーン）</span>'
+        '<div class="panel-head"><span class="panel-ttl">'+esc(displayName(it))+"（"+(r+1)+"ヒット目・"+(c+1)+'レーン）</span>'
         + '<button type="button" class="panel-close" data-close="1">×</button></div>'
         + '<div class="bar"><span class="lbl">サイズ</span>' + scaleBtns
         + '<span class="lbl">入替</span>' + moveBtns
@@ -780,9 +872,118 @@
       }
       return px;
     }
+
+    /* Canvas用ピクトグラム（SVG版と同じ64×40座標系で描く） */
+    function drawPicto(ctx, it, cx, cy, w){
+      var h = w * 40 / 64, c = pictoColor(it);
+      ctx.save();
+      ctx.translate(cx - w/2, cy - h/2);
+      ctx.scale(w/64, h/40);
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      function line(pts, width, color, dash){
+        ctx.beginPath();
+        pts.forEach(function(pt, i){
+          if (pt[0] === "Q") ctx.quadraticCurveTo(pt[1], pt[2], pt[3], pt[4]);
+          else if (pt[0] === "A") ctx.arc(pt[1], pt[2], pt[3], Math.PI, 0);
+          else if (i === 0) ctx.moveTo(pt[0], pt[1]);
+          else ctx.lineTo(pt[0], pt[1]);
+        });
+        ctx.strokeStyle = color || c; ctx.lineWidth = width || 5;
+        ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]);
+      }
+      function fillShape(pts){
+        ctx.beginPath();
+        pts.forEach(function(pt, i){
+          if (pt[0] === "Q") ctx.quadraticCurveTo(pt[1], pt[2], pt[3], pt[4]);
+          else if (i === 0) ctx.moveTo(pt[0], pt[1]);
+          else ctx.lineTo(pt[0], pt[1]);
+        });
+        ctx.closePath();
+        ctx.globalAlpha = 0.20; ctx.fillStyle = c; ctx.fill(); ctx.globalAlpha = 1;
+        ctx.strokeStyle = c; ctx.lineWidth = 4.5; ctx.stroke();
+      }
+      line([[3,36.5],[61,36.5]], 2.5, "#9AA3AD");
+      if (it.shape === "rainbow"){
+        line([["A",32,36,22]], 5.5);
+        line([["A",32,36,16]], 2.5, "#F59E0B");
+        line([["A",32,36,10]], 2.5, "#22C55E");
+        line([[16,36],[16,21]], 3.5); line([[48,36],[48,21]], 3.5);
+      } else if (it.kind === "kicker" && it.shape === "spine"){
+        fillShape([[7,36],["Q",22,36,28,19],["Q",32,10,36,19],["Q",42,36,57,36]]);
+        line([[32,16],[32,5]], 3.5); line([[26.5,10],[32,3.5],[37.5,10]], 3.5);
+      } else if (it.kind === "kicker" && it.shape === "hip"){
+        fillShape([[5,36],[29,36],["Q",47,36,52,19],["Q",54,11,61,9],[61,36]]);
+        line([[41,28],[54,15]], 3.5); line([[47,14.5],[54.5,14.5],[54.5,22]], 3.5);
+      } else if (it.kind === "kicker" && it.shape === "stepup"){
+        fillShape([[5,36],[19,36],[33,17],[49,17],[49,36]]);
+        line([[49,23],[61,36]], 3.5, c, [5,4]);
+      } else if (it.kind === "kicker"){
+        fillShape([[5,36],[25,36],[40,16],["Q",43,9,52,8],[52,36]]);
+        line([[52,16],[62,36]], 3.5, c, [5,4]);
+      } else if (it.kind === "box"){
+        var d = it.shape === "down" ? [[9,13],[55,25],[55,34],[9,34]]
+              : it.shape === "up" ? [[9,25],[55,13],[55,34],[9,34]]
+              : it.shape === "flatdown" ? [[9,13],[31,13],[55,26],[55,34],[9,34]]
+              : it.shape === "kink" ? [[9,12],[29,12],[37,22],[55,22],[55,34],[9,34]]
+              : it.shape === "curve" ? [[8,31],["Q",32,10,56,31],[56,36],[8,36]]
+              : it.shape === "wide" ? [[5,18],[59,18],[59,33],[5,33]]
+              : [[10,15],[54,15],[54,33],[10,33]];
+        fillShape(d); line([[5,36.5],[59,36.5]], 4);
+      } else if (it.kind === "rail" || it.kind === "tube"){
+        var wdt = it.kind === "tube" ? 9 : 5;
+        var pipe = it.shape === "down" ? [[7,11],[57,27]]
+                 : it.shape === "up" ? [[7,27],[57,11]]
+                 : it.shape === "flatdown" ? [[7,13],[31,13],[57,28]]
+                 : it.shape === "kink" ? [[7,11],[29,11],[37,21],[57,21]]
+                 : it.shape === "curve" ? [[8,30],["Q",32,9,56,30]]
+                 : [[7,17],[57,17]];
+        var posts = it.shape === "down" ? [[18,14.5],[46,23.5]]
+                  : it.shape === "up" ? [[18,23.5],[46,14.5]]
+                  : it.shape === "flatdown" ? [[16,13],[47,22.5]]
+                  : it.shape === "kink" ? [[16,11],[48,21]]
+                  : it.shape === "curve" ? [[15,23],[49,23]]
+                  : [[18,17],[46,17]];
+        line(pipe, wdt);
+        posts.forEach(function(pt){ line([[pt[0],pt[1]],[pt[0],36]], 3.5); });
+      } else if (it.shape === "wave"){
+        ctx.beginPath(); ctx.moveTo(2,27);
+        ctx.quadraticCurveTo(9.5,12,17,27); ctx.quadraticCurveTo(24.5,42,32,27);
+        ctx.quadraticCurveTo(39.5,12,47,27); ctx.quadraticCurveTo(54.5,42,62,27);
+        ctx.strokeStyle = c; ctx.lineWidth = 5.5; ctx.stroke();
+      } else if (it.shape === "bank"){
+        fillShape([[5,36],[33,36],["Q",52,36,54,18],[54,8],[61,8],[61,36]]);
+      } else if (it.shape === "hike"){
+        line([[7,36],[21,36],[21,28],[35,28],[35,20],[49,20],[49,12]], 5);
+        line([[57,31],[57,13]], 3.5); line([[51.5,18.5],[57,12],[62.5,18.5]], 3.5);
+      } else if (it.kind === "arrow"){
+        if (it.shape === "arrow_merge"){ line([[14,5],[30,24]],4.5); line([[50,5],[34,24]],4.5); line([[32,22],[32,33]],4.5); line([[24,26],[32,34],[40,26]],4.5); }
+        else if (it.shape === "arrow_split"){ line([[32,4],[32,16]],4.5); line([[30,18],[15,31]],4.5); line([[34,18],[49,31]],4.5); line([[8,25],[14,33],[22,30]],4.5); line([[42,30],[50,33],[56,25]],4.5); }
+        else if (it.shape === "arrow_left"){ line([[44,5],["Q",44,26,22,29]],4.5); line([[30,21],[20,29.5],[29,36]],4.5); }
+        else if (it.shape === "arrow_right"){ line([[20,5],["Q",20,26,42,29]],4.5); line([[34,21],[44,29.5],[35,36]],4.5); }
+        else { line([[32,4],[32,31]],5); line([[23,22],[32,32],[41,22]],5); }
+      } else {
+        fillShape([[11,36],[41,36],[41,7],[48,7],[48,36]]);
+        line([[41,21],[57,36]], 3.5);
+      }
+      ctx.restore();
+    }
+    function roundRectPath(ctx, x, y, w, h, r){
+      ctx.beginPath();
+      ctx.moveTo(x+r, y);
+      ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r);
+      ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r);
+      ctx.closePath();
+    }
+
     function drawExport(){
       var canvas = $("exportCanvas"), ctx = canvas.getContext("2d");
-      var W = 1080, H = 1350;
+      /* アイテムが入っている最後の行まで詰めて書き出す */
+      var rowsOut = 1;
+      Object.keys(S.cells).forEach(function(kk){ rowsOut = Math.max(rowsOut, Number(kk.split(",")[0]) + 1); });
+      var labelH0 = S.laneLabels.some(Boolean) ? 44 : 8;
+      var cellH0 = 186;
+      var W = 1080, H = 228 + (40 + labelH0) + cellH0 * rowsOut + 40 + 76;
+      canvas.width = W; canvas.height = H;
       ctx.fillStyle = "#EDE9DF"; ctx.fillRect(0,0,W,H);
       ctx.strokeStyle = "#111"; ctx.lineWidth = 6; ctx.strokeRect(18,18,W-36,H-36);
       var today = new Date().toLocaleDateString("ja-JP");
@@ -809,7 +1010,7 @@
       }
       var labelH = S.laneLabels.some(Boolean) ? 44 : 8;
       var headH = 40 + labelH;
-      var cellW = aw / S.cols, cellH = (ah - headH - 40) / S.rows;
+      var cellW = aw / S.cols, cellH = (ah - headH - 40) / rowsOut;
       ctx.fillStyle = "#4B5563"; ctx.font = "900 26px sans-serif";
       ctx.fillText("START ↓", ax+14, ay+34);
       ctx.textAlign = "right"; ctx.fillText("GOAL", ax+aw-14, ay+ah-14); ctx.textAlign = "left";
@@ -828,7 +1029,7 @@
         }
       }
       var band = { kicker:"#22C55E", box:"#FACC15", rail:"#FACC15", tube:"#FACC15", other:"#A78BFA", arrow:"#0284C7" };
-      for (var r=0;r<S.rows;r++) for (var cc=0;cc<S.cols;cc++){
+      for (var r=0;r<rowsOut;r++) for (var cc=0;cc<S.cols;cc++){
         var x = ax + cellW*cc + 8, y = ay + headH + cellH*r + 6, w = cellW-16, h = cellH-12;
         var it = cellAt(r,cc);
         if (!it){
@@ -839,22 +1040,45 @@
         ctx.fillStyle = it.shape==="hike" ? "#FFF3E0" : "#FFFFFF";
         ctx.fillRect(x,y,w,h);
         ctx.strokeStyle = "#111"; ctx.lineWidth = 3; ctx.strokeRect(x,y,w,h);
-        ctx.fillStyle = it.shape==="hike" ? "#FB923C" : (band[it.kind] || "#A78BFA");
+        ctx.fillStyle = pictoColor(it);
         ctx.fillRect(x,y,w,14);
+        /* ピクトグラム＋名前＋バッジをカード中央に揃える */
+        var badges = [it.size, it.scale!=="M" ? it.scale : "", it.chain>1 ? "×"+it.chain : "",
+                      it.dir==="left" ? "↙" : it.dir==="right" ? "↘" : ""].filter(Boolean);
+        var picW = Math.min(w - 36, 210), picH = picW * 40 / 64;
+        var nameH = 44, badgeH = badges.length ? 40 : 0, memoH = it.memo ? 34 : 0;
+        var totalH = picH + 6 + nameH + badgeH + memoH;
+        var cy = y + 14 + (h - 14 - totalH) / 2;
+        drawPicto(ctx, it, x + w/2, cy + picH/2, picW);
         ctx.fillStyle = "#111"; ctx.textAlign = "center";
-        var lines = [symOf(it) + " " + it.name];
-        var meta = [it.size, it.scale!=="M" ? it.scale : "", it.chain>1 ? "×"+it.chain : "", it.dir==="left"?"↙":it.dir==="right"?"↘":""].filter(Boolean).join(" ");
-        if (meta) lines.push(meta);
-        if (it.memo) lines.push(it.memo);
-        var lh = Math.min(38, (h-22) / lines.length);
-        lines.forEach(function(line, idx){
-          fitFont(ctx, line, w-14, idx===0 ? 34 : 26, idx===0 ? "900" : "800");
-          ctx.fillText(line, x+w/2, y+14+lh*(idx+0.78));
-        });
+        fitFont(ctx, displayName(it), w - 20, 38);
+        ctx.fillText(displayName(it), x + w/2, cy + picH + 6 + 34);
+        var by = cy + picH + 6 + nameH;
+        if (badges.length){
+          ctx.font = "900 26px sans-serif";
+          var widths = badges.map(function(b){ return ctx.measureText(b).width + 30; });
+          var totalW = widths.reduce(function(a,b){ return a+b; }, 0) + (badges.length - 1) * 8;
+          var bx = x + (w - totalW) / 2;
+          badges.forEach(function(b, i){
+            ctx.globalAlpha = 0.30; ctx.fillStyle = pictoColor(it);
+            roundRectPath(ctx, bx, by + 2, widths[i], 34, 17); ctx.fill();
+            ctx.globalAlpha = 1; ctx.strokeStyle = "#111"; ctx.lineWidth = 2.5;
+            roundRectPath(ctx, bx, by + 2, widths[i], 34, 17); ctx.stroke();
+            ctx.fillStyle = "#111";
+            ctx.fillText(b, bx + widths[i]/2, by + 28);
+            bx += widths[i] + 8;
+          });
+          by += badgeH;
+        }
+        if (it.memo){
+          fitFont(ctx, it.memo, w - 20, 26, "800");
+          ctx.fillStyle = "#4B5563";
+          ctx.fillText(it.memo, x + w/2, by + 28);
+        }
         ctx.textAlign = "left";
       }
       ctx.fillStyle = "#111"; ctx.font = "900 30px sans-serif";
-      ctx.fillText(name + "　" + today + "　#じぶのすけ", 56, H-48);
+      ctx.fillText(name + "　" + today + "　#じぶのすけ　jibunosuke.com", 56, H-48);
       return canvas;
     }
     $("pngBtn").addEventListener("click", function(){
@@ -871,8 +1095,8 @@
       var k=0,j=0;
       Object.keys(S.cells).forEach(function(kk){ var it=S.cells[kk]; if(it.kind==="kicker")k++; if(["box","rail","tube"].indexOf(it.kind)>=0)j++; });
       var id = resortId || paramResort;
-      var directUrl = id ? "https://underzonecamelkeeper.github.io/jibunosuke/?resort=" + encodeURIComponent(id)
-                         : "https://underzonecamelkeeper.github.io/jibunosuke/";
+      var directUrl = id ? "https://jibunosuke.com/?resort=" + encodeURIComponent(id)
+                         : "https://jibunosuke.com/";
       var text = "本日のパークレイアウト！\nキッカー×"+k+" / ジブ×"+j+"\n" + directUrl + "\n#じぶのすけ #"+name+" #スノボ";
       window.open("https://x.com/intent/tweet?text=" + encodeURIComponent(text), "_blank");
     }
