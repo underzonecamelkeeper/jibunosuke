@@ -4242,7 +4242,7 @@
       savePins();
       q.delete("pins");
       var qs = q.toString();
-      history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+      history.replaceState(history.state, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
       if (typeof renderList === "function") renderList();
       showToast(ids.length ? "📌 ピン留めを" + ids.length + "件取り込みました" : "📌 取り込むピン留めがありませんでした");
     } catch (e) {}
@@ -4272,7 +4272,7 @@
     note.style.cssText = "margin:8px 2px 0;font-size:12px;line-height:1.6;opacity:.75;";
     wrap.appendChild(btn);
     wrap.appendChild(note);
-    sheet.appendChild(wrap);
+    sheet.insertBefore(wrap, sheet.querySelector(".help-close"));
   }
   importPins();
 })();
