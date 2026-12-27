@@ -4227,5 +4227,55 @@
       });
     }
   </script>
+<script>
+// ピン留め移行（共有リンク）
+(function () {
+  function savePins() {
+    try { localStorage.setItem("jibu_pins", JSON.stringify(Array.from(pinnedIds))); } catch (e) {}
+  }
+  function importPins() {
+    try {
+      var q = new URLSearchParams(location.search);
+      if (!q.has("pins")) return;
+      var ids = (q.get("pins") || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+      ids.forEach(function (id) { pinnedIds.add(id); });
+      savePins();
+      q.delete("pins");
+      var qs = q.toString();
+      history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+      if (typeof renderList === "function") renderList();
+      showToast(ids.length ? "📌 ピン留めを" + ids.length + "件取り込みました" : "📌 取り込むピン留めがありませんでした");
+    } catch (e) {}
+  }
+  function copyPinsLink() {
+    var ids = Array.from(pinnedIds);
+    if (!ids.length) { showToast("📌 ピン留めがまだありません"); return; }
+    var url = location.origin + location.pathname + "?pins=" + ids.map(encodeURIComponent).join(",");
+    function done() { showToast("🔗 移行リンクをコピーしました（" + ids.length + "件）"); }
+    function fallback() { window.prompt("このリンクをコピーして、移行先の端末で開いてください", url); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(fallback);
+    } else { fallback(); }
+  }
+  var sheet = document.querySelector(".help-sheet");
+  if (sheet && !document.getElementById("pinMigrateBtn")) {
+    var wrap = document.createElement("div");
+    wrap.style.cssText = "margin-top:16px;padding-top:14px;border-top:1px solid rgba(128,128,128,.25);";
+    var btn = document.createElement("button");
+    btn.id = "pinMigrateBtn";
+    btn.type = "button";
+    btn.textContent = "📌 ピン留めを移行";
+    btn.style.cssText = "width:100%;padding:12px;border:0;border-radius:12px;background:#111;color:#fff;font-size:15px;font-weight:700;cursor:pointer;";
+    btn.addEventListener("click", copyPinsLink);
+    var note = document.createElement("p");
+    note.textContent = "ピン留め一覧を含むリンクをコピーします。移行先の端末でそのリンクを開くと取り込まれます。";
+    note.style.cssText = "margin:8px 2px 0;font-size:12px;line-height:1.6;opacity:.75;";
+    wrap.appendChild(btn);
+    wrap.appendChild(note);
+    sheet.appendChild(wrap);
+  }
+  importPins();
+})();
+</script>
 </body>
 </html>
