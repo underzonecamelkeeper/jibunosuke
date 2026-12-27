@@ -105,6 +105,18 @@
     .mode-badge { background:var(--sel-bg); color:var(--sel-fg); }
     .mode-badge.cache { background:var(--yellow); color:#111111; }
     .search-row { padding:4px 14px 6px; }
+    .news-row { width:100%; max-width:1120px; margin:0 auto; padding:0 14px; box-sizing:border-box; }
+    .news-bar { display:flex; align-items:center; gap:7px; width:100%; min-height:30px; margin:2px 0; padding:4px 9px; border:1.5px solid var(--line); border-radius:3px; background:var(--field); color:var(--ink); box-shadow:2px 2px 0 var(--shadow); cursor:pointer; text-align:left; font-size:12px; font-weight:800; line-height:1.3; }
+    .news-bar[hidden] { display:none; }
+    .news-badge { flex:0 0 auto; padding:1px 6px; border:1.5px solid var(--line); border-radius:2px; background:var(--yellow); color:#111; font-size:10px; font-weight:900; letter-spacing:.06em; }
+    .news-badge.fresh { background:#C73E2C; color:#FFF7ED; }
+    .news-text { flex:1 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .news-count { flex:0 0 auto; color:var(--sub); font-size:10px; font-variant-numeric:tabular-nums; }
+    .news-arrow { flex:0 0 auto; font-size:15px; line-height:1; color:var(--sub); }
+    @keyframes newsFade { from { opacity:.15; transform:translateY(2px); } to { opacity:1; transform:none; } }
+    .news-bar.news-fade .news-text, .news-bar.news-fade .news-badge { animation:newsFade .45s ease; }
+    @media (max-width:719px) { .news-row { padding:0 12px; } .news-bar { min-height:28px; font-size:11.5px; padding:3px 8px; } }
+    @media (prefers-reduced-motion: reduce) { .news-bar.news-fade .news-text, .news-bar.news-fade .news-badge { animation:none; } }
     .search-box {
       display:flex; align-items:center; gap:7px; background:var(--field); color:var(--ink);
       border:1.5px solid var(--line); border-radius:3px; padding:7px 10px; box-shadow:2px 2px 0 var(--shadow);
@@ -494,6 +506,7 @@
       <div class="top-actions"><button type="button" class="help-btn" onclick="openHelp()">？ 使い方</button><button type="button" id="themeBtn" class="theme-btn" aria-label="テーマ切替">DARK</button><button type="button" id="modeBadge" class="mode-badge">DEMO</button></div>
       <div class="header-sub"><span class="title-sub">スノーパーク速報</span><span class="subtitle">全国のパーク稼働・公式SNS・現地報告</span><span id="liveCounter" class="live-counter" aria-live="polite"></span></div>
     </div>
+    <div class="news-row"><button type="button" id="newsBar" class="news-bar" hidden></button></div>
     <div class="search-row"><div class="search-box"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg><input id="searchInput" type="search" placeholder="ゲレンデ名で検索" autocomplete="off"><button type="button" class="search-clear" id="searchClear" aria-label="クリア">×</button></div></div>
     <div id="areaTabs" class="scroll-row"></div>
     <div class="filter-row"><div id="statusChips" class="scroll-row"></div><button type="button" id="filterToggle" class="chip filter-toggle">絞り込み・並替 ▾</button></div>
@@ -2769,7 +2782,7 @@
           hpUrl: safeUrl(r[4]), igUrl: safeUrl(r[5]), igName: r[6] || "",
           officialXUrl: safeUrl(r[7]),
           xFallbackUrl: `https://x.com/search?q=${encodeURIComponent((r[3] || r[2]) + " -filter:retweets lang:ja")}&f=live`,
-          lastReportedAt: formatDateTime(r[8] || ""), status: dispStatus,
+          lastReportedAt: formatDateTime(r[8] || ""), status: dispStatus, lastReportedTs: lastDt ? lastDt.getTime() : 0,
           todayCount: Number(r[11] || 0),
           isToday: String(r[12]).toUpperCase() === "TRUE",
           isOpen: dispStatus === "OPEN" || dispStatus === "PARTIAL",
@@ -3256,6 +3269,7 @@
 
     function renderList() {
       updateLiveCounter();
+      renderNewsBar();
       let list = resorts.filter(r => {
         if (filterFav && !pinnedIds.has(r.id)) return false;
         if (currentArea !== "すべて" && r.area !== currentArea) return false;
@@ -3902,7 +3916,7 @@
       else if (r.status === "PENDING") { r.status = status; r.isOpen = status === "OPEN" || status === "PARTIAL"; r.isUnconfirmed = false; }
       r.isToday = true;
       r.todayCount += 1;
-      r.lastReportedAt = "たった今";
+      r.lastReportedAt = "たった今"; r.lastReportedTs = Date.now();
       if (tags.includes("kicker")) r.hasKicker = true;
       if (tags.includes("jib")) r.hasJib = true;
       if (tags.includes("hike")) r.hasHike = true;
@@ -4214,6 +4228,62 @@
       closeEventForm();
       showToast("イベントを登録しました");
       renderList();
+    }
+
+    // ⑥ 1行速報帯（NEWSバー）: 読み込み済みデータの最終目撃報告から直近7日・新しい順に最大5件
+    let newsItems = [];
+    let newsIndex = 0;
+    let newsTimer = null;
+    function newsSummary(r) {
+      let s = "目撃報告あり";
+      if (r.status === "OPEN") s = "パークあり報告";
+      else if (r.status === "PARTIAL") s = "パーク一部あり報告";
+      else if (r.status === "PENDING") s = "パーク報告あり（未確定）";
+      else if (r.status === "CLOSE") s = "パークなし報告";
+      if (r.memo) s += "／メモ: " + r.memo;
+      else if (r.layoutJson) s += "／配置図あり";
+      return s;
+    }
+    function showNewsItem() {
+      const bar = document.getElementById("newsBar");
+      const r = newsItems[newsIndex];
+      if (!bar || !r) return;
+      const d = new Date(r.lastReportedTs);
+      const fresh = Date.now() - r.lastReportedTs < 24 * 3600000;
+      bar.innerHTML = `<span class="news-badge${fresh ? " fresh" : ""}">${fresh ? "速報" : "更新"}</span>`
+        + `<span class="news-text">${d.getMonth() + 1}/${d.getDate()} ${escapeHtml(r.name)}：${escapeHtml(newsSummary(r))}</span>`
+        + (newsItems.length > 1 ? `<span class="news-count">${newsIndex + 1}/${newsItems.length}</span>` : "")
+        + `<span class="news-arrow">›</span>`;
+      bar.setAttribute("aria-label", `${r.name}の詳細を開く`);
+      bar.onclick = () => openSheet(r.id);
+      bar.classList.remove("news-fade");
+      void bar.offsetWidth;
+      bar.classList.add("news-fade");
+    }
+    function renderNewsBar() {
+      const bar = document.getElementById("newsBar");
+      if (!bar) return;
+      const now = Date.now();
+      const items = resorts
+        .filter(r => r.lastReportedTs && r.lastReportedTs >= now - 7 * 86400000 && r.lastReportedTs <= now + 3600000)
+        .sort((a, b) => b.lastReportedTs - a.lastReportedTs)
+        .slice(0, 5);
+      const key = items.map(r => r.id + ":" + r.lastReportedTs).join("|");
+      if (key === bar.dataset.key) return;
+      bar.dataset.key = key;
+      newsItems = items;
+      newsIndex = 0;
+      if (newsTimer) { clearInterval(newsTimer); newsTimer = null; }
+      if (!items.length) { bar.hidden = true; bar.innerHTML = ""; bar.onclick = null; return; }
+      bar.hidden = false;
+      showNewsItem();
+      if (items.length > 1 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        newsTimer = setInterval(() => {
+          if (document.hidden || !newsItems.length) return;
+          newsIndex = (newsIndex + 1) % newsItems.length;
+          showNewsItem();
+        }, 4000);
+      }
     }
 
     renderTipBox();
