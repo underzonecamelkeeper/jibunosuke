@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>じぶのすけ パーク配置図メーカー</title>
   <meta name="description" content="スノーパークの配置図をタップだけで作って保存・Xへ投稿。じぶのすけ（スノーパーク速報）の配置図メーカー。" />
-  <link rel="canonical" href="https://jibunosuke.com/layout-maker.html" />
+  <link rel="canonical" href="https://jibnosuke.com/layout-maker.html" />
   <meta property="og:title" content="じぶのすけ パーク配置図メーカー" />
   <meta property="og:description" content="3レーン×5ヒット目のスロットにタップで置くだけ。そこにパークはあるんか？" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://jibunosuke.com/layout-maker.html" />
-  <meta property="og:image" content="https://jibunosuke.com/ogp.jpg" />
+  <meta property="og:url" content="https://jibnosuke.com/layout-maker.html" />
+  <meta property="og:image" content="https://jibnosuke.com/ogp.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="じぶのすけ パーク配置図メーカー" />
   <meta name="twitter:description" content="スノーパークの配置図をタップだけで作って保存・Xへ投稿。" />
-  <meta name="twitter:image" content="https://jibunosuke.com/ogp.jpg" />
+  <meta name="twitter:image" content="https://jibnosuke.com/ogp.jpg" />
   <link rel="manifest" href="./manifest.json" />
   <script>
   (function(){
@@ -1078,7 +1078,7 @@
         ctx.textAlign = "left";
       }
       ctx.fillStyle = "#111"; ctx.font = "900 30px sans-serif";
-      ctx.fillText(name + "　" + today + "　#じぶのすけ　jibunosuke.com", 56, H-48);
+      ctx.fillText(name + "　" + today + "　#じぶのすけ　jibnosuke.com", 56, H-48);
       return canvas;
     }
     $("pngBtn").addEventListener("click", function(){
@@ -1095,8 +1095,8 @@
       var k=0,j=0;
       Object.keys(S.cells).forEach(function(kk){ var it=S.cells[kk]; if(it.kind==="kicker")k++; if(["box","rail","tube"].indexOf(it.kind)>=0)j++; });
       var id = resortId || paramResort;
-      var directUrl = id ? "https://jibunosuke.com/?resort=" + encodeURIComponent(id)
-                         : "https://jibunosuke.com/";
+      var directUrl = id ? "https://jibnosuke.com/?resort=" + encodeURIComponent(id)
+                         : "https://jibnosuke.com/";
       var text = "本日のパークレイアウト！\nキッカー×"+k+" / ジブ×"+j+"\n" + directUrl + "\n#じぶのすけ #"+name+" #スノボ";
       window.open("https://x.com/intent/tweet?text=" + encodeURIComponent(text), "_blank");
     }
