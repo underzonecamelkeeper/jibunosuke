@@ -15,9 +15,9 @@ const SHEET_EVENT = 'イベント一覧'; // v1.7
 const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 // ===== v1.6 良識Bot化 =====
-const SITE_URL = 'https://underzonecamelkeeper.github.io/jibunosuke/';
+const SITE_URL = 'https://jibnosuke.com/';
 const BOT_NAME = 'jibunosukebot';
-const BOT_USER_AGENT = 'JibunosukeBot/1.0 (+https://underzonecamelkeeper.github.io/jibunosuke/)';
+const BOT_USER_AGENT = 'JibunosukeBot/1.0 (+https://jibnosuke.com/)';
 const OPT_OUT_RESORT_IDS = new Set([
   // 規約禁止・停止依頼があった resort_id をここに追加
 ]);
