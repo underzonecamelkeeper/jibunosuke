@@ -174,6 +174,7 @@
     .ticket-band .band-sub { font-size:11px; font-weight:800; letter-spacing:0; overflow:hidden; text-overflow:ellipsis; }
     .band-park-open { background:var(--green); color:#111111; }
     .band-park-partial { background:var(--yellow); color:#111111; }
+    .band-park-check { background:#A3C585; color:#111111; }
     .band-resort-open { background:#111111; color:#FFFFFF; }
     .band-resort-partial { background:var(--partial-band); color:#FFFFFF; }
     .card-main { display:flex; align-items:flex-start; gap:6px; padding:9px 12px 8px; }
@@ -538,9 +539,10 @@
       <h2>？ じぶのすけの使い方</h2>
       <ul style="padding-left:18px;margin:0;">
         <li><b>使い方</b>：ゲレンデをタップすると、ディガーIG・公式IG・公式X・天気/風速の確認と現地報告ができます。</li>
-        <li><b>ステータスの仕組み</b>：ログイン不要で誰でも報告OK。誤報・荒らし防止のため<b>2人以上の報告で確定</b>（1件目は「1件報告(未確定)」）、<b>72時間報告がなければ自動で「不明」</b>に戻ります。</li>
+        <li><b>ステータスの仕組み</b>：ログイン不要で誰でも報告OK。誤報・荒らし防止のため<b>2人以上の報告で確定</b>（1件目は「1件報告(未確定)」）、報告から3日を過ぎると<b>「PARK CHECK（確認日）」</b>として保持され、未確認には戻りません。</li>
         <li><b>レイアウトメーカー</b>：詳細画面からパーク配置図を作ってXへ投稿できます（#じぶのすけ）。</li>
-        <li><b>ピン留め（星）</b>：よく行くゲレンデは星マークで上に固定できます。</li>    <li><b>未掲載ゲレンデの追加リクエスト</b>：載っていない山は、公式X <a href="https://x.com/jibnoshow" target="_blank" rel="noopener noreferrer">@jibnoshow</a> へリプライ・DMで教えてください。需要のある山から順次追加します。</li>
+        <li><b>ピン留め（星）</b>：よく行くゲレンデは星マークで上に固定できます。</li>
+        <li><b>未掲載ゲレンデの追加リクエスト</b>：載っていない山は、公式X <a href="https://x.com/jibnoshow" target="_blank" rel="noopener noreferrer">@jibnoshow</a> へリプライ・DMで教えてください。需要のある山から順次追加します。</li>
       </ul>
       <div class="policy-note"><b>データの取得・掲載修正について</b><br>気象データはOpen-Meteo API、積雪・営業参考値は各スキー場公式サイトの公開情報（robots.txt準拠）およびユーザー投稿をもとに表示しています。掲載情報の修正・自動巡回の停止をご希望の施設関係者様は、運営連絡先（X: @jibnoshow）までDMにてご連絡ください。速やかに対応いたします。<br>「今日のしょーもない一言」への投稿は運営用シートに保存され、不適切な投稿は運営が削除する場合があります。※利用状況把握のためGoogleアナリティクスを使用しています（個人を特定する情報は収集しません）。</div>
       <button type="button" class="help-close" onclick="closeHelp()">閉じる</button>
@@ -2774,8 +2776,13 @@
       return rows.filter(r => r[0] && r[2]).map(r => {
         const lastDt = parseDateTime(r[8]);
         let dispStatus = (r[10] || "UNKNOWN").toUpperCase();
-        if (!["OPEN","PARTIAL","CLOSE","PENDING","UNKNOWN"].includes(dispStatus)) dispStatus = "UNKNOWN";
-        if (lastDt && (now - lastDt.getTime()) / 3600000 > 72) dispStatus = "UNKNOWN";
+        if (!["OPEN","PARTIAL","CLOSE","PENDING","UNKNOWN","CHECK"].includes(dispStatus)) dispStatus = "UNKNOWN";
+        const rawStatus = (r[9] || "").toUpperCase();
+        const ageH = lastDt ? (now - lastDt.getTime()) / 3600000 : Infinity;
+        // 3日タイムアウト廃止: 一度確認したパークは未確認へ戻さず PARK CHECK へ
+        if ((dispStatus === "OPEN" || dispStatus === "PARTIAL") && ageH > 72) dispStatus = "CHECK";
+        if (dispStatus === "UNKNOWN" && (rawStatus === "OPEN" || rawStatus === "PARTIAL")) dispStatus = ageH > 72 ? "CHECK" : rawStatus;
+        if (dispStatus === "CHECK" && String(r[25]||"").toUpperCase().trim() === "CLOSED") dispStatus = "UNKNOWN"; // ゲレンデ営業終了時はパークもクローズ扱い
         const tags = (r[22] || "").toLowerCase();
         return {
           id: r[0], area: r[1], name: r[2], keyword: r[3] || r[2],
@@ -2785,7 +2792,8 @@
           lastReportedAt: formatDateTime(r[8] || ""), status: dispStatus, lastReportedTs: lastDt ? lastDt.getTime() : 0,
           todayCount: Number(r[11] || 0),
           isToday: String(r[12]).toUpperCase() === "TRUE",
-          isOpen: dispStatus === "OPEN" || dispStatus === "PARTIAL",
+          isOpen: dispStatus === "OPEN" || dispStatus === "PARTIAL" || dispStatus === "CHECK",
+          parkCategory: (dispStatus === "OPEN" || dispStatus === "PARTIAL") ? 1 : (dispStatus === "CHECK" ? 2 : 0),
           isUnconfirmed: dispStatus === "UNKNOWN",
           layoutJson: r[15] || "", sortPriority: Number(r[16] || 4),
           lat: parseFloat(r[17]), lon: parseFloat(r[18]),
@@ -3080,7 +3088,7 @@
 
     function tierClass(r) {
       if (r.status === "OPEN") return "tier-park-open";
-      if (r.status === "PARTIAL" || r.status === "PENDING") return "tier-park-partial";
+      if (r.status === "PARTIAL" || r.status === "PENDING" || r.status === "CHECK") return "tier-park-partial";
       if (r.resortStatus === "CLOSED" || (r.resortStatus === "UNKNOWN" && r.status === "CLOSE")) return "tier-closed";
       if (r.resortStatus === "OPEN" || r.resortStatus === "PARTIAL") return "tier-resort-open";
       return "tier-unknown";
@@ -3090,6 +3098,7 @@
       if (s === "PARTIAL") return "一部あり";
       if (s === "CLOSE") return "パークなし";
       if (s === "PENDING") return "1件報告(未確定)";
+      if (s === "CHECK") return "パーク確認済・要最新確認";
       return "不明";
     }
 
@@ -3274,7 +3283,7 @@
         if (filterFav && !pinnedIds.has(r.id)) return false;
         if (currentArea !== "すべて" && r.area !== currentArea) return false;
         if (currentChip === "OPEN" && !r.isOpen) return false;
-        if (currentChip === "TODAY" && !r.isToday) return false;
+        if (currentChip === "TODAY" && !(r.lastReportedTs && (Date.now() - r.lastReportedTs) <= 24 * 3600000)) return false;
         if (currentChip === "UNKNOWN" && !r.isUnconfirmed) return false;
         if (currentChip === "RESORT_OPEN" && !(r.resortStatus === "OPEN" || r.resortStatus === "PARTIAL")) return false;
         if (filterKicker && !r.hasKicker) return false;
@@ -3291,6 +3300,7 @@
       list.sort((a, b) => {
         const pa = pinnedIds.has(a.id) ? 0 : 1, pb = pinnedIds.has(b.id) ? 0 : 1;
         if (pa !== pb) return pa - pb;
+        if (currentChip === "OPEN") { if (a.parkCategory !== b.parkCategory) return a.parkCategory - b.parkCategory; if (b.lastReportedTs !== a.lastReportedTs) return b.lastReportedTs - a.lastReportedTs; }
         if (sortMode === "default") { const ca = a.resortStatus === "CLOSED" ? 1 : 0, cb = b.resortStatus === "CLOSED" ? 1 : 0; if (ca !== cb) return ca - cb; }
         const ro = {OPEN:0, PARTIAL:1, UNKNOWN:2, CLOSED:3};
         if (sortMode === "resort") {
@@ -3319,6 +3329,7 @@
         let band = "";
         if (r.status === "OPEN") band = `<div class="ticket-band band-park-open"><span>PARK OPEN（パークあり）</span>${bandSub ? `<span class="band-sub">${escapeHtml(bandSub)}</span>` : ""}</div>`;
         else if (r.status === "PARTIAL" || r.status === "PENDING") band = `<div class="ticket-band band-park-partial"><span>PARK PARTIAL（一部あり）</span>${bandSub ? `<span class="band-sub">${escapeHtml(bandSub)}</span>` : ""}</div>`;
+        else if (r.status === "CHECK") { const md = (r.lastReportedAt || "").split(" ")[0]; band = `<div class="ticket-band band-park-check"><span>PARK CHECK（${escapeHtml(md)}確認）</span>${bandSub ? `<span class="band-sub">${escapeHtml(bandSub)}</span>` : ""}</div>`; }
         else if (r.resortStatus === "OPEN") band = `<div class="ticket-band band-resort-open"><span>RESORT OPEN（営業中）</span>${bandSub ? `<span class="band-sub">${escapeHtml(bandSub)}</span>` : ""}</div>`;
         else if (r.resortStatus === "PARTIAL") band = `<div class="ticket-band band-resort-partial"><span>PARTIAL OPEN（一部滑走）</span>${bandSub ? `<span class="band-sub">${escapeHtml(bandSub)}</span>` : ""}</div>`;
         const snowBig = r.snowCm !== null
@@ -3624,7 +3635,7 @@
             <div class="sheet-area">${escapeHtml(r.area)}</div>
             <div class="sheet-title">${escapeHtml(r.name)}</div>
             ${r.resortStatus !== "UNKNOWN" ? `<div style="margin-top:4px;"><span class="resort-badge ${r.resortStatus}">${r.resortStatus === "OPEN" ? "営業中" : r.resortStatus === "PARTIAL" ? "一部滑走" : "オープン前/休業"}</span> <span style="font-size:10px;color:var(--sub);">※自動取得・公式HP要確認</span></div>` : ""}
-            <div class="sheet-fresh">${r.lastReportedAt ? `${icon("clock",12)} 最終目撃: ${r.lastReportedAt}（今日 ${r.todayCount}件）` : `<span style="color:var(--sub);">？</span> 72時間以内の目撃報告なし`}</div>
+            <div class="sheet-fresh">${r.lastReportedAt ? `${icon("clock",12)} 最終目撃: ${r.lastReportedAt}（今日 ${r.todayCount}件）` : `<span style="color:var(--sub);">？</span> パーク目撃報告なし`}</div>
           </div>
           <div class="sheet-head-right"><button type="button" class="sheet-close" onclick="closeSheet()" aria-label="閉じる">×</button><span class="badge ${r.status}" style="font-size:13px;padding:6px 10px;">${statusLabel(r.status)}</span></div>
         </div>
