@@ -241,10 +241,16 @@
     .resort-badge.PARTIAL { background:var(--partial-band); color:#FFFFFF; }
     .resort-badge.CLOSED { background:var(--wait); color:var(--sub); border-color:var(--waitline); }
     .hourly-summary { display:none; margin-top:12px; padding:8px 11px; border:1.5px solid var(--line); border-radius:3px; background:var(--field); font-size:12px; font-weight:900; line-height:1.5; box-shadow:2px 2px 0 var(--shadow); }
-    .hourly-summary.show { display:block; }
+    .hourly-summary.show { display:flex; align-items:center; gap:8px; }
+    .hourly-summary-text { flex:1 1 auto; min-width:0; }
+    .hourly-back { display:none; flex:0 0 auto; padding:3px 10px; border:1.5px solid var(--line); border-radius:3px; background:var(--sel-bg); color:var(--sel-fg); font-size:11px; font-weight:900; font-family:inherit; cursor:pointer; }
+    .hourly-summary.detail .hourly-back { display:block; }
     .hourly-wx { display:flex; gap:6px; overflow-x:auto; padding:12px 2px 6px; -webkit-overflow-scrolling:touch; scrollbar-width:thin; }
     .hourly-wx:empty { display:none; }
-    .hourly-slot { flex:0 0 auto; min-width:56px; text-align:center; padding:7px 4px 6px; border-radius:3px; background:var(--wait); border:1.5px solid var(--waitline); color:var(--ink); }
+    .hourly-slot { position:relative; flex:0 0 auto; min-width:56px; text-align:center; padding:7px 4px 6px; border-radius:3px; background:var(--wait); border:1.5px solid var(--waitline); color:var(--ink); cursor:pointer; }
+    .hourly-slot.selected { box-shadow:inset 0 0 0 2.5px var(--ink), 2px 2px 0 var(--shadow); }
+    .hourly-slot:not(.core).has-precip { border-top-width:3px; padding-top:5.5px; }
+    .hourly-wind-badge { position:absolute; top:-8px; right:-4px; background:#EA580C; color:#FFFFFF; font-size:8.5px; font-weight:900; line-height:1; padding:2.5px 4px; border-radius:2px; border:1px solid #9A3412; white-space:nowrap; }
     .hourly-slot.core { background:var(--field); border-color:var(--line); border-top:3px solid var(--line); }
     .hourly-time { font-size:10.5px; font-weight:900; color:var(--sub); white-space:nowrap; }
     .hourly-time .next-day { font-size:9px; color:var(--snow); margin-right:2px; }
@@ -252,8 +258,23 @@
     .hourly-temp { font-size:12.5px; font-weight:900; font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-variant-numeric:tabular-nums; }
     .hourly-temp.ice { color:var(--snow); }
     .hourly-sub { font-size:10.5px; font-weight:800; color:var(--sub); white-space:nowrap; margin-top:1px; display:flex; align-items:center; justify-content:center; gap:2px; }
-    .hourly-sub.wind { color:var(--windwarn); }
+    .hourly-sub.wind { color:var(--windwarn); font-weight:900; }
     .hourly-sub.snow { color:var(--snow); }
+    .hourly-sub.rain { color:#1D4ED8; font-weight:900; }
+    /* 降水量による上部カラーラインの濃淡（雨: 薄水色→青→紫 / 雪: 水色→シアン→濃青） */
+    .hourly-slot.wx-rain.rain-1 { border-top:3px solid #7DD3FC; }
+    .hourly-slot.wx-rain.rain-2 { border-top:3px solid #2563EB; }
+    .hourly-slot.wx-rain.rain-3 { border-top:3px solid #6D28D9; }
+    .hourly-slot.wx-snow.snow-1 { border-top:3px solid #67E8F9; }
+    .hourly-slot.wx-snow.snow-2 { border-top:3px solid #0891B2; }
+    .hourly-slot.wx-snow.snow-3 { border-top:3px solid #075985; }
+    html[data-theme="dark"] .hourly-sub.rain { color:#93C5FD; }
+    html[data-theme="dark"] .hourly-slot.wx-rain.rain-1 { border-top-color:#38BDF8; }
+    html[data-theme="dark"] .hourly-slot.wx-rain.rain-2 { border-top-color:#60A5FA; }
+    html[data-theme="dark"] .hourly-slot.wx-rain.rain-3 { border-top-color:#A78BFA; }
+    html[data-theme="dark"] .hourly-slot.wx-snow.snow-1 { border-top-color:#67E8F9; }
+    html[data-theme="dark"] .hourly-slot.wx-snow.snow-2 { border-top-color:#22D3EE; }
+    html[data-theme="dark"] .hourly-slot.wx-snow.snow-3 { border-top-color:#38BDF8; }
     .wx-strip {
       display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin:10px 0 14px;
       padding:10px 12px; background:var(--field); border:1.5px solid var(--line); border-radius:3px;
@@ -2965,6 +2986,16 @@
       if (code >= 1 && code <= 3) return 1;
       return 0;
     }
+    const fmt1 = v => { const x = Math.round(v * 10) / 10; return Number.isInteger(x) ? String(x) : x.toFixed(1); };
+    function wxLabel(code) {
+      if (code === 0) return "晴れ";
+      if (code >= 1 && code <= 3) return "曇り";
+      if (code === 45 || code === 48) return "霧";
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "雪";
+      if (code >= 95) return "雷雨";
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "雨";
+      return "曇り";
+    }
     function buildHourlySlots(hourly) {
       const times = hourly.time || [];
       const n = Math.min(24, times.length);
@@ -2973,11 +3004,14 @@
       let seenNextDay = false;
       const hourAt = i => parseInt(String(times[i]).slice(11, 13), 10);
       const makeSlot = (idxs, core) => {
-        let tempSum = 0, snowSum = 0, windMax = 0, repCode = null, repPri = -1;
+        let tempSum = 0, snowSum = 0, rainSum = 0, windMax = 0, probMax = null, repCode = null, repPri = -1;
         idxs.forEach(i => {
           tempSum += Number(hourly.temperature_2m[i]) || 0;
           snowSum += Number(hourly.snowfall[i]) || 0;
+          rainSum += (Number((hourly.rain || [])[i]) || 0) + (Number((hourly.showers || [])[i]) || 0);
           windMax = Math.max(windMax, Number(hourly.wind_speed_10m[i]) || 0);
+          const prob = (hourly.precipitation_probability || [])[i];
+          if (prob !== null && prob !== undefined && !isNaN(Number(prob))) probMax = Math.max(probMax === null ? 0 : probMax, Number(prob));
           const c = Number(hourly.weather_code[i]);
           const pri = wxCodePriority(c);
           if (pri > repPri) { repPri = pri; repCode = c; }
@@ -2988,10 +3022,11 @@
         if (isNextDay) seenNextDay = true;
         return {
           label: idxs.length === 1 ? `${pad(h0)}時` : `${pad(h0)}-${pad(h1)}時`,
+          hours: idxs.length,
           nextDay: isNextDay, core,
           icon: wxIcon(repCode), code: repCode,
           temp: Math.round(tempSum / idxs.length),
-          snow: snowSum, wind: windMax
+          snow: snowSum, rain: rainSum, prob: probMax, wind: windMax
         };
       };
       let i = 0;
@@ -3010,16 +3045,32 @@
       }
       return slots;
     }
+    // 降水の種類と強さ（上部カラーラインの濃淡・最下段の優先表示で共用）
+    function slotPrecipKind(sl) {
+      if (sl.snow >= 0.5 || (sl.snow >= 0.1 && sl.rain < 0.1)) return "snow";
+      if (sl.rain >= 0.1) return "rain";
+      if (sl.snow >= 0.1) return "snow";
+      return null;
+    }
     function hourlyWxHtml(slots) {
-      return slots.map(sl => {
+      return slots.map((sl, idx) => {
+        const kind = slotPrecipKind(sl);
         let sub;
-        if (sl.wind >= 10) sub = `<div class="hourly-sub wind">${icon("wind",12)} ${Math.round(sl.wind)}m</div>`;
-        else if (sl.snow >= 0.5) {
-          const cm = Math.round(sl.snow * 10) / 10;
-          sub = `<div class="hourly-sub snow">${icon("snow",12)}+${Number.isInteger(cm) ? cm : cm.toFixed(1)}cm</div>`;
-        } else sub = `<div class="hourly-sub">${Math.round(sl.wind)}m/s</div>`;
-        const wxCls = !sl.core ? "" : sl.code === 0 ? " wx-sun" : ((sl.code >= 71 && sl.code <= 77) || sl.code === 85 || sl.code === 86) ? " wx-snow" : (sl.code >= 51 && sl.code <= 67) ? " wx-rain" : " wx-cloud";
-        return `<div class="hourly-slot${sl.core ? " core" : ""}${wxCls}">
+        if (kind === "snow") sub = `<div class="hourly-sub snow">${icon("snow",12)}+${fmt1(sl.snow)}cm</div>`;
+        else if (kind === "rain") sub = `<div class="hourly-sub rain">${icon("rain",12)}${fmt1(sl.rain)}mm</div>`;
+        else if (sl.wind >= 6) sub = `<div class="hourly-sub wind">${icon("wind",12)}${Math.round(sl.wind)}m/s</div>`;
+        else sub = `<div class="hourly-sub">${Math.round(sl.wind)}m/s</div>`;
+        // 降水量表示で風速が埋もれる強風時はオレンジバッジで警告
+        const badge = (kind && sl.wind >= 8) ? `<span class="hourly-wind-badge">風${Math.round(sl.wind)}</span>` : "";
+        let wxCls, lvlCls = "";
+        if (kind === "snow" || ((sl.code >= 71 && sl.code <= 77) || sl.code === 85 || sl.code === 86)) {
+          wxCls = " wx-snow";
+          if (kind === "snow") { const perH = sl.snow / sl.hours; lvlCls = perH < 1 ? " snow-1" : perH < 3 ? " snow-2" : " snow-3"; }
+        } else if (kind === "rain" || (sl.code >= 51 && sl.code <= 67) || (sl.code >= 80 && sl.code <= 82) || sl.code >= 95) {
+          wxCls = " wx-rain";
+          if (kind === "rain") { const perH = sl.rain / sl.hours; lvlCls = perH < 0.5 ? " rain-1" : perH < 2 ? " rain-2" : " rain-3"; }
+        } else wxCls = sl.code === 0 ? " wx-sun" : " wx-cloud";
+        return `<div class="hourly-slot${sl.core ? " core" : ""}${wxCls}${lvlCls}${kind ? " has-precip" : ""}" data-slot-idx="${idx}" onclick="selectHourlySlot(this)" title="タップで詳細">${badge}
           <div class="hourly-time">${sl.nextDay ? '<span class="next-day">翌</span>' : ""}${sl.label}</div>
           <div class="hourly-icon">${sl.icon}</div>
           <div class="hourly-temp${sl.temp <= 0 ? " ice" : ""}">${sl.temp}℃</div>
@@ -3028,61 +3079,104 @@
       }).join("");
     }
     // ② 24時間天気の1行サマリー帯（取得済みOpen-Meteoデータから自動計算）
+    // 「穏やか」は雨雪ゼロかつ弱風のときだけ。降水があれば総量とピークを表示する。
     function hourlySummaryText(hourly) {
       const times = hourly.time || [];
       const n = Math.min(24, times.length);
       if (!n) return "";
       const firstDate = String(times[0]).slice(0, 10);
-      let snowTotal = 0, windMax = 0, windMaxIdx = 0, tempMax = -Infinity, tempMin = Infinity;
+      let rainTotal = 0, snowTotal = 0, windMax = 0, tempMax = -Infinity, tempMin = Infinity;
+      let rainPeak = { v: 0, i: 0 }, snowPeak = { v: 0, i: 0 };
       for (let i = 0; i < n; i++) {
-        snowTotal += Number(hourly.snowfall[i]) || 0;
-        const w = Number(hourly.wind_speed_10m[i]) || 0;
-        if (w > windMax) { windMax = w; windMaxIdx = i; }
+        const rain = (Number((hourly.rain || [])[i]) || 0) + (Number((hourly.showers || [])[i]) || 0);
+        const snow = Number(hourly.snowfall[i]) || 0;
+        rainTotal += rain; snowTotal += snow;
+        if (rain > rainPeak.v) rainPeak = { v: rain, i };
+        if (snow > snowPeak.v) snowPeak = { v: snow, i };
+        windMax = Math.max(windMax, Number(hourly.wind_speed_10m[i]) || 0);
         const t = Number(hourly.temperature_2m[i]);
         if (!isNaN(t)) { tempMax = Math.max(tempMax, t); tempMin = Math.min(tempMin, t); }
       }
       const hourLabel = (i) => {
-        const h = parseInt(String(times[i]).slice(11, 13), 10);
+        const h = String(times[i]).slice(11, 13);
         return (String(times[i]).slice(0, 10) !== firstDate ? "翌" : "") + h + "時";
       };
-      const parts = [];
-      if (snowTotal >= 1) {
-        const cm = Math.round(snowTotal * 10) / 10;
-        parts.push(`今後24h 降雪合計 +${Number.isInteger(cm) ? cm : cm.toFixed(1)}cm`);
-      }
-      if (windMax >= 8) {
-        let idx = windMaxIdx;
-        for (let i = 0; i < n; i++) { if ((Number(hourly.wind_speed_10m[i]) || 0) >= 10) { idx = i; break; } }
-        parts.push(`${hourLabel(idx)}〜 強風${Math.round(windMax)}m/s注意`);
-      }
-      if (tempMax <= 0) parts.push("終日 氷点下キープ");
-      if (!parts.length) {
+      const temps = `${Math.round(tempMax)}℃ / ${Math.round(tempMin)}℃`;
+      const hasRain = rainTotal >= 0.1, hasSnow = snowTotal >= 0.1;
+      if (!hasRain && !hasSnow) {
+        if (windMax >= 8) return `今後24h 降水なし・強風${Math.round(windMax)}m/s注意｜${temps}`;
+        if (windMax >= 6) return `今後24h 降水なし・風やや強め（最大${Math.round(windMax)}m/s）｜${temps}`;
         return `今後24h 穏やか（最高${Math.round(tempMax)}℃／最低${Math.round(tempMin)}℃）`;
       }
-      return parts.slice(0, 3).join(" ／ ");
+      const parts = [];
+      if (hasSnow) parts.push(`降雪 +${fmt1(snowTotal)}cm（ピーク${hourLabel(snowPeak.i)} +${fmt1(snowPeak.v)}cm）`);
+      if (hasRain) parts.push(`${hasSnow ? "雨" : "雨あり"} 計${fmt1(rainTotal)}mm（ピーク${hourLabel(rainPeak.i)} ${fmt1(rainPeak.v)}mm）`);
+      if (windMax >= 8) parts.push(`強風${Math.round(windMax)}m/s注意`);
+      return parts.join("・") + `｜${temps}`;
     }
+    // ③ 1時間カードのタップ詳細（直上の2段目バーを切り替え。「戻る」/再タップでサマリーへ）
+    let currentHourly = null; // { resortId, slots, summary }
+    function summaryBarHtml(text) {
+      return `<span class="hourly-summary-text">${text}</span><button type="button" class="hourly-back" onclick="clearHourlySelection(event)">戻る</button>`;
+    }
+    function hourlySlotDetailText(sl) {
+      const single = sl.hours === 1;
+      const precip = [];
+      if (sl.snow >= 0.1) precip.push(single ? `雪 +${fmt1(sl.snow)}cm/h` : `雪 計+${fmt1(sl.snow)}cm`);
+      if (sl.rain >= 0.1) precip.push(single ? `雨 ${fmt1(sl.rain)}mm/h` : `雨 計${fmt1(sl.rain)}mm`);
+      let head = precip.length ? precip.join("・") : `${wxLabel(sl.code)} 降水なし`;
+      if (sl.prob !== null && sl.prob !== undefined && (precip.length || sl.prob >= 30)) head += `（確率${Math.round(sl.prob)}%）`;
+      return `[${sl.nextDay ? "翌" : ""}${sl.label}] ${head}｜${sl.temp}℃｜風${single ? "" : "最大"} ${sl.wind.toFixed(1)}m/s`;
+    }
+    window.selectHourlySlot = (el) => {
+      if (!currentHourly) return;
+      const sum = document.getElementById("hourlySummary");
+      const wxEl = document.getElementById("hourlyWx");
+      if (!sum || !wxEl || wxEl.dataset.resortId !== currentHourly.resortId) return;
+      const wasSelected = el.classList.contains("selected");
+      wxEl.querySelectorAll(".hourly-slot.selected").forEach(x => x.classList.remove("selected"));
+      if (wasSelected) {
+        sum.innerHTML = summaryBarHtml(currentHourly.summary);
+        sum.classList.remove("detail");
+        return;
+      }
+      const sl = currentHourly.slots[Number(el.dataset.slotIdx)];
+      if (!sl) return;
+      el.classList.add("selected");
+      sum.innerHTML = summaryBarHtml(hourlySlotDetailText(sl));
+      sum.classList.add("detail", "show");
+    };
+    window.clearHourlySelection = (ev) => {
+      if (ev) ev.stopPropagation();
+      if (!currentHourly) return;
+      const sum = document.getElementById("hourlySummary");
+      const wxEl = document.getElementById("hourlyWx");
+      if (wxEl) wxEl.querySelectorAll(".hourly-slot.selected").forEach(x => x.classList.remove("selected"));
+      if (sum) { sum.innerHTML = summaryBarHtml(currentHourly.summary); sum.classList.remove("detail"); }
+    };
     async function loadHourlyWeather(r) {
       const el = document.getElementById("hourlyWx");
       if (!el || isNaN(r.lat) || isNaN(r.lon)) return;
-      const applyWx = (html, summary) => {
+      const applyWx = (entry) => {
         const cur = document.getElementById("hourlyWx");
         if (!cur || cur.dataset.resortId !== r.id) return;
-        cur.innerHTML = html;
+        currentHourly = { resortId: r.id, slots: entry.slots, summary: entry.summary };
+        cur.innerHTML = entry.html;
         const sum = document.getElementById("hourlySummary");
-        if (sum && summary) { sum.textContent = summary; sum.classList.add("show"); }
+        if (sum && entry.summary) { sum.innerHTML = summaryBarHtml(entry.summary); sum.classList.remove("detail"); sum.classList.add("show"); }
       };
       const cached = hourlyWxCache[r.id];
-      if (cached && Date.now() - cached.ts < 30 * 60 * 1000) { applyWx(cached.html, cached.summary); return; }
+      if (cached && Date.now() - cached.ts < 30 * 60 * 1000) { applyWx(cached); return; }
       try {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${r.lat}&longitude=${r.lon}&hourly=temperature_2m,weather_code,wind_speed_10m,snowfall&wind_speed_unit=ms&forecast_hours=24&timezone=Asia%2FTokyo`;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${r.lat}&longitude=${r.lon}&hourly=temperature_2m,weather_code,wind_speed_10m,rain,showers,snowfall,precipitation_probability&wind_speed_unit=ms&forecast_hours=24&timezone=Asia%2FTokyo`;
         const res = await fetch(url);
         if (!res.ok) return;
         const data = await res.json();
         if (!data || !data.hourly || !Array.isArray(data.hourly.time)) return;
-        const html = hourlyWxHtml(buildHourlySlots(data.hourly));
-        const summary = hourlySummaryText(data.hourly);
-        hourlyWxCache[r.id] = { ts: Date.now(), html, summary };
-        applyWx(html, summary);
+        const slots = buildHourlySlots(data.hourly);
+        const entry = { ts: Date.now(), html: hourlyWxHtml(slots), summary: hourlySummaryText(data.hourly), slots };
+        hourlyWxCache[r.id] = entry;
+        applyWx(entry);
       } catch (e) { /* 失敗・オフライン時は静かに非表示 */ }
     }
 
