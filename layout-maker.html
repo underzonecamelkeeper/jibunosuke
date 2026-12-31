@@ -957,9 +957,9 @@
       } else if (it.kind === "rail" || it.kind === "tube"){
         var wdt = it.kind === "tube" ? 9 : 5;
         var pipe = it.shape === "down" ? [[28,4],[36,32]]
-                 : it.shape === "up" ? [[7,27],[57,11]]
-                 : it.shape === "flatdown" ? [[7,13],[31,13],[57,28]]
-                 : it.shape === "kink" ? [[7,11],[29,11],[37,21],[57,21]]
+                 : it.shape === "up" ? [[36,4],[28,32]]
+                 : it.shape === "flatdown" ? [[32,4],[32,18],[38,32]]
+                 : it.shape === "kink" ? [[32,4],[32,17],[40,32]]
                  : it.shape === "curve" ? [[8,30],["Q",32,9,56,30]]
                  : [[7,17],[57,17]];
         var posts = it.shape === "down" ? [[18,14.5],[46,23.5]]
