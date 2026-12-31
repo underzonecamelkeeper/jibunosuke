@@ -308,7 +308,7 @@
     .share-btn { width:100%; margin-top:10px; padding:12px; border-radius:3px; border:1.5px solid var(--line); background:var(--field); color:var(--ink); font-weight:900; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px; }
     /* パーク配置図プレビュー（layout_json v3＋旧形式フォールバック） */
     .layout-preview { border:2px solid var(--line); border-radius:4px; background:var(--field); box-shadow:3px 3px 0 var(--shadow); padding:8px; margin-top:6px; }
-    .lp-foot { margin-top:6px; } .lp-head, .lp-foot { display:flex; justify-content:space-between; font-size:10.5px; font-weight:900; letter-spacing:.1em; color:var(--sub); padding:0 2px 6px; }
+    .lp-foot { margin-top:6px; } .x-report-note { font-size:11px; line-height:1.5; opacity:.75; margin:6px 0 0; } .x-reports-title { font-size:13px; margin:14px 0 6px; } .x-report-embed { margin:0 0 10px; } .x-report-fallback { font-size:12px; display:inline-block; margin-top:2px; } .lp-head, .lp-foot { display:flex; justify-content:space-between; font-size:10.5px; font-weight:900; letter-spacing:.1em; color:var(--sub); padding:0 2px 6px; }
     .lp-lanes { display:grid; gap:5px; margin-bottom:5px; }
     .lp-lane { text-align:center; font-size:11px; font-weight:900; padding:2px; border:1.5px solid var(--line); border-radius:2px; background:var(--card); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-height:20px; }
     .lp-lane:empty { border-color:transparent; background:transparent; }
@@ -3578,7 +3578,7 @@
 
     /* layout_json を配置図グリッドとして描く。v3はそのまま、旧v1/v2は座標を量子化。
        壊れたJSON・未知の値は空文字を返し、モーダル表示を落とさない */
-    function layoutPreviewHtml(r) {
+    let xReportsCache = null; async function loadXReports(r){ const box = document.getElementById("xReports"); if (!box) return; try { if (!xReportsCache) { const res = await fetch("x-reports.json?t=" + Date.now(), { cache: "no-store" }); if (!res.ok) return; xReportsCache = await res.json(); } const reports = (xReportsCache && xReportsCache.reports) || {}; const list = reports[r.id] || reports[r.name] || []; const valid = (Array.isArray(list) ? list : []).filter(e => e && typeof e.url === "string" && /^https:\/\/(x\.com|twitter\.com)\/[A-Za-z0-9_]+\/status\/[0-9]+$/.test(e.url)).slice(0, 2); if (!valid.length) return; const h = document.createElement("h3"); h.textContent = "Xの最新報告"; h.className = "x-reports-title"; box.appendChild(h); valid.forEach(e => { const wrap = document.createElement("div"); wrap.className = "x-report-embed"; const bq = document.createElement("blockquote"); bq.className = "twitter-tweet"; const a = document.createElement("a"); a.href = e.url; a.textContent = "Xで報告投稿を見る"; a.target = "_blank"; a.rel = "noopener noreferrer"; bq.appendChild(a); wrap.appendChild(bq); const fb = document.createElement("a"); fb.href = e.url; fb.textContent = "元ツイートを開く"; fb.target = "_blank"; fb.rel = "noopener noreferrer"; fb.className = "x-report-fallback"; wrap.appendChild(fb); box.appendChild(wrap); }); if (window.twttr && window.twttr.widgets) { window.twttr.widgets.load(box); } else { const s = document.createElement("script"); s.src = "https://platform.twitter.com/widgets.js"; s.async = true; s.charset = "utf-8"; s.onload = () => { if (window.twttr && window.twttr.widgets) window.twttr.widgets.load(box); }; document.body.appendChild(s); } } catch (_) {} } function layoutPreviewHtml(r) {
       try {
         if (!r.layoutJson) return "";
         const parsed = JSON.parse(r.layoutJson);
@@ -3714,8 +3714,8 @@
            </div>`;
 
       const resortDirectUrl = SITE_URL + "?resort=" + encodeURIComponent(r.id);
-      const xSearchUrl = "https://x.com/search?q=" + encodeURIComponent(r.name + " パーク") + "&f=live";
-      const xPhotoText = r.name + " パーク現地報告\n\n#じぶのすけ\n" + resortDirectUrl;
+      const xSearchUrl = "https://x.com/search?q=" + encodeURIComponent("#じぶのすけ報告 " + r.name) + "&f=live";
+      const xPhotoText = r.name + " パーク現地報告\n\n#じぶのすけ報告\n" + resortDirectUrl;
       const xPhotoUrl = "https://x.com/intent/tweet?text=" + encodeURIComponent(xPhotoText);
       const xActionHtml = `<div class="x-action-row">
           <a class="x-action-btn" href="${escapeHtml(xSearchUrl)}" target="_blank" rel="noopener noreferrer" onclick="gaEvent('click_x_park_search',{resort_id:'${r.id}'})">𝕏で最新パークを検索</a>
@@ -3748,7 +3748,7 @@
         <div class="section-label">最新のパーク情報</div>
         <div id="pastLogs"><p class="report-note">読み込み中…</p></div>
 
-        ${xActionHtml}
+        ${xActionHtml}<p class="x-report-note">※#じぶのすけ報告 つきの公開投稿は、定期巡回でアプリ内にも時間差で掲載されます（即時確認は『Xで最新パークを検索』から）</p><div id="xReports"></div>
 
         ${reportSectionHtml}
 
@@ -3807,7 +3807,7 @@
       sheetInitialSnsId = snsInput ? snsInput.value : "";
       sheetInitialSnsPlat = savedSns.platform || "x";
       loadPastLogs(r.id);
-      loadHourlyWeather(r);
+      loadHourlyWeather(r); loadXReports(r);
     };
 
     function closeSheetDom() {
