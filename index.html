@@ -3534,28 +3534,28 @@
         body = poly("27,4 37,4 48,29 16,29", 0.18) + poly("16,29 48,29 48,36 16,36", 0.42)
              + main("M16 29 Q32 23 48 29", 4) + chev(10, 4) + chev(17, 6);
       } else if (it.kind === "box"){
-        var d = it.shape === "down" ? "M9 13 L55 25 V34 H9 Z"
-              : it.shape === "up" ? "M9 25 L55 13 V34 H9 Z"
-              : it.shape === "flatdown" ? "M9 13 H31 L55 26 V34 H9 Z"
-              : it.shape === "kink" ? "M9 12 H29 L37 22 H55 V34 H9 Z"
-              : it.shape === "curve" ? "M8 31 Q32 10 56 31 L56 36 L8 36 Z"
-              : it.shape === "wide" ? "M5 18 H59 V33 H5 Z"
-              : "M10 15 H54 V33 H10 Z";
-        body = fillShape(d) + main("M5 36.5 H59", 4);
+        var d = it.shape === "down" ? "M26 4 H38 L47 30 H17 Z"
+              : it.shape === "up" ? "M28 12 H36 L44 30 H20 Z"
+              : it.shape === "flatdown" ? "M26 4 H38 L42 18 L47 30 H17 L22 18 Z"
+              : it.shape === "kink" ? "M25 4 H35 L39 17 L47 30 H17 L27 17 Z"
+              : it.shape === "curve" ? "M24 5 Q36 14 47 30 H17 Q24 16 24 5 Z"
+              : it.shape === "wide" ? "M20 5 H44 L47 30 H17 Z"
+              : "M26 5 H38 L47 30 H17 Z";
+        body = poly("17,30 47,30 47,36 17,36", 0.42) + fillShape(d) + main("M32 7 V28", 2);
       } else if (it.kind === "rail" || it.kind === "tube"){
         var w = it.kind === "tube" ? 9 : 5;
-        var pipe = it.shape === "down" ? "M7 11 L57 27"
-                 : it.shape === "up" ? "M7 27 L57 11"
-                 : it.shape === "flatdown" ? "M7 13 H31 L57 28"
-                 : it.shape === "kink" ? "M7 11 H29 L37 21 H57"
-                 : it.shape === "curve" ? "M8 30 Q32 9 56 30"
-                 : "M7 17 H57";
-        var posts = it.shape === "down" ? "M18 14.5 V36 M46 23.5 V36"
+        var pipe = it.shape === "down" ? "M28 4 L36 32"
+                 : it.shape === "up" ? "M36 4 L28 32"
+                 : it.shape === "flatdown" ? "M32 4 V18 L38 32"
+                 : it.shape === "kink" ? "M32 4 V17 L40 32"
+                 : it.shape === "curve" ? "M32 4 Q44 18 36 34"
+                 : "M32 4 V32";
+        var posts = it.shape === "down" ? "M24 10 H40 M21 20 H43 M17 32 H47"
                   : it.shape === "up" ? "M18 23.5 V36 M46 14.5 V36"
                   : it.shape === "flatdown" ? "M16 13 V36 M47 22.5 V36"
-                  : it.shape === "kink" ? "M16 11 V36 M48 21 V36"
-                  : it.shape === "curve" ? "M15 23 V36 M49 23 V36"
-                  : "M18 17 V36 M46 17 V36";
+                  : it.shape === "kink" ? "M24 10 H40 M21 20 H43 M17 32 H47"
+                  : it.shape === "curve" ? "M24 10 H40 M21 20 H43 M17 32 H47"
+                  : "M24 10 H40 M21 20 H43 M17 32 H47";
         body = main(pipe, w) + main(posts, 3.5);
       } else if (it.shape === "wave"){
         body = main("M2 27 Q9.5 12 17 27 T32 27 T47 27 T62 27", 5.5);
