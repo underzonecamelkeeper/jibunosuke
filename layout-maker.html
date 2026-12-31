@@ -295,7 +295,7 @@
     <div class="actions">
       <button type="button" class="btn btn-save" id="saveBtn">配置を保存・共有</button>
       <button type="button" class="btn btn-png" id="pngBtn">PNG保存・確認</button>
-      <button type="button" class="btn btn-x" id="xBtn">𝕏 #じぶのすけ で投稿</button>
+      <button type="button" class="btn btn-x" id="xBtn">𝕏 #じぶのすけ報告 で投稿</button>
     </div>
   </div>
 
@@ -1103,7 +1103,7 @@
         ctx.textAlign = "left";
       }
       ctx.fillStyle = "#111"; ctx.font = "900 30px sans-serif";
-      ctx.fillText(name + "　" + today + "　#じぶのすけ　jibnosuke.com", 56, H-48);
+      ctx.fillText(name + "　" + today + "　#じぶのすけ報告　jibnosuke.com", 56, H-48);
       return canvas;
     }
     $("pngBtn").addEventListener("click", function(){
@@ -1122,7 +1122,7 @@
       var id = resortId || paramResort;
       var directUrl = id ? "https://jibnosuke.com/?resort=" + encodeURIComponent(id)
                          : "https://jibnosuke.com/";
-      var text = "本日のパークレイアウト！\nキッカー×"+k+" / ジブ×"+j+"\n" + directUrl + "\n#じぶのすけ #"+name+" #スノボ";
+      var text = "本日のパークレイアウト！\nキッカー×"+k+" / ジブ×"+j+"\n" + directUrl + "\n#じぶのすけ報告 #"+name+" #スノボ";
       window.open("https://x.com/intent/tweet?text=" + encodeURIComponent(text), "_blank");
     }
     $("xBtn").addEventListener("click", shareToX);
