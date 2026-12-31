@@ -1,8 +1,8 @@
-// じぶのすけ Service Worker v12
+// じぶのすけ Service Worker v13
 // シェル（HTML/CSS/アイコン/manifest/OGP）はプリキャッシュ、
 // ページ・スプレッドシートデータ・天気APIはネットワーク優先＋オフライン時キャッシュフォールバック。
-const CACHE_NAME = 'jibnosuke-shell-v12';
-const DATA_CACHE = 'jibnosuke-data-v12';
+const CACHE_NAME = 'jibnosuke-shell-v13';
+const DATA_CACHE = 'jibnosuke-data-v13';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -40,6 +40,7 @@ self.addEventListener('fetch', (e) => {
   const sameOrigin = url.origin === location.origin;
   const isData = DATA_HOSTS.includes(url.hostname);
   if (!sameOrigin && !isData) return;
+  if (url.pathname.endsWith('/x-reports.json')) return; // X報告JSONはSWキャッシュせず常に最新を取得
 
   e.respondWith(
     fetch(e.request)
