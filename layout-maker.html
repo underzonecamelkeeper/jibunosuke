@@ -444,20 +444,20 @@
                   : "M24 10 H40 M21 20 H43 M17 32 H47";
         body = main(pipe, w) + main(posts, 3.5);
       } else if (it.shape === "wave"){
-        body = main("M2 27 Q9.5 12 17 27 T32 27 T47 27 T62 27", 5.5);
+        body = poly("26,4 38,4 42,13 22,13", 0.16) + poly("22,15 42,15 47,25 17,25", 0.28) + poly("17,27 47,27 52,37 12,37", 0.4) + main("M22 13 Q32 9 42 13 M17 25 Q32 20 47 25", 3);
       } else if (it.shape === "bank"){
-        body = fillShape("M5 36 H33 Q52 36 54 18 V8 L61 8 L61 36 Z");
+        body = poly("24,5 36,5 44,36 14,36", 0.16) + poly("36,5 44,10 54,36 44,36", 0.42) + main("M36 5 Q46 18 44 36", 3.5);
       } else if (it.shape === "hike"){
-        body = main("M7 36 H21 V28 H35 V20 H49 V12", 5)
-             + arrow("M57 31 V13 M51.5 18.5 L57 12 L62.5 18.5");
+        body = poly("27,4 37,4 50,37 14,37", 0.14) + main("M25 12 H39 M22 20 H42 M19 28 H45", 3)
+             + arrow("M32 34 V8 M27 13 L32 6 L37 13");
       } else if (it.kind === "arrow"){
-        body = it.shape === "arrow_merge" ? main("M14 5 L30 24 M50 5 L34 24 M32 22 V33 M24 26 L32 34 L40 26", 4.5)
-             : it.shape === "arrow_split" ? main("M32 4 V16 M30 18 L15 31 M34 18 L49 31 M8 25 L14 33 L22 30 M42 30 L50 33 L56 25", 4.5)
-             : it.shape === "arrow_left" ? main("M44 5 Q44 26 22 29 M30 21 L20 29.5 L29 36", 4.5)
-             : it.shape === "arrow_right" ? main("M20 5 Q20 26 42 29 M34 21 L44 29.5 L35 36", 4.5)
-             : main("M32 4 V31 M23 22 L32 32 L41 22", 5);
+        body = it.shape === "arrow_merge" ? main("M20 4 L30 20 M44 4 L34 20 M32 18 V31 M22 24 L32 35 L42 24", 4.5)
+             : it.shape === "arrow_split" ? main("M32 4 V14 M30 16 L18 30 M34 16 L46 30 M12 24 L18 34 L26 28 M52 24 L46 34 L38 28", 4.5)
+             : it.shape === "arrow_left" ? main("M38 4 Q38 24 22 28 M30 20 L18 29 L28 36", 4.5)
+             : it.shape === "arrow_right" ? main("M26 4 Q26 24 42 28 M34 20 L46 29 L36 36", 4.5)
+             : poly("29,4 35,4 36,24 28,24", 0.3) + main("M20 23 L32 36 L44 23", 4.5);
       } else {
-        body = fillShape("M11 36 H41 V7 H48 V36 Z") + main("M41 21 L57 36", 3.5);
+        body = poly("22,8 42,8 50,30 14,30", 0.2) + poly("14,30 50,30 52,37 12,37", 0.42) + main("M20 8 H44 M32 10 V28", 3);
       }
       return '<svg class="' + (cls || "picto") + '" viewBox="0 0 64 40" aria-hidden="true" focusable="false">' + ground + body + '</svg>';
     }
