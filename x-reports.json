@@ -1,0 +1,5 @@
+{
+  "_format": "reports key is resort_id (or resort name if no id). Value is up to 3 latest {url, posted_at} entries, newest first. url must match https://x.com/<user>/status/<digits>. Do not store image URLs. Example: reports: { resort_id: [ { url: https://x.com/example/status/1234567890, posted_at: 2026-12-31T00:00:00+09:00 } ] }",
+  "updated_at": null,
+  "reports": {}
+}
