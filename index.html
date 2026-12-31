@@ -308,7 +308,7 @@
     .share-btn { width:100%; margin-top:10px; padding:12px; border-radius:3px; border:1.5px solid var(--line); background:var(--field); color:var(--ink); font-weight:900; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px; }
     /* パーク配置図プレビュー（layout_json v3＋旧形式フォールバック） */
     .layout-preview { border:2px solid var(--line); border-radius:4px; background:var(--field); box-shadow:3px 3px 0 var(--shadow); padding:8px; margin-top:6px; }
-    .lp-head { display:flex; justify-content:space-between; font-size:10.5px; font-weight:900; letter-spacing:.1em; color:var(--sub); padding:0 2px 6px; }
+    .lp-foot { margin-top:6px; } .lp-head, .lp-foot { display:flex; justify-content:space-between; font-size:10.5px; font-weight:900; letter-spacing:.1em; color:var(--sub); padding:0 2px 6px; }
     .lp-lanes { display:grid; gap:5px; margin-bottom:5px; }
     .lp-lane { text-align:center; font-size:11px; font-weight:900; padding:2px; border:1.5px solid var(--line); border-radius:2px; background:var(--card); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-height:20px; }
     .lp-lane:empty { border-color:transparent; background:transparent; }
@@ -3658,7 +3658,7 @@
         return `<div class="section-label">${icon("layout",14)} パーク配置図（現地報告・${count}点）</div>`
           + `<div class="layout-preview"><div class="lp-head"><span>START ↓</span><span>キッカー×${kCnt} ジブ×${jCnt}</span><span>GOAL</span></div>`
           + laneHtml
-          + `<div class="lp-grid" style="grid-template-columns:repeat(${cols},1fr)">${gridHtml}</div></div>`;
+          + `<div class="lp-grid" style="grid-template-columns:repeat(${cols},1fr)">${gridHtml}</div><div class="lp-foot"><span>GOAL</span></div></div>`;
       } catch (e) { return ""; }
     }
     window.openSheet = (id) => {
