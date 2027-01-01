@@ -387,8 +387,6 @@
     .chip.chip-OPEN { background:rgba(255,255,255,0.82); }
     .chip.chip-ALL.active { background:var(--sel-bg); color:var(--sel-fg); }
     .chip.chip-OPEN.active { background:#22C55E; color:#111111; }
-    .chip.chip-TODAY { background:rgba(255,255,255,0.82); }
-    .chip.chip-TODAY.active { background:#FACC15; color:#111111; }
     .chip.chip-UNKNOWN { background:rgba(255,255,255,0.82); }
     .chip.chip-UNKNOWN.active { background:#4B5563; color:#FFFFFF; }
     .chip.chip-RESORT_OPEN { background:rgba(255,255,255,0.82); }
@@ -412,11 +410,9 @@
     html[data-theme="dark"] .tab { background:#1C1F26; }
     html[data-theme="dark"] .tab.active { background:var(--sel-bg); color:var(--sel-fg); }
     html[data-theme="dark"] .chip.chip-OPEN { background:#1C1F26; }
-    html[data-theme="dark"] .chip.chip-TODAY { background:#1C1F26; }
     html[data-theme="dark"] .chip.chip-UNKNOWN { background:#1C1F26; }
     html[data-theme="dark"] .chip.chip-RESORT_OPEN { background:#1C1F26; }
     html[data-theme="dark"] .chip.chip-OPEN.active { background:#22C55E; color:#111111; }
-    html[data-theme="dark"] .chip.chip-TODAY.active { background:#FACC15; color:#111111; }
     html[data-theme="dark"] .chip.chip-UNKNOWN.active { background:#4B5563; color:#FFFFFF; }
     html[data-theme="dark"] .chip.chip-RESORT_OPEN.active { background:#0284C7; color:#FFFFFF; }
     html[data-theme="dark"] .hourly-slot.core.wx-sun { background:rgba(245,158,11,.15); }
@@ -2615,7 +2611,7 @@
     let resorts = [];
     let weatherMap = {};
     // ① 前回フィルター＆並び替えの記憶（localStorage）／⑨ URLクエリ指定があればURL側を優先
-    const VALID_CHIPS = ["ALL", "OPEN", "TODAY", "UNKNOWN", "RESORT_OPEN"];
+    const VALID_CHIPS = ["ALL", "OPEN", "UNKNOWN", "RESORT_OPEN"];
     const VALID_SORTS = ["default", "kicker", "snow", "near", "resort"];
     const initParams = new URLSearchParams(location.search);
     let currentArea = initParams.get("area") || storage.get("jibu_area", "すべて");
@@ -3247,7 +3243,7 @@
       ).join("");
 
       const chips = [
-        ["ALL", "すべて"], ["RESORT_OPEN", "営業中"], ["OPEN", "パークあり"], ["TODAY", "今日目撃あり"], ["UNKNOWN", "未確認"]
+        ["ALL", "すべて"], ["RESORT_OPEN", "営業中"], ["OPEN", "パークあり"], ["UNKNOWN", "未確認"]
       ];
       document.getElementById("statusChips").innerHTML = chips.map(([k, lbl]) =>
         `<button class="chip chip-${k} ${k === currentChip ? "active" : ""}" onclick="setChip('${k}')">${lbl}</button>`
@@ -3379,7 +3375,6 @@
         if (filterFav && !pinnedIds.has(r.id)) return false;
         if (currentArea !== "すべて" && r.area !== currentArea) return false;
         if (currentChip === "OPEN" && !r.isOpen) return false;
-        if (currentChip === "TODAY" && !(r.lastReportedTs && (Date.now() - r.lastReportedTs) <= 24 * 3600000)) return false;
         if (currentChip === "UNKNOWN" && !r.isUnconfirmed) return false;
         if (currentChip === "RESORT_OPEN" && !(r.resortStatus === "OPEN" || r.resortStatus === "PARTIAL")) return false;
         if (filterKicker && !r.hasKicker) return false;
