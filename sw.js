@@ -1,8 +1,8 @@
-// じぶのすけ Service Worker v16
+// じぶのすけ Service Worker v17
 // シェル（HTML/CSS/アイコン/manifest/OGP）はプリキャッシュ、
 // ページ・スプレッドシートデータ・天気APIはネットワーク優先＋オフライン時キャッシュフォールバック。
-const CACHE_NAME = 'jibnosuke-shell-v16';
-const DATA_CACHE = 'jibnosuke-data-v16';
+const CACHE_NAME = 'jibnosuke-shell-v17';
+const DATA_CACHE = 'jibnosuke-data-v17';
 const SHELL_ASSETS = [
   './',
   './index.html',

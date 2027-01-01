@@ -545,7 +545,7 @@
   </header>
 
   <main id="resortList"></main>
-  <footer class="site-footer"><div class="disclaimer" style="padding:0 0 8px;">※営業状態・積雪は自動取得のため、運休やクローズ等を拾いきれない場合があります。出発前に必ず公式HP・SNSをご確認ください。</div><div class="policy-note"><b>データの取得・掲載修正について</b><br>気象データはOpen-Meteo API、積雪・営業参考値は各スキー場公式サイトの公開情報（robots.txt準拠）およびユーザー投稿をもとに表示しています。掲載情報の修正・自動巡回の停止をご希望の施設関係者様は、運営連絡先（X: @jibnoshow）までDMにてご連絡ください。速やかに対応いたします。<br>「最近のしょーもない一言」への投稿は運営用シートに保存され、不適切な投稿は運営が削除する場合があります。※利用状況把握のためGoogleアナリティクスを使用しています（個人を特定する情報は収集しません）。</div><div class="policy-note"><b>未掲載ゲレンデの追加リクエスト</b><br>載っていないゲレンデ・パークがありましたら、公式X <a href="https://x.com/jibnoshow" target="_blank" rel="noopener noreferrer">@jibnoshow</a> へリプライ・DMでお知らせください。需要のある山から順次追加します。</div><div class="credit">じぶのすけ（治部少輔）— スノーパーク速報　jibnosuke.com</div><div class="tip-box" id="tipBox"></div></footer>
+  <footer class="site-footer"><div class="disclaimer" style="padding:0 0 8px;">※営業状態・積雪は自動取得のため、運休やクローズ等を拾いきれない場合があります。出発前に必ず公式HP・SNSをご確認ください。</div><div class="policy-note"><b>データの取得・掲載修正について</b><br>気象データはOpen-Meteo API、積雪・営業参考値は各スキー場公式サイトの公開情報（robots.txt準拠）およびユーザー投稿をもとに表示しています。掲載情報の修正・自動巡回の停止をご希望の施設関係者様は、運営連絡先（X: @jibnoshow）までDMにてご連絡ください。速やかに対応いたします。<br>「最近のしょーもない一言」への投稿は運営用シートに保存され、不適切な投稿は運営が削除する場合があります。※利用状況把握のためGoogleアナリティクスを使用しています（個人を特定する情報は収集しません）。</div><div class="policy-note"><b>未掲載ゲレンデの追加リクエスト</b><br>載っていないゲレンデ・パークがありましたら、公式X <a href="https://x.com/jibnoshow" target="_blank" rel="noopener noreferrer">@jibnoshow</a> へリプライ・DMでお知らせください。需要のある山から順次追加します。</div><div class="credit">じぶのすけ（治部少輔）— スノーパーク速報　jibnosuke.com</div><div class="credit" id="lastUpdated" style="opacity:.75;font-size:11px;margin-top:2px;">データ取得中…（積雪・営業の自動巡回は朝、パーク確認は18時頃）</div><div class="tip-box" id="tipBox"></div></footer>
 
   
   <nav class="bottom-bar" id="bottomBar" aria-label="クイック切替">
@@ -2859,6 +2859,8 @@
         b.title = "タップで最新情報に更新";
       }
       b.classList.toggle("cache", mode === "キャッシュ");
+      const lu = document.getElementById("lastUpdated");
+      if (lu) lu.textContent = (mode === "キャッシュ" ? "データ取得 " + (fmtCacheTs(cacheTs) || "不明") + "時点（キャッシュ表示）" : "データ取得 " + t) + "｜積雪・営業の自動巡回は朝、パーク確認は18時頃";
     }
     async function loadData(manual) {
       if (loadingData) return; // 弱電波での連打対策
